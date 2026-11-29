@@ -38,7 +38,7 @@ const PERFECT_CLEAR_AUDIO = {
 const PERFECT_CLEAR_AUDIO_EP5 = {
   audio: './public/sounds/perfect_clear_ep5_9110.wav',
   speech:
-    'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちまるが開通しました！免許皆伝の巻物も授与されました！',
+    'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちまるが開通しました！警察署長からの感謝状が授与されました！',
 };
 
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
@@ -1726,55 +1726,87 @@ export class NovelEngine {
     }
     stagesGrid.appendChild(stage1);
 
-    // Stage 2: Scroll of Mastery (免許皆伝の巻物)
-    const stage2 = el('div', 'perfect-stage-card scroll-stage');
-    stage2.id = 'stage-master-scroll';
-    stage2.appendChild(el('span', 'stage-badge', '📜 第二段：免許皆伝の巻物（称号）'));
+    // Stage 2: Police Chief Certificate (Ep 5) or Scroll of Mastery (Ep 1 / others)
+    let stage2;
+    if (isDialMode) {
+      stage2 = el('div', 'perfect-stage-card certificate-stage');
+      stage2.id = 'stage-police-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：警察署長からの感謝状'));
 
-    const scroll = el('div', 'master-scroll');
-    const createRoller = (pos) => {
-      const roller = el('div', `scroll-roller scroll-roller-${pos}`);
-      roller.appendChild(el('span', 'roller-cap'));
-      roller.appendChild(el('span', 'roller-rod'));
-      roller.appendChild(el('span', 'roller-cap'));
-      return roller;
-    };
-    scroll.appendChild(createRoller('top'));
-
-    const scrollBody = el('div', 'scroll-body');
-    const scrollInner = el('div', 'scroll-inner');
-    scrollInner.appendChild(el('div', 'scroll-hanko', '皆伝'));
-    scrollInner.appendChild(el('p', 'scroll-kicker', '称号授与'));
-    scrollInner.appendChild(el('h3', 'scroll-heading', '免許皆伝'));
-    scrollInner.appendChild(
-      el(
-        'p',
-        'scroll-title-ribbon',
-        this.state.isAppleMode
-          ? '「詐欺見抜き師・壱の巻」'
-          : isEp5
-            ? '「ニセ警官見抜き師・#9110開通」'
-            : `「スマホ見守り達人・第${episode.episode_id}巻」`
-      )
-    );
-    scrollInner.appendChild(
-      el(
-        'p',
-        'scroll-inscription',
-        isDialMode
-          ? `第${episode.episode_id}話「${episode.episode_title}」全問正解・警察相談専用電話（#9110）開通の証として、この巻物を授与する。`
-          : `第${episode.episode_id}話「${episode.episode_title}」全問正解の証として、この巻物を授与する。`
-      )
-    );
-    if (totalClues > 0 && discoveredCount >= totalClues) {
-      scrollInner.appendChild(
-        el('div', 'scroll-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+      const cert = el('div', 'police-certificate');
+      const certBody = el('div', 'cert-body');
+      const certInner = el('div', 'cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '⭐'));
+      certInner.appendChild(el('p', 'cert-kicker', 'スマホのもしも帖 警察署'));
+      certInner.appendChild(el('h3', 'cert-heading', '感 謝 状'));
+      certInner.appendChild(el('p', 'cert-ribbon', '詐欺被害防止功労・#9110開通'));
+      certInner.appendChild(
+        el(
+          'p',
+          'cert-text',
+          'あなたは第5話「あなたに逮捕状が出ています」において、ニセ警察官の手口を冷静に見抜き、全問正解で警察相談専用電話（#9110）を開通させました。その見事な判断力と防犯意識を高く称え、ここに感謝の意を表します。'
+        )
       );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'cert-footer');
+      certFooter.appendChild(el('span', 'cert-signer', 'スマホのもしも帖 警察署長'));
+      certFooter.appendChild(el('span', 'cert-hanko', '署長之印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
+    } else {
+      stage2 = el('div', 'perfect-stage-card scroll-stage');
+      stage2.id = 'stage-master-scroll';
+      stage2.appendChild(el('span', 'stage-badge', '📜 第二段：免許皆伝の巻物（称号）'));
+
+      const scroll = el('div', 'master-scroll');
+      const createRoller = (pos) => {
+        const roller = el('div', `scroll-roller scroll-roller-${pos}`);
+        roller.appendChild(el('span', 'roller-cap'));
+        roller.appendChild(el('span', 'roller-rod'));
+        roller.appendChild(el('span', 'roller-cap'));
+        return roller;
+      };
+      scroll.appendChild(createRoller('top'));
+
+      const scrollBody = el('div', 'scroll-body');
+      const scrollInner = el('div', 'scroll-inner');
+      scrollInner.appendChild(el('div', 'scroll-hanko', '皆伝'));
+      scrollInner.appendChild(el('p', 'scroll-kicker', '称号授与'));
+      scrollInner.appendChild(el('h3', 'scroll-heading', '免許皆伝'));
+      scrollInner.appendChild(
+        el(
+          'p',
+          'scroll-title-ribbon',
+          this.state.isAppleMode
+            ? '「詐欺見抜き師・壱の巻」'
+            : isEp5
+              ? '「ニセ警官見抜き師・#9110開通」'
+              : `「スマホ見守り達人・第${episode.episode_id}巻」`
+        )
+      );
+      scrollInner.appendChild(
+        el(
+          'p',
+          'scroll-inscription',
+          `第${episode.episode_id}話「${episode.episode_title}」全問正解の証として、この巻物を授与する。`
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        scrollInner.appendChild(
+          el('div', 'scroll-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      scrollBody.appendChild(scrollInner);
+      scroll.appendChild(scrollBody);
+      scroll.appendChild(createRoller('bottom'));
+      stage2.appendChild(scroll);
     }
-    scrollBody.appendChild(scrollInner);
-    scroll.appendChild(scrollBody);
-    scroll.appendChild(createRoller('bottom'));
-    stage2.appendChild(scroll);
 
     stagesGrid.appendChild(stage2);
     showcase.appendChild(stagesGrid);
@@ -1805,7 +1837,7 @@ export class NovelEngine {
       'button',
       'btn btn-secondary btn-medium perfect-replay-btn',
       isDialMode
-        ? '🔁 #9110開通＆巻物の演出をもういちど見る'
+        ? '🔁 #9110開通＆感謝状の演出をもういちど見る'
         : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
     );
     replayBtn.id = 'btn-replay-perfect-fx';
@@ -1897,7 +1929,7 @@ export class NovelEngine {
         el(
           'p',
           'dial-result-hint',
-          '数字パーツ「#」「9」「1」「1」「0」の5つをすべて集めて全問正解すると、『警察相談専用電話（#9110）』が開通して『免許皆伝の巻物（称号）』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '数字パーツ「#」「9」「1」「1」「0」の5つをすべて集めて全問正解すると、『警察相談専用電話（#9110）』が開通して『警察署長からの感謝状』が授与されます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(dialBox);
@@ -2001,7 +2033,7 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? '警察相談専用電話が開通・免許皆伝！'
+            ? '警察相談専用電話が開通・署長感謝状！'
             : '全問正解で #9110 が開通'
         )
       );

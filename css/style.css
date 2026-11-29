@@ -2475,6 +2475,158 @@ body.is-title-view .app-main {
   border-color: #93c5fd;
 }
 
+.achievement-pill-certificate {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #f59e0b;
+}
+
+/* Episode 5 Summary Tile Image & Police Chief Certificate ------------------ */
+
+.episode-card-summary-figure {
+  margin: 0.25rem 0 0.95rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #bfdbfe;
+  background: #f8fbff;
+  box-shadow: var(--shadow-sm);
+}
+
+.episode-card-summary-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.police-certificate {
+  width: 100%;
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.certificate-stage.is-unfurled .police-certificate {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.cert-body {
+  background: linear-gradient(180deg, #fffdf7 0%, #fef9eb 100%);
+  border: 4px solid #b45309;
+  border-radius: 12px;
+  padding: 0.45rem;
+  box-shadow: 0 8px 20px rgba(120, 53, 15, 0.16);
+}
+
+.cert-inner {
+  border: 2px double #d97706;
+  border-radius: 8px;
+  padding: 1rem 0.9rem 0.95rem;
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.cert-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fde047 0%, #d97706 100%);
+  color: #ffffff;
+  font-size: 1.25rem;
+  border: 2px solid #92400e;
+  margin-bottom: 0.25rem;
+  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.28);
+}
+
+.cert-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  letter-spacing: 0.12em;
+}
+
+.cert-heading {
+  margin: 0.15rem 0 0.45rem;
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #1f2937;
+  letter-spacing: 0.22em;
+}
+
+.cert-ribbon {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.22rem 0.85rem;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.cert-text {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.cert-clue-seal {
+  display: inline-block;
+  margin-top: 0.65rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1.5px solid #d97706;
+  color: #92400e;
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+.cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(180, 83, 9, 0.35);
+}
+
+.cert-signer {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.cert-hanko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 3px solid #b91c1c;
+  color: #b91c1c;
+  background: rgba(254, 226, 226, 0.45);
+  font-weight: 900;
+  font-size: 0.72rem;
+  line-height: 1.05;
+  transform: rotate(-6deg);
+}
+
+.certificate-stage.is-unfurled .cert-hanko {
+  animation: hankoStamp 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) 0.55s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apple-slot.is-newly-earned,
   .clue-apple-badge,
@@ -2489,7 +2641,8 @@ body.is-title-view .app-main {
   .golden-apple-svg,
   .dial-connected-svg,
   .sparkle,
-  .scroll-stage.is-unfurled .scroll-hanko {
+  .scroll-stage.is-unfurled .scroll-hanko,
+  .certificate-stage.is-unfurled .cert-hanko {
     animation: none !important;
   }
 
@@ -2497,7 +2650,8 @@ body.is-title-view .app-main {
   .golden-apple-emblem,
   .dial-parts-cluster,
   .dial-connected-emblem,
-  .scroll-body {
+  .scroll-body,
+  .police-certificate {
     transition: none !important;
   }
 }
