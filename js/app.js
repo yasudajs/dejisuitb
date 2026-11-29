@@ -197,7 +197,18 @@ function renderEpisodesList() {
       card.appendChild(topRow);
 
       card.appendChild(el('h4', 'episode-card-title', ep.episode_title));
-      card.appendChild(el('p', 'episode-card-summary', ep.summary));
+      if (String(ep.episode_id || '').trim() === '5') {
+        const fig = el('figure', 'episode-card-summary-figure');
+        const img = document.createElement('img');
+        img.className = 'episode-card-summary-img';
+        img.src = './data/scenarios/05/tile_summary.jpg';
+        img.alt =
+          '『あなたの口座が犯罪に使われ、逮捕状が出ている！』と、言われたら…？ ビデオ通話で警察手帳と逮捕状を見せる偽警察官のイラスト';
+        fig.appendChild(img);
+        card.appendChild(fig);
+      } else {
+        card.appendChild(el('p', 'episode-card-summary', ep.summary));
+      }
 
       const btn = el(
         'button',
@@ -225,7 +236,11 @@ function renderEpisodesList() {
             )
           );
           achBar.appendChild(
-            el('span', 'achievement-pill achievement-pill-scroll', '📜 免許皆伝')
+            el(
+              'span',
+              `achievement-pill ${isDialEp ? 'achievement-pill-certificate' : 'achievement-pill-scroll'}`,
+              isDialEp ? '🏅 署長感謝状' : '📜 免許皆伝'
+            )
           );
           card.appendChild(achBar);
         } else {
