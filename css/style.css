@@ -2181,14 +2181,313 @@ body.is-title-view .app-main {
   color: #92400e;
 }
 
+/* Episode 5 #9110 Dial Completion HUD & Showcase ------------------------- */
+
+.dial-hud-bar {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 2px solid #1d4ed8;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.12);
+}
+
+.dial-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.dial-hud-label {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: #1e3a8a;
+}
+
+.dial-hud-count {
+  background: #ffffff;
+  color: #1d4ed8;
+  border: 2px solid #2563eb;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.dial-hud-count.is-complete {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #166534;
+}
+
+.dial-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.dial-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 52px;
+  border-radius: 12px;
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+  color: #1e3a8a;
+  border: 2px solid #2563eb;
+  box-shadow: 0 3px 0 #1d4ed8, 0 4px 10px rgba(29, 78, 216, 0.16);
+}
+
+.dial-slot.is-empty {
+  background: rgba(255, 255, 255, 0.55);
+  color: #64748b;
+  border-style: dashed;
+  border-color: #93c5fd;
+  box-shadow: none;
+}
+
+.dial-slot.is-newly-earned {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(217, 119, 6, 0.28);
+  animation: dialKeyPop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.dial-hud-preview {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  letter-spacing: 0.06em;
+}
+
+.dial-hud-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+.clue-dial-badge {
+  display: inline-block;
+  margin: 0.2rem 0 0.65rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 2px solid #2563eb;
+  color: #1e3a8a;
+  font-weight: 800;
+  font-size: 0.95rem;
+  animation: dialKeyPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.choice-callout-dial-gain {
+  display: inline-block;
+  margin: 0 auto 1.2rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 2px solid #2563eb;
+  color: #1e3a8a;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.16);
+}
+
+@keyframes dialKeyPop {
+  0% {
+    transform: scale(0.45);
+  }
+  60% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.dial-transform-chamber {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at center, #f8fbff 0%, #eff6ff 68%, #dbeafe 100%);
+  border: 1px solid #93c5fd;
+  padding: 0.75rem;
+}
+
+.dial-parts-cluster {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  transition: opacity 0.55s ease, transform 0.6s ease;
+}
+
+.dial-parts-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.cluster-dial-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  border: 2px solid #1d4ed8;
+  color: #1e3a8a;
+  font-size: 1.6rem;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #1d4ed8;
+  animation: clusterFloat 1.1s ease-in-out infinite alternate;
+  animation-delay: calc(var(--dial-idx, 0) * 0.1s);
+}
+
+.dial-connect-stage.is-transformed .dial-parts-cluster {
+  opacity: 0;
+  transform: scale(1.28);
+  pointer-events: none;
+}
+
+.dial-connected-emblem {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.dial-connect-stage.is-transformed .dial-connected-emblem {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.dial-rays {
+  position: absolute;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(37, 99, 235, 0.22) 0deg 15deg,
+    rgba(255, 255, 255, 0) 15deg 30deg
+  );
+  animation: goldenRaysSpin 12s linear infinite;
+  pointer-events: none;
+}
+
+.dial-connected-svg {
+  position: relative;
+  z-index: 2;
+  width: 140px;
+  height: 140px;
+  filter: drop-shadow(0 6px 14px rgba(29, 78, 216, 0.35));
+  animation: goldenPulse 2.4s ease-in-out infinite;
+}
+
+.dial-badge-tag {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
+}
+
+.dial-connect-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.dial-result-summary {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 2px solid #2563eb;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.05rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.dial-result-count {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.dial-result-hint {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #1e40af;
+}
+
+.score-metric-box.is-connected {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #1d4ed8;
+}
+
+.score-metric-box.is-connected .metric-value,
+.score-metric-box.is-connected .metric-note {
+  color: #1e3a8a;
+}
+
+.achievement-pill-dial {
+  background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+  color: #ffffff;
+  border-color: #1e40af;
+}
+
+.achievement-pill-dial-partial {
+  background: #eff6ff;
+  color: #1e3a8a;
+  border-color: #93c5fd;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apple-slot.is-newly-earned,
   .clue-apple-badge,
+  .dial-slot.is-newly-earned,
+  .clue-dial-badge,
   .choice-callout-card,
   .choice-callout-card.is-wrong,
   .cluster-apple,
+  .cluster-dial-key,
   .golden-rays,
+  .dial-rays,
   .golden-apple-svg,
+  .dial-connected-svg,
   .sparkle,
   .scroll-stage.is-unfurled .scroll-hanko {
     animation: none !important;
@@ -2196,6 +2495,8 @@ body.is-title-view .app-main {
 
   .red-apples-cluster,
   .golden-apple-emblem,
+  .dial-parts-cluster,
+  .dial-connected-emblem,
   .scroll-body {
     transition: none !important;
   }

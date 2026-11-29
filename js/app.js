@@ -52,8 +52,11 @@ function saveEpisodeAchievement(summary) {
 
   const next = {
     cleared: Boolean(summary.cleared),
+    rewardMode: summary.rewardMode || (summary.isAppleMode ? 'apple' : 'none'),
     bestApples: summary.apples || 0,
     appleGoal: summary.appleGoal || 0,
+    bestDialCount: summary.dialCount || 0,
+    dialGoal: summary.dialGoal || 0,
     perfect: Boolean(summary.perfect),
     bestLevel: summary.resultLevel || 'neutral',
   };
@@ -210,10 +213,16 @@ function renderEpisodesList() {
 
       const ach = appState.achievements[String(ep.episode_id || '').trim()];
       if (ach && ach.cleared) {
+        const isDialEp =
+          ach.rewardMode === 'dial9110' || String(ep.episode_id || '').trim() === '5';
         if (ach.perfect) {
           const achBar = el('div', 'episode-achievement-bar is-perfect');
           achBar.appendChild(
-            el('span', 'achievement-pill achievement-pill-gold', '✨🍎 黄金のリンゴ')
+            el(
+              'span',
+              `achievement-pill ${isDialEp ? 'achievement-pill-dial' : 'achievement-pill-gold'}`,
+              isDialEp ? '📞 #9110 開通！' : '✨🍎 黄金のリンゴ'
+            )
           );
           achBar.appendChild(
             el('span', 'achievement-pill achievement-pill-scroll', '📜 免許皆伝')
@@ -227,7 +236,17 @@ function renderEpisodesList() {
           achBar.appendChild(
             el('span', `achievement-pill ${levelMeta.pillClass}`, levelMeta.label)
           );
-          if (ach.bestApples > 0) {
+          if (isDialEp && ach.bestDialCount > 0) {
+            const parts = ['#', '9', '1', '1', '0'].slice(0, ach.bestDialCount).join('');
+            const dialGoal = ach.dialGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-dial-partial',
+                `📞 ダイヤル「${parts}」（${ach.bestDialCount}/${dialGoal}）`
+              )
+            );
+          } else if (ach.bestApples > 0) {
             const appleIcons = '🍎'.repeat(ach.bestApples);
             const appleLabel =
               ach.appleGoal > 0

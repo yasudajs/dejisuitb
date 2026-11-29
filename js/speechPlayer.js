@@ -18,7 +18,15 @@ export function cleanSpeechText(rawText) {
       break;
     }
   }
-  return text;
+
+  return text
+    .replace(/#9110/g, 'シャープ、きゅういちいちまる')
+    .replace(/〇〇/g, 'まるまる')
+    .replace(/100%/g, 'ひゃくパーセント')
+    .replace(/\+1\b/g, 'プラスいち')
+    .replace(/\+44\b/g, 'プラスよんじゅうよん')
+    .replace(/…+/g, '、')
+    .replace(/\.{3,}/g, '、');
 }
 
 /**
@@ -80,6 +88,7 @@ const PREGENERATED_SCENE_IDS = new Set([
   'ep5_07',
   'ep5_08',
   'ep5_09',
+  'ep5_10',
   'ep5_scam_1',
   'ep5_scam_2',
   'ep5_scam_choice',
@@ -209,6 +218,7 @@ export class SpeechPlayer {
     this._currentAudio = null;
     this._missingAudioUrls = new Set();
     this._audioCtx = null;
+    this._speakToken = 0;
 
     if (this._isWebSpeechSupported()) {
       this._refreshVoices();
@@ -269,6 +279,7 @@ export class SpeechPlayer {
    * Immediately cancel any pending timer, active WAV audio, or queued speech synthesis.
    */
   stop() {
+    this._speakToken += 1;
     if (this._pendingTimer !== null) {
       clearTimeout(this._pendingTimer);
       this._pendingTimer = null;
@@ -296,7 +307,49 @@ export class SpeechPlayer {
   }
 
   /**
-   * Speak the given text with role-appropriate voice, rate, and pitch.
+   * Split Japanese prose into expressive clauses preserving ending punctuation.
+   * @param {string} text
+   * @returns {string[]}
+   */
+  _splitSpeechSentences(text) {
+    const rawMatches = text.match(/[^。！？!?]+[。！？!?]*/g);
+    if (!rawMatches) return [text];
+    const chunks = rawMatches.map((s) => s.trim()).filter(Boolean);
+    return chunks.length ? chunks : [text];
+  }
+
+  /**
+   * Compute subtle human-like rate, pitch, and pause timing per sentence.
+   * @param {string} sentence
+   * @param {{ rate: number, pitch: number }} baseProfile
+   * @param {string} role
+   * @returns {{ rate: number, pitch: number, pauseMs: number }}
+   */
+  _getSentenceIntonation(sentence, baseProfile, role) {
+    const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+    let rateDelta = 0;
+    let pitchDelta = 0;
+    let pauseMs = 140;
+
+    if (/[？?]$/.test(sentence)) {
+      pitchDelta += 0.08;
+      rateDelta -= 0.02;
+      pauseMs = 190;
+    } else if (/[！!]$/.test(sentence)) {
+      pitchDelta += role === 'trap' ? -0.04 : 0.05;
+      rateDelta += 0.04;
+      pauseMs = 175;
+    }
+
+    return {
+      rate: clamp(Number((baseProfile.rate + rateDelta).toFixed(2)), 0.72, 1.45),
+      pitch: clamp(Number((baseProfile.pitch + pitchDelta).toFixed(2)), 0.55, 1.85),
+      pauseMs,
+    };
+  }
+
+  /**
+   * Speak the given text with role-appropriate voice, natural sentence inflection, and pauses.
    * @param {string} text
    * @param {{ speaker?: string }} [options]
    * @returns {boolean}
@@ -318,28 +371,45 @@ export class SpeechPlayer {
       this._refreshVoices();
     }
 
+    const token = this._speakToken;
     const role = getSpeakerRole(speaker);
-    const utterance = new SpeechSynthesisUtterance(cleaned);
-    utterance.lang = 'ja-JP';
-    if (this.roleVoices[role]) {
-      utterance.voice = this.roleVoices[role];
-    }
-
-    const profile = getSpeakerVoiceProfile(speaker, {
+    const baseProfile = getSpeakerVoiceProfile(speaker, {
       hasDistinctVoices: this.hasDistinctVoices,
     });
-    utterance.rate = profile.rate;
-    utterance.pitch = profile.pitch;
+    const sentences = this._splitSpeechSentences(cleaned);
 
-    const clearCurrent = () => {
-      if (this._currentUtterance === utterance) {
-        this._currentUtterance = null;
+    const speakChunk = (index) => {
+      if (token !== this._speakToken || index >= sentences.length) {
+        return;
       }
-    };
-    utterance.onend = clearCurrent;
-    utterance.onerror = clearCurrent;
+      const chunk = sentences[index];
+      const intonation = this._getSentenceIntonation(chunk, baseProfile, role);
+      const utterance = new SpeechSynthesisUtterance(chunk);
+      utterance.lang = 'ja-JP';
+      if (this.roleVoices[role]) {
+        utterance.voice = this.roleVoices[role];
+      }
+      utterance.rate = intonation.rate;
+      utterance.pitch = intonation.pitch;
 
-    const startSpeak = () => {
+      const handleDone = () => {
+        if (this._currentUtterance === utterance) {
+          this._currentUtterance = null;
+        }
+        if (token !== this._speakToken || index + 1 >= sentences.length) return;
+        this._pendingTimer = setTimeout(() => {
+          this._pendingTimer = null;
+          speakChunk(index + 1);
+        }, intonation.pauseMs);
+      };
+
+      utterance.onend = handleDone;
+      utterance.onerror = () => {
+        if (this._currentUtterance === utterance) {
+          this._currentUtterance = null;
+        }
+      };
+
       this._currentUtterance = utterance;
       if (synth.paused && typeof synth.resume === 'function') {
         synth.resume();
@@ -350,10 +420,10 @@ export class SpeechPlayer {
     if (wasBusy) {
       this._pendingTimer = setTimeout(() => {
         this._pendingTimer = null;
-        startSpeak();
+        speakChunk(0);
       }, 60);
     } else {
-      startSpeak();
+      speakChunk(0);
     }
 
     return true;

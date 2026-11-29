@@ -36,10 +36,12 @@ const PERFECT_CLEAR_AUDIO = {
 };
 
 const PERFECT_CLEAR_AUDIO_EP5 = {
-  audio: './public/sounds/perfect_clear_ep5.wav',
+  audio: './public/sounds/perfect_clear_ep5_9110.wav',
   speech:
-    'あっぱれ！全問正解です！ニセ警察官の手口を完全に見抜き、黄金のリンゴと免許皆伝の巻物が授与されました！',
+    'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちまるが開通しました！免許皆伝の巻物も授与されました！',
 };
+
+const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
 
 /**
  * Check whether an episode uses the Episode 1 apple collection mechanic.
@@ -48,6 +50,26 @@ const PERFECT_CLEAR_AUDIO_EP5 = {
  */
 export function isAppleEpisode(episode) {
   return String(episode?.episode_id || '').trim() === '1';
+}
+
+/**
+ * Check whether an episode uses the Episode 5 #9110 dial completion mechanic.
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {boolean}
+ */
+export function isDialEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '5';
+}
+
+/**
+ * Return the reward mechanic mode for an episode ('apple' | 'dial9110' | 'none').
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {'apple'|'dial9110'|'none'}
+ */
+export function getEpisodeRewardMode(episode) {
+  if (isAppleEpisode(episode)) return 'apple';
+  if (isDialEpisode(episode)) return 'dial9110';
+  return 'none';
 }
 
 /**
@@ -235,6 +257,114 @@ function createGoldenAppleSvg() {
     star.setAttribute('fill', '#fef08a');
     star.setAttribute('stroke', '#b45309');
     star.setAttribute('stroke-width', '1.2');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
+ * Create a gleaming "#9110 Police Consultation Dial Connected" inline SVG emblem.
+ * @returns {SVGSVGElement}
+ */
+function createDial9110ConnectedSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'dial-connected-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const shieldGrad = document.createElementNS(svgNS, 'linearGradient');
+  shieldGrad.setAttribute('id', 'dialShieldGrad');
+  shieldGrad.setAttribute('x1', '0%');
+  shieldGrad.setAttribute('y1', '0%');
+  shieldGrad.setAttribute('x2', '100%');
+  shieldGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#60a5fa'],
+    ['50%', '#2563eb'],
+    ['100%', '#1e3a8a'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    shieldGrad.appendChild(stop);
+  });
+  defs.appendChild(shieldGrad);
+  svg.appendChild(defs);
+
+  // Outer glow ring
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '66');
+  aura.setAttribute('fill', 'rgba(59, 130, 246, 0.16)');
+  svg.appendChild(aura);
+
+  // Shield emblem
+  const shield = document.createElementNS(svgNS, 'path');
+  shield.setAttribute(
+    'd',
+    'M80 18 L130 34 V74 C130 107 108 131 80 144 C52 131 30 107 30 74 V34 Z'
+  );
+  shield.setAttribute('fill', 'url(#dialShieldGrad)');
+  shield.setAttribute('stroke', '#f59e0b');
+  shield.setAttribute('stroke-width', '4');
+  svg.appendChild(shield);
+
+  // Signal waves
+  ['M93 52 Q103 52 103 62', 'M95 43 Q112 43 112 60'].forEach((d) => {
+    const wave = document.createElementNS(svgNS, 'path');
+    wave.setAttribute('d', d);
+    wave.setAttribute('fill', 'none');
+    wave.setAttribute('stroke', '#fde047');
+    wave.setAttribute('stroke-width', '3.5');
+    wave.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(wave);
+  });
+
+  // Phone handset
+  const handset = document.createElementNS(svgNS, 'path');
+  handset.setAttribute(
+    'd',
+    'M56 46 C53 46 50 49 50 53 C50 75 68 93 90 93 C94 93 97 90 97 87 V78 C97 75 95 73 92 72 L83 70 C80 69 78 71 76 73 L73 76 C68 73 64 69 61 64 L64 61 C66 59 68 57 67 54 L65 48 C64 47 61 46 56 46 Z'
+  );
+  handset.setAttribute('fill', '#ffffff');
+  svg.appendChild(handset);
+
+  // #9110 dial pill
+  const pill = document.createElementNS(svgNS, 'rect');
+  pill.setAttribute('x', '42');
+  pill.setAttribute('y', '100');
+  pill.setAttribute('width', '76');
+  pill.setAttribute('height', '26');
+  pill.setAttribute('rx', '13');
+  pill.setAttribute('fill', '#ffffff');
+  pill.setAttribute('stroke', '#f59e0b');
+  pill.setAttribute('stroke-width', '2.5');
+  svg.appendChild(pill);
+
+  const label = document.createElementNS(svgNS, 'text');
+  label.setAttribute('x', '80');
+  label.setAttribute('y', '119');
+  label.setAttribute('text-anchor', 'middle');
+  label.setAttribute('font-size', '18');
+  label.setAttribute('font-weight', '900');
+  label.setAttribute('fill', '#1e3a8a');
+  label.textContent = '#9110';
+  svg.appendChild(label);
+
+  // Sparkle stars
+  [
+    'M22 36 L24.5 42.5 L31 45 L24.5 47.5 L22 54 L19.5 47.5 L13 45 L19.5 42.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fde047');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
     svg.appendChild(star);
   });
 
@@ -556,6 +686,9 @@ export class NovelEngine {
       isAppleMode,
       earnedAppleIds,
       appleGoal,
+      isDialMode,
+      earnedDialIds,
+      dialParts,
       discoveredClues,
       totalClues,
     } = this.state;
@@ -563,7 +696,9 @@ export class NovelEngine {
       maxActionScore > 0 && actionScore >= maxActionScore && wrongChoiceCount === 0;
     const hasAllClues = totalClues <= 0 || discoveredClues.size >= totalClues;
     const hasAllApples = !isAppleMode || earnedAppleIds.size >= appleGoal;
-    return hasFullActionScore && hasAllClues && hasAllApples;
+    const hasAllDial =
+      !isDialMode || earnedDialIds.size >= (dialParts?.length || DIAL_9110_PARTS.length);
+    return hasFullActionScore && hasAllClues && hasAllApples && hasAllDial;
   }
 
   /**
@@ -627,7 +762,9 @@ export class NovelEngine {
       });
 
       const maxActionScore = computeMaxActionScore(scenes);
-      const appleMode = isAppleEpisode(episode);
+      const rewardMode = getEpisodeRewardMode(episode);
+      const appleMode = rewardMode === 'apple';
+      const dialMode = rewardMode === 'dial9110';
       const appleGoal = appleMode ? computeEpisodeAppleGoal(scenes, totalClues) : 0;
       this._smsPraiseCursor = 0;
 
@@ -645,10 +782,15 @@ export class NovelEngine {
         totalClues,
         activeClueFeedback: null,
         showHint: false,
+        rewardMode,
         isAppleMode: appleMode,
         appleGoal,
         earnedAppleIds: new Set(),
         latestAppleGain: false,
+        isDialMode: dialMode,
+        dialParts: DIAL_9110_PARTS,
+        earnedDialIds: new Set(),
+        latestDialGain: false,
         wrongChoiceCount: 0,
         correctChoiceCount: 0,
         activeChoiceFeedback: null,
@@ -744,7 +886,7 @@ export class NovelEngine {
    * Push snapshot and transition to next scene ID.
    * @param {string} nextSceneId
    * @param {number} scoreDelta
-   * @param {{ appleKey?: string|null, choiceOutcome?: 'correct'|'wrong'|null }} [meta]
+   * @param {{ appleKey?: string|null, dialKey?: string|null, choiceOutcome?: 'correct'|'wrong'|null }} [meta]
    */
   advanceTo(nextSceneId, scoreDelta = 0, meta = {}) {
     if (!this.state) return;
@@ -760,6 +902,7 @@ export class NovelEngine {
       actionScore: this.state.actionScore,
       discoveredClues: new Set(this.state.discoveredClues),
       earnedAppleIds: new Set(this.state.earnedAppleIds),
+      earnedDialIds: new Set(this.state.earnedDialIds),
       wrongChoiceCount: this.state.wrongChoiceCount,
       correctChoiceCount: this.state.correctChoiceCount,
     });
@@ -771,6 +914,19 @@ export class NovelEngine {
       this.state.earnedAppleIds.add(meta.appleKey);
       gainedApple = true;
     }
+
+    let gainedDial = false;
+    const dialGoal = this.state.dialParts?.length || DIAL_9110_PARTS.length;
+    if (
+      meta.dialKey &&
+      this.state.isDialMode &&
+      !this.state.earnedDialIds.has(meta.dialKey) &&
+      this.state.earnedDialIds.size < dialGoal
+    ) {
+      this.state.earnedDialIds.add(meta.dialKey);
+      gainedDial = true;
+    }
+
     if (meta.choiceOutcome === 'correct') {
       this.state.correctChoiceCount += 1;
     } else if (meta.choiceOutcome === 'wrong') {
@@ -781,6 +937,7 @@ export class NovelEngine {
     this.state.activeClueFeedback = null;
     this.state.activeChoiceFeedback = null;
     this.state.latestAppleGain = gainedApple;
+    this.state.latestDialGain = gainedDial;
     this.state.showHint = false;
 
     this.renderCurrentScene({ autoSpeak: true });
@@ -798,11 +955,13 @@ export class NovelEngine {
     this.state.actionScore = prev.actionScore;
     this.state.discoveredClues = prev.discoveredClues;
     this.state.earnedAppleIds = prev.earnedAppleIds || new Set();
+    this.state.earnedDialIds = prev.earnedDialIds || new Set();
     this.state.wrongChoiceCount = prev.wrongChoiceCount || 0;
     this.state.correctChoiceCount = prev.correctChoiceCount || 0;
     this.state.activeClueFeedback = null;
     this.state.activeChoiceFeedback = null;
     this.state.latestAppleGain = false;
+    this.state.latestDialGain = false;
     this.state.showHint = false;
     this.renderCurrentScene({ autoSpeak: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -878,9 +1037,15 @@ export class NovelEngine {
     const showAppleHud =
       this.state.isAppleMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showDialHud =
+      this.state.isDialMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     if (showAppleHud) {
       stage.appendChild(this.renderAppleHud());
       this.state.latestAppleGain = false;
+    } else if (showDialHud) {
+      stage.appendChild(this.renderDialHud());
+      this.state.latestDialGain = false;
     }
 
     // Scene illustration (from the episode's own folder)
@@ -1051,6 +1216,16 @@ export class NovelEngine {
             `🍎 りんごを1つゲット！（現在 ${this.state.earnedAppleIds.size} / ${this.state.appleGoal} 個）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedDial) {
+        const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
+        const dialChar = this.state.activeClueFeedback.gainedDialChar || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-dial-badge',
+            `📞 数字パーツ「${dialChar}」をゲット！（現在 ${this.state.earnedDialIds.size} / ${dialGoal} パーツ）`
+          )
+        );
       }
       fb.appendChild(el('p', 'panel-body', this.state.activeClueFeedback.explanation));
       feedbackArea.appendChild(fb);
@@ -1122,6 +1297,9 @@ export class NovelEngine {
           this.state.discoveredClues.add(clueKey);
 
           let gainedApple = false;
+          let gainedDial = false;
+          let gainedDialChar = '';
+          const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           if (isNewClue && this.state.isAppleMode) {
             const appleKey = `clue::${clueKey}`;
             if (!this.state.earnedAppleIds.has(appleKey)) {
@@ -1129,8 +1307,23 @@ export class NovelEngine {
               gainedApple = true;
               this.state.latestAppleGain = true;
             }
+          } else if (isNewClue && this.state.isDialMode) {
+            const dialKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedDialIds.has(dialKey) &&
+              this.state.earnedDialIds.size < dialParts.length
+            ) {
+              const partIdx = this.state.earnedDialIds.size;
+              this.state.earnedDialIds.add(dialKey);
+              gainedDial = true;
+              gainedDialChar = dialParts[partIdx] || '';
+              this.state.latestDialGain = true;
+            } else {
+              this.state.latestDialGain = false;
+            }
           } else {
             this.state.latestAppleGain = false;
+            this.state.latestDialGain = false;
           }
 
           const praiseEntry =
@@ -1141,6 +1334,8 @@ export class NovelEngine {
             text: seg.text,
             explanation: seg.explanation,
             gainedApple,
+            gainedDial,
+            gainedDialChar,
             callout: praiseEntry.display,
           };
           this.renderCurrentScene();
@@ -1197,6 +1392,64 @@ export class NovelEngine {
   }
 
   /**
+   * Render Episode 5 #9110 dial assembly HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderDialHud() {
+    const dialParts = this.state.dialParts || DIAL_9110_PARTS;
+    const goalCount = dialParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedDialIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'dial-hud-bar');
+    const top = el('div', 'dial-hud-top');
+    top.appendChild(el('span', 'dial-hud-label', '📞 正しい相談先につなぐ（ダイヤル完成）'));
+    top.appendChild(
+      el(
+        'span',
+        `dial-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '📞 #9110 完成！' : `${earnedCount} / ${goalCount} パーツ`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'dial-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `警察相談専用電話 ダイヤルパーツ ${earnedCount}個 / 全${goalCount}個`
+    );
+    dialParts.forEach((digit, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestDialGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `dial-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? digit : '？'
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    const assembled = dialParts
+      .map((digit, idx) => (idx < earnedCount ? digit : '□'))
+      .join(' ');
+    hud.appendChild(
+      el('p', 'dial-hud-preview', `現在のダイヤル：${assembled}`)
+    );
+    hud.appendChild(
+      el(
+        'p',
+        'dial-hud-note',
+        '1問正解するごとに数字パーツ「#」「9」「1」「1」「0」を1つ獲得！全問正解で『警察相談専用電話（#9110）』が開通します。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
    * Render up to 3 large choice buttons.
    */
   renderChoiceBlock(stage, scene) {
@@ -1244,6 +1497,17 @@ export class NovelEngine {
     const gainedApple = Boolean(appleKey && !this.state.earnedAppleIds.has(appleKey));
     const appleCount = this.state.earnedAppleIds.size + (gainedApple ? 1 : 0);
 
+    const dialParts = this.state.dialParts || DIAL_9110_PARTS;
+    const dialGoal = dialParts.length;
+    const dialKey = isCorrect && this.state.isDialMode ? `choice::${scene.scene_id}` : null;
+    const gainedDial = Boolean(
+      dialKey &&
+        !this.state.earnedDialIds.has(dialKey) &&
+        this.state.earnedDialIds.size < dialGoal
+    );
+    const gainedDialChar = gainedDial ? dialParts[this.state.earnedDialIds.size] || '' : '';
+    const dialCount = this.state.earnedDialIds.size + (gainedDial ? 1 : 0);
+
     this.state.activeChoiceFeedback = {
       isCorrect,
       phrase,
@@ -1253,6 +1517,11 @@ export class NovelEngine {
       gainedApple,
       appleCount,
       appleGoal: this.state.appleGoal,
+      dialKey,
+      gainedDial,
+      gainedDialChar,
+      dialCount,
+      dialGoal,
     };
 
     this.renderChoiceCalloutOverlay();
@@ -1300,6 +1569,12 @@ export class NovelEngine {
           `🍎 りんごを1つゲット！（現在 ${fb.appleCount} / ${fb.appleGoal} 個）`
         )
       );
+    } else if (fb.gainedDial) {
+      const dialGainText =
+        fb.dialCount >= fb.dialGoal
+          ? `📞 最後の数字パーツ「${fb.gainedDialChar}」をゲット！『#9110』ダイヤル完成！`
+          : `📞 数字パーツ「${fb.gainedDialChar}」をゲット！（現在 ${fb.dialCount} / ${fb.dialGoal} パーツ）`;
+      card.appendChild(el('div', 'choice-callout-dial-gain', dialGainText));
     }
 
     const nextBtn = el(
@@ -1312,6 +1587,7 @@ export class NovelEngine {
       overlay.remove();
       this.advanceTo(fb.nextId, fb.score, {
         appleKey: fb.appleKey,
+        dialKey: fb.dialKey,
         choiceOutcome: fb.isCorrect ? 'correct' : 'wrong',
       });
     });
@@ -1323,70 +1599,132 @@ export class NovelEngine {
   }
 
   /**
-   * Build the two-stage Perfect Clear showcase (Golden Apple transformation + Master Scroll award).
-   * @param {{ episode: Record<string, string>, appleCount: number, discoveredCount: number, totalClues: number, autoSpeak: boolean }} opts
+   * Build the two-stage Perfect Clear showcase (Golden Apple or #9110 Dial Opening + Master Scroll).
+   * @param {{ episode: Record<string, string>, appleCount: number, dialCount: number, discoveredCount: number, totalClues: number, autoSpeak: boolean }} opts
    * @returns {HTMLElement}
    */
-  _createPerfectClearShowcase({ episode, appleCount, discoveredCount, totalClues, autoSpeak }) {
+  _createPerfectClearShowcase({
+    episode,
+    appleCount,
+    dialCount,
+    discoveredCount,
+    totalClues,
+    autoSpeak,
+  }) {
+    const isDialMode = Boolean(this.state.isDialMode);
+    const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
+    const clearAudio = isEp5 ? PERFECT_CLEAR_AUDIO_EP5 : PERFECT_CLEAR_AUDIO;
+
     const showcase = el('section', 'perfect-clear-showcase');
     showcase.setAttribute('aria-label', '全問正解の特別表彰');
 
     showcase.appendChild(
-      el('div', 'perfect-clear-header', '🎊 全問正解！パーフェクトクリア！ 🎊')
+      el(
+        'div',
+        'perfect-clear-header',
+        isDialMode
+          ? '🎊 全問正解！警察相談専用電話（#9110）開通！ 🎊'
+          : '🎊 全問正解！パーフェクトクリア！ 🎊'
+      )
     );
 
     const stagesGrid = el('div', 'perfect-clear-stages');
 
-    // Stage 1: Red Apples -> Glittering Golden Apple
-    const stage1 = el('div', 'perfect-stage-card golden-apple-stage');
-    stage1.id = 'stage-golden-apple';
-    stage1.appendChild(el('span', 'stage-badge', '✨ 第一段：黄金のリンゴ ✨'));
+    let stage1;
+    if (isDialMode) {
+      // Stage 1 (Ep 5): Collected digits -> #9110 Police Consultation Line Connected
+      stage1 = el('div', 'perfect-stage-card dial-connect-stage');
+      stage1.id = 'stage-dial-9110';
+      stage1.appendChild(el('span', 'stage-badge', '📞 第一段：警察相談専用電話（#9110）開通 📞'));
 
-    const chamber = el('div', 'apple-transform-chamber');
+      const chamber = el('div', 'dial-transform-chamber');
+      const cluster = el('div', 'dial-parts-cluster');
+      const row = el('div', 'dial-parts-row');
+      const dialParts = this.state.dialParts || DIAL_9110_PARTS;
+      const shownCount = Math.max(dialParts.length, dialCount || 0);
+      dialParts.slice(0, shownCount).forEach((digit, idx) => {
+        const keyTile = el('span', 'cluster-dial-key', digit);
+        keyTile.style.setProperty('--dial-idx', String(idx));
+        row.appendChild(keyTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '集めた数字パーツがつながり始めた…！')
+      );
+      chamber.appendChild(cluster);
 
-    const cluster = el('div', 'red-apples-cluster');
-    const row = el('div', 'red-apples-row');
-    const displayApples = Math.max(1, appleCount);
-    for (let i = 0; i < displayApples; i++) {
-      const appleIcon = el('span', 'cluster-apple', '🍎');
-      appleIcon.style.setProperty('--apple-idx', String(i));
-      row.appendChild(appleIcon);
+      const emblem = el('div', 'dial-connected-emblem');
+      const rays = el('div', 'dial-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createDial9110ConnectedSvg());
+      emblem.appendChild(el('span', 'dial-badge-tag', '📞 #9110 開通！（警察相談専用電話）'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'dial-connect-caption',
+          '5つの数字パーツ「#」「9」「1」「1」「0」が揃い、『警察相談専用電話（#9110）』が開通しました！'
+        )
+      );
+    } else {
+      // Stage 1: Red Apples -> Glittering Golden Apple
+      stage1 = el('div', 'perfect-stage-card golden-apple-stage');
+      stage1.id = 'stage-golden-apple';
+      stage1.appendChild(el('span', 'stage-badge', '✨ 第一段：黄金のリンゴ ✨'));
+
+      const chamber = el('div', 'apple-transform-chamber');
+
+      const cluster = el('div', 'red-apples-cluster');
+      const row = el('div', 'red-apples-row');
+      const displayApples = Math.max(1, appleCount);
+      for (let i = 0; i < displayApples; i++) {
+        const appleIcon = el('span', 'cluster-apple', '🍎');
+        appleIcon.style.setProperty('--apple-idx', String(i));
+        row.appendChild(appleIcon);
+      }
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '集めたリンゴがキラキラと輝きだした…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'golden-apple-emblem');
+      const rays = el('div', 'golden-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenAppleSvg());
+      emblem.appendChild(el('span', 'golden-badge-tag', '✨ 黄金のリンゴ ✨'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'golden-apple-caption',
+          this.state.isAppleMode
+            ? `集めた ${displayApples} 個のリンゴが、まばゆく輝く『黄金のリンゴ』に変化しました！`
+            : '全問正解の証『黄金のリンゴ』が誕生しました！'
+        )
+      );
     }
-    cluster.appendChild(row);
-    cluster.appendChild(
-      el('p', 'cluster-status', '集めたリンゴがキラキラと輝きだした…！')
-    );
-    chamber.appendChild(cluster);
-
-    const emblem = el('div', 'golden-apple-emblem');
-    const rays = el('div', 'golden-rays');
-    rays.setAttribute('aria-hidden', 'true');
-    emblem.appendChild(rays);
-
-    const sparkleLayer = el('div', 'sparkle-layer');
-    sparkleLayer.setAttribute('aria-hidden', 'true');
-    ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-      sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-    });
-    emblem.appendChild(sparkleLayer);
-    emblem.appendChild(createGoldenAppleSvg());
-    emblem.appendChild(el('span', 'golden-badge-tag', '✨ 黄金のリンゴ ✨'));
-    chamber.appendChild(emblem);
-
-    stage1.appendChild(chamber);
-    stage1.appendChild(
-      el(
-        'p',
-        'golden-apple-caption',
-        this.state.isAppleMode
-          ? `集めた ${displayApples} 個のリンゴが、まばゆく輝く『黄金のリンゴ』に変化しました！`
-          : '全問正解の証『黄金のリンゴ』が誕生しました！'
-      )
-    );
     stagesGrid.appendChild(stage1);
-
-    const isEp5 = String(episode?.episode_id || '').trim() === '5';
-    const clearAudio = isEp5 ? PERFECT_CLEAR_AUDIO_EP5 : PERFECT_CLEAR_AUDIO;
 
     // Stage 2: Scroll of Mastery (免許皆伝の巻物)
     const stage2 = el('div', 'perfect-stage-card scroll-stage');
@@ -1415,7 +1753,7 @@ export class NovelEngine {
         this.state.isAppleMode
           ? '「詐欺見抜き師・壱の巻」'
           : isEp5
-            ? '「ニセ警官見抜き師・伍の巻」'
+            ? '「ニセ警官見抜き師・#9110開通」'
             : `「スマホ見守り達人・第${episode.episode_id}巻」`
       )
     );
@@ -1423,7 +1761,9 @@ export class NovelEngine {
       el(
         'p',
         'scroll-inscription',
-        `第${episode.episode_id}話「${episode.episode_title}」全問正解の証として、この巻物を授与する。`
+        isDialMode
+          ? `第${episode.episode_id}話「${episode.episode_title}」全問正解・警察相談専用電話（#9110）開通の証として、この巻物を授与する。`
+          : `第${episode.episode_id}話「${episode.episode_title}」全問正解の証として、この巻物を授与する。`
       )
     );
     if (totalClues > 0 && discoveredCount >= totalClues) {
@@ -1464,7 +1804,9 @@ export class NovelEngine {
     const replayBtn = el(
       'button',
       'btn btn-secondary btn-medium perfect-replay-btn',
-      '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
+      isDialMode
+        ? '🔁 #9110開通＆巻物の演出をもういちど見る'
+        : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
     );
     replayBtn.id = 'btn-replay-perfect-fx';
     replayBtn.type = 'button';
@@ -1485,11 +1827,16 @@ export class NovelEngine {
     const evalResult = evaluateResultLevel(actionScore, maxActionScore);
     const isPerfectClear = this._isPerfectClear();
     const appleCount = this.state.earnedAppleIds.size;
+    const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
+    const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     this.callbacks.onEpisodeComplete?.({
       episodeId: String(episode.episode_id || '').trim(),
       cleared: true,
+      rewardMode: this.state.rewardMode,
       apples: appleCount,
       appleGoal: this.state.isAppleMode ? this.state.appleGoal : 0,
+      dialCount,
+      dialGoal: this.state.isDialMode ? dialGoal : 0,
       isAppleMode: Boolean(this.state.isAppleMode),
       perfect: isPerfectClear,
       resultLevel: evalResult.level,
@@ -1509,6 +1856,7 @@ export class NovelEngine {
         this._createPerfectClearShowcase({
           episode,
           appleCount,
+          dialCount,
           discoveredCount: discoveredClues.size,
           totalClues,
           autoSpeak,
@@ -1531,6 +1879,28 @@ export class NovelEngine {
         )
       );
       card.appendChild(appleBox);
+    } else if (this.state.isDialMode) {
+      const assembled = (this.state.dialParts || DIAL_9110_PARTS)
+        .slice(0, dialCount)
+        .join('');
+      const dialBox = el('div', 'dial-result-summary');
+      dialBox.appendChild(
+        el(
+          'p',
+          'dial-result-count',
+          dialCount > 0
+            ? `📞 今回集めた数字パーツ：${dialCount} / ${dialGoal} 個（現在のダイヤル：${assembled}）`
+            : `📞 今回集めた数字パーツ：0 / ${dialGoal} 個`
+        )
+      );
+      dialBox.appendChild(
+        el(
+          'p',
+          'dial-result-hint',
+          '数字パーツ「#」「9」「1」「1」「0」の5つをすべて集めて全問正解すると、『警察相談専用電話（#9110）』が開通して『免許皆伝の巻物（称号）』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(dialBox);
     }
 
     const resultImageUrl = resolveSceneImage(this.state.scenarioDir, scene.image);
@@ -1606,6 +1976,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(appleMetric);
+    } else if (this.state.isDialMode) {
+      const assembled = (this.state.dialParts || DIAL_9110_PARTS)
+        .slice(0, dialCount)
+        .join('');
+      const dialMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-connected' : 'is-caution'}`
+      );
+      dialMetric.appendChild(el('span', 'metric-label', '相談ダイヤル（#9110）'));
+      dialMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '📞 #9110 開通！'
+            : dialCount > 0
+              ? `${assembled}（${dialCount} / ${dialGoal}）`
+              : `0 / ${dialGoal} パーツ`
+        )
+      );
+      dialMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '警察相談専用電話が開通・免許皆伝！'
+            : '全問正解で #9110 が開通'
+        )
+      );
+      scoreGrid.appendChild(dialMetric);
     }
 
     card.appendChild(scoreGrid);
