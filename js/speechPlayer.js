@@ -21,6 +21,7 @@ export function cleanSpeechText(rawText) {
 
   return text
     .replace(/#9110/g, 'シャープ、きゅういちいちまる')
+    .replace(/午前中着/g, 'ごぜんちゅうちゃく')
     .replace(/〇〇/g, 'まるまる')
     .replace(/100%/g, 'ひゃくパーセント')
     .replace(/\+1\b/g, 'プラスいち')
