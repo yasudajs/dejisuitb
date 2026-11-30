@@ -197,13 +197,23 @@ function renderEpisodesList() {
       card.appendChild(topRow);
 
       card.appendChild(el('h4', 'episode-card-title', ep.episode_title));
-      if (String(ep.episode_id || '').trim() === '5') {
+      const tileMediaByEpisode = {
+        1: {
+          src: './data/scenarios/01/tile_summary.jpg',
+          alt: '第1話：不在通知SMSと宅配荷物・リンゴについて考える女性主人公のイラスト',
+        },
+        5: {
+          src: './data/scenarios/05/tile_summary.jpg',
+          alt: '第5話：偽警察官のビデオ通話を見て驚く女性主人公のイラスト',
+        },
+      };
+      const tileMedia = tileMediaByEpisode[String(ep.episode_id || '').trim()];
+      if (tileMedia) {
         const fig = el('figure', 'episode-card-summary-figure');
         const img = document.createElement('img');
         img.className = 'episode-card-summary-img';
-        img.src = './data/scenarios/05/tile_summary.jpg';
-        img.alt =
-          '『あなたの口座が犯罪に使われ、逮捕状が出ている！』と、言われたら…？ ビデオ通話で警察手帳と逮捕状を見せる偽警察官のイラスト';
+        img.src = tileMedia.src;
+        img.alt = tileMedia.alt;
         fig.appendChild(img);
         card.appendChild(fig);
       } else {
