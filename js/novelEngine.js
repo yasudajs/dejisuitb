@@ -41,7 +41,14 @@ const PERFECT_CLEAR_AUDIO_EP5 = {
     'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちまるが開通しました！警察署長からの感謝状が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP10 = {
+  audio: './public/sounds/perfect_clear_ep10.wav',
+  speech:
+    'あっぱれ！全問正解です！５つのお買い物チェック印がすべて揃い、黄金の目利きルーペと、消費生活センターいちはちはち公認のお買い物目利き認定証が授与されました！',
+};
+
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
+const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
 
 /**
  * Check whether an episode uses the Episode 1 apple collection mechanic.
@@ -62,13 +69,23 @@ export function isDialEpisode(episode) {
 }
 
 /**
- * Return the reward mechanic mode for an episode ('apple' | 'dial9110' | 'none').
+ * Check whether an episode uses the Episode 10 fake-shop check-stamp mechanic.
  * @param {Record<string, string>|null|undefined} episode
- * @returns {'apple'|'dial9110'|'none'}
+ * @returns {boolean}
+ */
+export function isShopEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '10';
+}
+
+/**
+ * Return the reward mechanic mode for an episode ('apple' | 'dial9110' | 'shop188' | 'none').
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {'apple'|'dial9110'|'shop188'|'none'}
  */
 export function getEpisodeRewardMode(episode) {
   if (isAppleEpisode(episode)) return 'apple';
   if (isDialEpisode(episode)) return 'dial9110';
+  if (isShopEpisode(episode)) return 'shop188';
   return 'none';
 }
 
@@ -363,6 +380,130 @@ function createDial9110ConnectedSvg() {
     const star = document.createElementNS(svgNS, 'path');
     star.setAttribute('d', d);
     star.setAttribute('fill', '#fde047');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
+ * Create a gleaming Golden Eye-for-Quality Loupe & Emerald Safety Shield SVG emblem (Ep 10).
+ * @returns {SVGSVGElement}
+ */
+function createGoldenLoupeSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'shop-loupe-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const ringGrad = document.createElementNS(svgNS, 'linearGradient');
+  ringGrad.setAttribute('id', 'shopGoldGrad');
+  ringGrad.setAttribute('x1', '0%');
+  ringGrad.setAttribute('y1', '0%');
+  ringGrad.setAttribute('x2', '100%');
+  ringGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['50%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    ringGrad.appendChild(stop);
+  });
+
+  const shieldGrad = document.createElementNS(svgNS, 'linearGradient');
+  shieldGrad.setAttribute('id', 'shopShieldGrad');
+  shieldGrad.setAttribute('x1', '0%');
+  shieldGrad.setAttribute('y1', '0%');
+  shieldGrad.setAttribute('x2', '100%');
+  shieldGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#34d399'],
+    ['60%', '#059669'],
+    ['100%', '#065f46'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    shieldGrad.appendChild(stop);
+  });
+
+  defs.appendChild(ringGrad);
+  defs.appendChild(shieldGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '74');
+  aura.setAttribute('cy', '72');
+  aura.setAttribute('r', '56');
+  aura.setAttribute('fill', 'rgba(253, 224, 71, 0.25)');
+  svg.appendChild(aura);
+
+  // Loupe handle
+  const handle = document.createElementNS(svgNS, 'line');
+  handle.setAttribute('x1', '103');
+  handle.setAttribute('y1', '101');
+  handle.setAttribute('x2', '138');
+  handle.setAttribute('y2', '136');
+  handle.setAttribute('stroke', '#92400e');
+  handle.setAttribute('stroke-width', '14');
+  handle.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(handle);
+
+  const handleHi = document.createElementNS(svgNS, 'line');
+  handleHi.setAttribute('x1', '103');
+  handleHi.setAttribute('y1', '101');
+  handleHi.setAttribute('x2', '138');
+  handleHi.setAttribute('y2', '136');
+  handleHi.setAttribute('stroke', 'url(#shopGoldGrad)');
+  handleHi.setAttribute('stroke-width', '9');
+  handleHi.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(handleHi);
+
+  // Loupe golden rim & lens
+  const rim = document.createElementNS(svgNS, 'circle');
+  rim.setAttribute('cx', '72');
+  rim.setAttribute('cy', '70');
+  rim.setAttribute('r', '44');
+  rim.setAttribute('fill', '#ecfdf5');
+  rim.setAttribute('stroke', 'url(#shopGoldGrad)');
+  rim.setAttribute('stroke-width', '10');
+  svg.appendChild(rim);
+
+  // Inner safety shield + checkmark
+  const shield = document.createElementNS(svgNS, 'path');
+  shield.setAttribute(
+    'd',
+    'M72 42 L95 50 V69 C95 84 85 95 72 101 C59 95 49 84 49 69 V50 Z'
+  );
+  shield.setAttribute('fill', 'url(#shopShieldGrad)');
+  shield.setAttribute('stroke', '#d97706');
+  shield.setAttribute('stroke-width', '2.5');
+  svg.appendChild(shield);
+
+  const check = document.createElementNS(svgNS, 'path');
+  check.setAttribute('d', 'M61 70 L69 78 L84 61');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', '#ffffff');
+  check.setAttribute('stroke-width', '5');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(check);
+
+  // Sparkle stars
+  [
+    'M22 30 L24.5 36.5 L31 39 L24.5 41.5 L22 48 L19.5 41.5 L13 39 L19.5 36.5 Z',
+    'M132 30 L134.5 36.5 L141 39 L134.5 41.5 L132 48 L129.5 41.5 L123 39 L129.5 36.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
     star.setAttribute('stroke', '#b45309');
     star.setAttribute('stroke-width', '1.1');
     svg.appendChild(star);
@@ -689,6 +830,9 @@ export class NovelEngine {
       isDialMode,
       earnedDialIds,
       dialParts,
+      isShopMode,
+      earnedShopIds,
+      shopStamps,
       discoveredClues,
       totalClues,
     } = this.state;
@@ -698,7 +842,9 @@ export class NovelEngine {
     const hasAllApples = !isAppleMode || earnedAppleIds.size >= appleGoal;
     const hasAllDial =
       !isDialMode || earnedDialIds.size >= (dialParts?.length || DIAL_9110_PARTS.length);
-    return hasFullActionScore && hasAllClues && hasAllApples && hasAllDial;
+    const hasAllShop =
+      !isShopMode || earnedShopIds.size >= (shopStamps?.length || SHOP_CHECK_STAMPS.length);
+    return hasFullActionScore && hasAllClues && hasAllApples && hasAllDial && hasAllShop;
   }
 
   /**
@@ -765,6 +911,7 @@ export class NovelEngine {
       const rewardMode = getEpisodeRewardMode(episode);
       const appleMode = rewardMode === 'apple';
       const dialMode = rewardMode === 'dial9110';
+      const shopMode = rewardMode === 'shop188';
       const appleGoal = appleMode ? computeEpisodeAppleGoal(scenes, totalClues) : 0;
       this._smsPraiseCursor = 0;
 
@@ -791,6 +938,10 @@ export class NovelEngine {
         dialParts: DIAL_9110_PARTS,
         earnedDialIds: new Set(),
         latestDialGain: false,
+        isShopMode: shopMode,
+        shopStamps: SHOP_CHECK_STAMPS,
+        earnedShopIds: new Set(),
+        latestShopGain: false,
         wrongChoiceCount: 0,
         correctChoiceCount: 0,
         activeChoiceFeedback: null,
@@ -886,7 +1037,7 @@ export class NovelEngine {
    * Push snapshot and transition to next scene ID.
    * @param {string} nextSceneId
    * @param {number} scoreDelta
-   * @param {{ appleKey?: string|null, dialKey?: string|null, choiceOutcome?: 'correct'|'wrong'|null }} [meta]
+   * @param {{ appleKey?: string|null, dialKey?: string|null, shopKey?: string|null, choiceOutcome?: 'correct'|'wrong'|null }} [meta]
    */
   advanceTo(nextSceneId, scoreDelta = 0, meta = {}) {
     if (!this.state) return;
@@ -903,6 +1054,7 @@ export class NovelEngine {
       discoveredClues: new Set(this.state.discoveredClues),
       earnedAppleIds: new Set(this.state.earnedAppleIds),
       earnedDialIds: new Set(this.state.earnedDialIds),
+      earnedShopIds: new Set(this.state.earnedShopIds),
       wrongChoiceCount: this.state.wrongChoiceCount,
       correctChoiceCount: this.state.correctChoiceCount,
     });
@@ -927,6 +1079,18 @@ export class NovelEngine {
       gainedDial = true;
     }
 
+    let gainedShop = false;
+    const shopGoal = this.state.shopStamps?.length || SHOP_CHECK_STAMPS.length;
+    if (
+      meta.shopKey &&
+      this.state.isShopMode &&
+      !this.state.earnedShopIds.has(meta.shopKey) &&
+      this.state.earnedShopIds.size < shopGoal
+    ) {
+      this.state.earnedShopIds.add(meta.shopKey);
+      gainedShop = true;
+    }
+
     if (meta.choiceOutcome === 'correct') {
       this.state.correctChoiceCount += 1;
     } else if (meta.choiceOutcome === 'wrong') {
@@ -938,6 +1102,7 @@ export class NovelEngine {
     this.state.activeChoiceFeedback = null;
     this.state.latestAppleGain = gainedApple;
     this.state.latestDialGain = gainedDial;
+    this.state.latestShopGain = gainedShop;
     this.state.showHint = false;
 
     this.renderCurrentScene({ autoSpeak: true });
@@ -956,12 +1121,14 @@ export class NovelEngine {
     this.state.discoveredClues = prev.discoveredClues;
     this.state.earnedAppleIds = prev.earnedAppleIds || new Set();
     this.state.earnedDialIds = prev.earnedDialIds || new Set();
+    this.state.earnedShopIds = prev.earnedShopIds || new Set();
     this.state.wrongChoiceCount = prev.wrongChoiceCount || 0;
     this.state.correctChoiceCount = prev.correctChoiceCount || 0;
     this.state.activeClueFeedback = null;
     this.state.activeChoiceFeedback = null;
     this.state.latestAppleGain = false;
     this.state.latestDialGain = false;
+    this.state.latestShopGain = false;
     this.state.showHint = false;
     this.renderCurrentScene({ autoSpeak: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1040,12 +1207,18 @@ export class NovelEngine {
     const showDialHud =
       this.state.isDialMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showShopHud =
+      this.state.isShopMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     if (showAppleHud) {
       stage.appendChild(this.renderAppleHud());
       this.state.latestAppleGain = false;
     } else if (showDialHud) {
       stage.appendChild(this.renderDialHud());
       this.state.latestDialGain = false;
+    } else if (showShopHud) {
+      stage.appendChild(this.renderShopHud());
+      this.state.latestShopGain = false;
     }
 
     // Scene illustration (from the episode's own folder)
@@ -1067,9 +1240,9 @@ export class NovelEngine {
       if (speaker) {
         let speakerClass = 'speaker-badge';
         if (speaker.includes('あなた')) speakerClass += ' speaker-you';
-        else if (speaker.includes('偽警察')) speakerClass += ' speaker-impostor';
-        else if (speaker.includes('警察相談') || speaker.includes('#9110')) speakerClass += ' speaker-police';
-        else if (speaker.includes('娘') || speaker.includes('家族')) speakerClass += ' speaker-family';
+        else if (speaker.includes('偽警察') || speaker.includes('偽ショップ')) speakerClass += ' speaker-impostor';
+        else if (speaker.includes('警察相談') || speaker.includes('#9110') || speaker.includes('消費生活') || speaker.includes('188')) speakerClass += ' speaker-police';
+        else if (speaker.includes('娘') || speaker.includes('姉') || speaker.includes('家族')) speakerClass += ' speaker-family';
         else if (speaker.includes('案内')) speakerClass += ' speaker-guide';
         else speakerClass += ' speaker-narration';
         speakerRow.appendChild(el('div', speakerClass, speaker));
@@ -1168,13 +1341,21 @@ export class NovelEngine {
 
     const phone = el('div', 'sms-phone-frame');
     const phoneTop = el('div', 'sms-phone-topbar');
-    phoneTop.appendChild(el('span', 'sms-app-title', '💬 メッセージ（SMS）'));
+    phoneTop.appendChild(
+      el(
+        'span',
+        'sms-app-title',
+        this.state.isShopMode ? '🛒 通販サイト（購入確認画面）' : '💬 メッセージ（SMS）'
+      )
+    );
     phoneTop.appendChild(el('span', 'sms-time', scene.sms_time || ''));
     phone.appendChild(phoneTop);
 
     // Sender row
     const senderBar = el('div', 'sms-sender-bar');
-    senderBar.appendChild(el('span', 'sms-sender-label', '送り主：'));
+    senderBar.appendChild(
+      el('span', 'sms-sender-label', this.state.isShopMode ? 'サイトURL：' : '送り主：')
+    );
     const senderContent = el('span', 'sms-sender-value');
     this.appendSegments(senderContent, senderParsed.segments, scene.scene_id);
     senderBar.appendChild(senderContent);
@@ -1224,6 +1405,16 @@ export class NovelEngine {
             'div',
             'clue-dial-badge',
             `📞 数字パーツ「${dialChar}」をゲット！（現在 ${this.state.earnedDialIds.size} / ${dialGoal} パーツ）`
+          )
+        );
+      } else if (this.state.activeClueFeedback.gainedShop) {
+        const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
+        const stampLabel = this.state.activeClueFeedback.gainedShopStamp || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-shop-badge',
+            `🔍 チェック印【${stampLabel}】を獲得！（現在 ${this.state.earnedShopIds.size} / ${shopGoal} 印）`
           )
         );
       }
@@ -1299,7 +1490,10 @@ export class NovelEngine {
           let gainedApple = false;
           let gainedDial = false;
           let gainedDialChar = '';
+          let gainedShop = false;
+          let gainedShopStamp = '';
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
+          const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
           if (isNewClue && this.state.isAppleMode) {
             const appleKey = `clue::${clueKey}`;
             if (!this.state.earnedAppleIds.has(appleKey)) {
@@ -1321,9 +1515,24 @@ export class NovelEngine {
             } else {
               this.state.latestDialGain = false;
             }
+          } else if (isNewClue && this.state.isShopMode) {
+            const shopKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedShopIds.has(shopKey) &&
+              this.state.earnedShopIds.size < shopStamps.length
+            ) {
+              const stampIdx = this.state.earnedShopIds.size;
+              this.state.earnedShopIds.add(shopKey);
+              gainedShop = true;
+              gainedShopStamp = shopStamps[stampIdx] || '';
+              this.state.latestShopGain = true;
+            } else {
+              this.state.latestShopGain = false;
+            }
           } else {
             this.state.latestAppleGain = false;
             this.state.latestDialGain = false;
+            this.state.latestShopGain = false;
           }
 
           const praiseEntry =
@@ -1336,6 +1545,8 @@ export class NovelEngine {
             gainedApple,
             gainedDial,
             gainedDialChar,
+            gainedShop,
+            gainedShopStamp,
             callout: praiseEntry.display,
           };
           this.renderCurrentScene();
@@ -1450,6 +1661,58 @@ export class NovelEngine {
   }
 
   /**
+   * Render Episode 10 fake-shop eye-for-quality check stamp HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderShopHud() {
+    const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
+    const goalCount = shopStamps.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedShopIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'shop-hud-bar');
+    const top = el('div', 'shop-hud-top');
+    top.appendChild(el('span', 'shop-hud-label', '🔍 安心お買い物チェック印'));
+    top.appendChild(
+      el(
+        'span',
+        `shop-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '🔍 5つコンプリート！' : `${earnedCount} / ${goalCount} 印`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'shop-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `安心お買い物チェック印 ${earnedCount}個 / 全${goalCount}個`
+    );
+    shopStamps.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestShopGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `shop-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'shop-hud-note',
+        '1問正解するごとにチェック印【価格】【表記】【支払】【会社】【相談】を獲得！全問正解で『黄金の目利きルーペ』＆『消費生活センター188公認 認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
    * Render up to 3 large choice buttons.
    */
   renderChoiceBlock(stage, scene) {
@@ -1508,6 +1771,17 @@ export class NovelEngine {
     const gainedDialChar = gainedDial ? dialParts[this.state.earnedDialIds.size] || '' : '';
     const dialCount = this.state.earnedDialIds.size + (gainedDial ? 1 : 0);
 
+    const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
+    const shopGoal = shopStamps.length;
+    const shopKey = isCorrect && this.state.isShopMode ? `choice::${scene.scene_id}` : null;
+    const gainedShop = Boolean(
+      shopKey &&
+        !this.state.earnedShopIds.has(shopKey) &&
+        this.state.earnedShopIds.size < shopGoal
+    );
+    const gainedShopStamp = gainedShop ? shopStamps[this.state.earnedShopIds.size] || '' : '';
+    const shopCount = this.state.earnedShopIds.size + (gainedShop ? 1 : 0);
+
     this.state.activeChoiceFeedback = {
       isCorrect,
       phrase,
@@ -1522,6 +1796,11 @@ export class NovelEngine {
       gainedDialChar,
       dialCount,
       dialGoal,
+      shopKey,
+      gainedShop,
+      gainedShopStamp,
+      shopCount,
+      shopGoal,
     };
 
     this.renderChoiceCalloutOverlay();
@@ -1575,6 +1854,12 @@ export class NovelEngine {
           ? `📞 最後の数字パーツ「${fb.gainedDialChar}」をゲット！『#9110』ダイヤル完成！`
           : `📞 数字パーツ「${fb.gainedDialChar}」をゲット！（現在 ${fb.dialCount} / ${fb.dialGoal} パーツ）`;
       card.appendChild(el('div', 'choice-callout-dial-gain', dialGainText));
+    } else if (fb.gainedShop) {
+      const shopGainText =
+        fb.shopCount >= fb.shopGoal
+          ? `🔍 最後のチェック印【${fb.gainedShopStamp}】を獲得！5つすべて揃いました！`
+          : `🔍 チェック印【${fb.gainedShopStamp}】を獲得！（現在 ${fb.shopCount} / ${fb.shopGoal} 印）`;
+      card.appendChild(el('div', 'choice-callout-shop-gain', shopGainText));
     }
 
     const nextBtn = el(
@@ -1588,6 +1873,7 @@ export class NovelEngine {
       this.advanceTo(fb.nextId, fb.score, {
         appleKey: fb.appleKey,
         dialKey: fb.dialKey,
+        shopKey: fb.shopKey,
         choiceOutcome: fb.isCorrect ? 'correct' : 'wrong',
       });
     });
@@ -1607,13 +1893,20 @@ export class NovelEngine {
     episode,
     appleCount,
     dialCount,
+    shopCount,
     discoveredCount,
     totalClues,
     autoSpeak,
   }) {
     const isDialMode = Boolean(this.state.isDialMode);
+    const isShopMode = Boolean(this.state.isShopMode);
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
-    const clearAudio = isEp5 ? PERFECT_CLEAR_AUDIO_EP5 : PERFECT_CLEAR_AUDIO;
+    const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
+    const clearAudio = isEp10
+      ? PERFECT_CLEAR_AUDIO_EP10
+      : isEp5
+        ? PERFECT_CLEAR_AUDIO_EP5
+        : PERFECT_CLEAR_AUDIO;
 
     const showcase = el('section', 'perfect-clear-showcase');
     showcase.setAttribute('aria-label', '全問正解の特別表彰');
@@ -1624,7 +1917,9 @@ export class NovelEngine {
         'perfect-clear-header',
         isDialMode
           ? '🎊 全問正解！警察相談専用電話（#9110）開通！ 🎊'
-          : '🎊 全問正解！パーフェクトクリア！ 🎊'
+          : isShopMode
+            ? '🎊 全問正解！お買い物目利きマスター認定！ 🎊'
+            : '🎊 全問正解！パーフェクトクリア！ 🎊'
       )
     );
 
@@ -1674,6 +1969,51 @@ export class NovelEngine {
           'p',
           'dial-connect-caption',
           '5つの数字パーツ「#」「9」「1」「1」「0」が揃い、『警察相談専用電話（#9110）』が開通しました！'
+        )
+      );
+    } else if (isShopMode) {
+      // Stage 1 (Ep 10): 5 Shop Check Stamps -> Golden Loupe
+      stage1 = el('div', 'perfect-stage-card shop-loupe-stage');
+      stage1.id = 'stage-golden-loupe';
+      stage1.appendChild(el('span', 'stage-badge', '🔍 第一段：黄金の目利きルーペ 🔍'));
+
+      const chamber = el('div', 'shop-transform-chamber');
+      const cluster = el('div', 'shop-stamps-cluster');
+      const row = el('div', 'shop-stamps-row');
+      const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
+      const shownCount = Math.max(shopStamps.length, shopCount || 0);
+      shopStamps.slice(0, shownCount).forEach((label, idx) => {
+        const stampTile = el('span', 'cluster-shop-stamp', `✓ ${label}`);
+        stampTile.style.setProperty('--stamp-idx', String(idx));
+        row.appendChild(stampTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '5つのチェック印が黄金に輝きだした…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'shop-loupe-emblem');
+      const rays = el('div', 'shop-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenLoupeSvg());
+      emblem.appendChild(el('span', 'shop-badge-tag', '✨ 黄金の目利きルーペ ✨'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'shop-loupe-caption',
+          '5つのチェック印【価格・表記・支払・会社・相談】が揃い、偽通販サイトを見抜く『黄金の目利きルーペ』が誕生しました！'
         )
       );
     } else {
@@ -1726,7 +2066,7 @@ export class NovelEngine {
     }
     stagesGrid.appendChild(stage1);
 
-    // Stage 2: Police Chief Certificate (Ep 5) or Scroll of Mastery (Ep 1 / others)
+    // Stage 2: Police Chief Certificate (Ep 5) / Shop 188 Certificate (Ep 10) / Scroll of Mastery (Ep 1 / others)
     let stage2;
     if (isDialMode) {
       stage2 = el('div', 'perfect-stage-card certificate-stage');
@@ -1755,6 +2095,37 @@ export class NovelEngine {
       const certFooter = el('div', 'cert-footer');
       certFooter.appendChild(el('span', 'cert-signer', 'スマホのもしも帖 警察署長'));
       certFooter.appendChild(el('span', 'cert-hanko', '署長之印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
+    } else if (isShopMode) {
+      stage2 = el('div', 'perfect-stage-card shop-cert-stage');
+      stage2.id = 'stage-shop-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🏆 第二段：お買い物目利き認定証（188）'));
+
+      const cert = el('div', 'shop-certificate');
+      const certBody = el('div', 'shop-cert-body');
+      const certInner = el('div', 'shop-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '⭐'));
+      certInner.appendChild(el('p', 'shop-cert-kicker', 'スマホのもしも帖 消費生活相談室（188）'));
+      certInner.appendChild(el('h3', 'shop-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'shop-cert-ribbon', '偽通販サイト見抜き達人'));
+      certInner.appendChild(
+        el(
+          'p',
+          'shop-cert-text',
+          'あなたは第10話「半額セールの落とし穴」において、破格の50%OFFや個人名義振込の罠に惑わされず、特定商取引法表記の確認と188への相談を実践しました。その確かな目利き力を称え、お買い物目利き達人として認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'shop-cert-footer');
+      certFooter.appendChild(el('span', 'shop-cert-signer', 'スマホのもしも帖 相談室（188）'));
+      certFooter.appendChild(el('span', 'shop-cert-hanko', '目利き印'));
       certInner.appendChild(certFooter);
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
@@ -1838,7 +2209,9 @@ export class NovelEngine {
       'btn btn-secondary btn-medium perfect-replay-btn',
       isDialMode
         ? '🔁 #9110開通＆感謝状の演出をもういちど見る'
-        : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
+        : isShopMode
+          ? '🔁 黄金のルーペ＆認定証の演出をもういちど見る'
+          : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
     );
     replayBtn.id = 'btn-replay-perfect-fx';
     replayBtn.type = 'button';
@@ -1861,6 +2234,8 @@ export class NovelEngine {
     const appleCount = this.state.earnedAppleIds.size;
     const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
+    const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
+    const shopCount = Math.min(shopGoal, this.state.earnedShopIds.size);
     this.callbacks.onEpisodeComplete?.({
       episodeId: String(episode.episode_id || '').trim(),
       cleared: true,
@@ -1869,6 +2244,8 @@ export class NovelEngine {
       appleGoal: this.state.isAppleMode ? this.state.appleGoal : 0,
       dialCount,
       dialGoal: this.state.isDialMode ? dialGoal : 0,
+      shopCount,
+      shopGoal: this.state.isShopMode ? shopGoal : 0,
       isAppleMode: Boolean(this.state.isAppleMode),
       perfect: isPerfectClear,
       resultLevel: evalResult.level,
@@ -1889,6 +2266,7 @@ export class NovelEngine {
           episode,
           appleCount,
           dialCount,
+          shopCount,
           discoveredCount: discoveredClues.size,
           totalClues,
           autoSpeak,
@@ -1933,6 +2311,29 @@ export class NovelEngine {
         )
       );
       card.appendChild(dialBox);
+    } else if (this.state.isShopMode) {
+      const earnedLabels = (this.state.shopStamps || SHOP_CHECK_STAMPS)
+        .slice(0, shopCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const shopBox = el('div', 'shop-result-summary');
+      shopBox.appendChild(
+        el(
+          'p',
+          'shop-result-count',
+          shopCount > 0
+            ? `🔍 今回集めたチェック印：${shopCount} / ${shopGoal} 印（${earnedLabels}）`
+            : `🔍 今回集めたチェック印：0 / ${shopGoal} 印`
+        )
+      );
+      shopBox.appendChild(
+        el(
+          'p',
+          'shop-result-hint',
+          'チェック印【価格】【表記】【支払】【会社】【相談】の5つをすべて集めて全問正解すると、『黄金の目利きルーペ』と『消費生活センター（188）公認 お買い物目利き認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(shopBox);
     }
 
     const resultImageUrl = resolveSceneImage(this.state.scenarioDir, scene.image);
@@ -2038,6 +2439,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(dialMetric);
+    } else if (this.state.isShopMode) {
+      const earnedLabels = (this.state.shopStamps || SHOP_CHECK_STAMPS)
+        .slice(0, shopCount)
+        .join('・');
+      const shopMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-shop-master' : 'is-caution'}`
+      );
+      shopMetric.appendChild(el('span', 'metric-label', 'お買い物チェック印'));
+      shopMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '✨ 黄金の目利きルーペ'
+            : shopCount > 0
+              ? `${earnedLabels}（${shopCount} / ${shopGoal}）`
+              : `0 / ${shopGoal} 印`
+        )
+      );
+      shopMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '188公認・お買い物目利き認定証を授与！'
+            : '全問正解で黄金のルーペ＆188認定証'
+        )
+      );
+      scoreGrid.appendChild(shopMetric);
     }
 
     card.appendChild(scoreGrid);

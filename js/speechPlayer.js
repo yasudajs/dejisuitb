@@ -21,6 +21,8 @@ export function cleanSpeechText(rawText) {
 
   return text
     .replace(/#9110/g, 'シャープ、きゅういちいちまる')
+    .replace(/50%OFF/gi, 'ごじゅっぱーせんとおふ')
+    .replace(/188/g, 'いちはちはち')
     .replace(/午前中着/g, 'ごぜんちゅうちゃく')
     .replace(/〇〇/g, 'まるまる')
     .replace(/100%/g, 'ひゃくパーセント')
@@ -40,10 +42,17 @@ export function getSpeakerRole(speaker) {
   if (name.includes('称賛') || name.includes('ほめ') || name === 'praise') {
     return 'praise';
   }
-  if (name.includes('罠') || name.includes('警告') || name.includes('偽警察') || name.includes('詐欺') || name === 'trap') {
+  if (
+    name.includes('罠') ||
+    name.includes('警告') ||
+    name.includes('偽警察') ||
+    name.includes('偽ショップ') ||
+    name.includes('詐欺') ||
+    name === 'trap'
+  ) {
     return 'trap';
   }
-  if (name.includes('娘') || name.includes('家族')) {
+  if (name.includes('娘') || name.includes('姉') || name.includes('家族')) {
     return 'daughter';
   }
   if (name.includes('あなた') || name.includes('私')) {
@@ -99,6 +108,23 @@ const PREGENERATED_SCENE_IDS = new Set([
   'ep5_end_best',
   'ep5_end_recover',
   'ep5_end_learn',
+  'ep10_01',
+  'ep10_02',
+  'ep10_03',
+  'ep10_04',
+  'ep10_05',
+  'ep10_06',
+  'ep10_07',
+  'ep10_08',
+  'ep10_scam_1',
+  'ep10_scam_2',
+  'ep10_scam_choice',
+  'ep10_family_1',
+  'ep10_188_1',
+  'ep10_188_2',
+  'ep10_end_best',
+  'ep10_end_recover',
+  'ep10_end_learn',
 ]);
 
 const VOICE_PROFILES_DISTINCT = {
