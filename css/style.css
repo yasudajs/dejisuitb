@@ -2627,22 +2627,422 @@ body.is-title-view .app-main {
   animation: hankoStamp 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) 0.55s both;
 }
 
+/* Episode 10 Fake Shop Check Stamps, Golden Loupe & 188 Certificate ------- */
+
+.shop-hud-bar {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #059669;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.14);
+}
+
+.shop-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.shop-hud-label {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: #065f46;
+}
+
+.shop-hud-count {
+  background: #ffffff;
+  color: #047857;
+  border: 2px solid #10b981;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.shop-hud-count.is-complete {
+  background: #047857;
+  color: #ffffff;
+  border-color: #065f46;
+}
+
+.shop-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.shop-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 46px;
+  padding: 0 0.55rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+  color: #065f46;
+  border: 2px solid #059669;
+  box-shadow: 0 3px 0 #047857, 0 4px 10px rgba(5, 150, 105, 0.16);
+}
+
+.shop-slot.is-empty {
+  background: rgba(255, 255, 255, 0.6);
+  color: #6b7280;
+  border-style: dashed;
+  border-color: #6ee7b7;
+  box-shadow: none;
+}
+
+.shop-slot.is-newly-earned {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(217, 119, 6, 0.28);
+  animation: shopStampPop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.shop-hud-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #065f46;
+}
+
+.clue-shop-badge {
+  display: inline-block;
+  margin: 0.2rem 0 0.65rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #059669;
+  color: #065f46;
+  font-weight: 800;
+  font-size: 0.95rem;
+  animation: shopStampPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.choice-callout-shop-gain {
+  display: inline-block;
+  margin: 0 auto 1.2rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 2px solid #059669;
+  color: #065f46;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.16);
+}
+
+@keyframes shopStampPop {
+  0% {
+    transform: scale(0.45);
+  }
+  60% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.shop-transform-chamber {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at center, #fffef8 0%, #ecfdf5 68%, #d1fae5 100%);
+  border: 1px solid #6ee7b7;
+  padding: 0.75rem;
+}
+
+.shop-stamps-cluster {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  transition: opacity 0.55s ease, transform 0.6s ease;
+}
+
+.shop-stamps-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.cluster-shop-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  height: 46px;
+  padding: 0 0.5rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%);
+  border: 2px solid #059669;
+  color: #065f46;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #047857;
+  animation: clusterFloat 1.1s ease-in-out infinite alternate;
+  animation-delay: calc(var(--stamp-idx, 0) * 0.1s);
+}
+
+.shop-loupe-stage.is-transformed .shop-stamps-cluster {
+  opacity: 0;
+  transform: scale(1.28);
+  pointer-events: none;
+}
+
+.shop-loupe-emblem {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.shop-loupe-stage.is-transformed .shop-loupe-emblem {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.shop-rays {
+  position: absolute;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(245, 158, 11, 0.25) 0deg 15deg,
+    rgba(255, 255, 255, 0) 15deg 30deg
+  );
+  animation: goldenRaysSpin 12s linear infinite;
+  pointer-events: none;
+}
+
+.shop-loupe-svg {
+  position: relative;
+  z-index: 2;
+  width: 140px;
+  height: 140px;
+  filter: drop-shadow(0 6px 14px rgba(180, 83, 9, 0.35));
+  animation: goldenPulse 2.4s ease-in-out infinite;
+}
+
+.shop-badge-tag {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #059669 0%, #d97706 100%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.92rem;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+}
+
+.shop-loupe-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #065f46;
+}
+
+.shop-certificate {
+  width: 100%;
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-cert-stage.is-unfurled .shop-certificate {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.shop-cert-body {
+  background: linear-gradient(180deg, #fffdf7 0%, #f0fdf4 100%);
+  border: 4px solid #047857;
+  border-radius: 12px;
+  padding: 0.45rem;
+  box-shadow: 0 8px 20px rgba(4, 120, 87, 0.16);
+}
+
+.shop-cert-inner {
+  border: 2px double #d97706;
+  border-radius: 8px;
+  padding: 1rem 0.9rem 0.95rem;
+  background: rgba(255, 255, 255, 0.78);
+  text-align: center;
+}
+
+.shop-cert-kicker {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #047857;
+  letter-spacing: 0.08em;
+}
+
+.shop-cert-heading {
+  margin: 0.15rem 0 0.45rem;
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #1f2937;
+  letter-spacing: 0.22em;
+}
+
+.shop-cert-ribbon {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.22rem 0.85rem;
+  border-radius: 999px;
+  background: #047857;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.shop-cert-text {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.shop-cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(4, 120, 87, 0.35);
+}
+
+.shop-cert-signer {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.shop-cert-hanko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 3px solid #b91c1c;
+  color: #b91c1c;
+  background: rgba(254, 226, 226, 0.45);
+  font-weight: 900;
+  font-size: 0.72rem;
+  line-height: 1.05;
+  transform: rotate(-6deg);
+}
+
+.shop-cert-stage.is-unfurled .shop-cert-hanko {
+  animation: hankoStamp 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) 0.55s both;
+}
+
+.shop-result-summary {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #059669;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.05rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.shop-result-count {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #065f46;
+}
+
+.shop-result-hint {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #047857;
+}
+
+.score-metric-box.is-shop-master {
+  background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%);
+  border-color: #059669;
+}
+
+.score-metric-box.is-shop-master .metric-value,
+.score-metric-box.is-shop-master .metric-note {
+  color: #065f46;
+}
+
+.achievement-pill-shop {
+  background: linear-gradient(135deg, #059669 0%, #d97706 100%);
+  color: #ffffff;
+  border-color: #047857;
+}
+
+.achievement-pill-shop-cert {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.achievement-pill-shop-partial {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apple-slot.is-newly-earned,
   .clue-apple-badge,
   .dial-slot.is-newly-earned,
   .clue-dial-badge,
+  .shop-slot.is-newly-earned,
+  .clue-shop-badge,
   .choice-callout-card,
   .choice-callout-card.is-wrong,
   .cluster-apple,
   .cluster-dial-key,
+  .cluster-shop-stamp,
   .golden-rays,
   .dial-rays,
+  .shop-rays,
   .golden-apple-svg,
   .dial-connected-svg,
+  .shop-loupe-svg,
   .sparkle,
   .scroll-stage.is-unfurled .scroll-hanko,
-  .certificate-stage.is-unfurled .cert-hanko {
+  .certificate-stage.is-unfurled .cert-hanko,
+  .shop-cert-stage.is-unfurled .shop-cert-hanko {
     animation: none !important;
   }
 
@@ -2650,8 +3050,11 @@ body.is-title-view .app-main {
   .golden-apple-emblem,
   .dial-parts-cluster,
   .dial-connected-emblem,
+  .shop-stamps-cluster,
+  .shop-loupe-emblem,
   .scroll-body,
-  .police-certificate {
+  .police-certificate,
+  .shop-certificate {
     transition: none !important;
   }
 }

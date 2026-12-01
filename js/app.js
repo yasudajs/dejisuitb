@@ -57,6 +57,8 @@ function saveEpisodeAchievement(summary) {
     appleGoal: summary.appleGoal || 0,
     bestDialCount: summary.dialCount || 0,
     dialGoal: summary.dialGoal || 0,
+    bestShopCount: summary.shopCount || 0,
+    shopGoal: summary.shopGoal || 0,
     perfect: Boolean(summary.perfect),
     bestLevel: summary.resultLevel || 'neutral',
   };
@@ -206,6 +208,10 @@ function renderEpisodesList() {
           src: './data/scenarios/05/tile_summary.jpg',
           alt: '第5話：偽警察官のビデオ通話を見て驚く女性主人公のイラスト',
         },
+        10: {
+          src: './data/scenarios/10/tile_summary.jpg',
+          alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
+        },
       };
       const tileMedia = tileMediaByEpisode[String(ep.episode_id || '').trim()];
       if (tileMedia) {
@@ -214,8 +220,15 @@ function renderEpisodesList() {
         img.className = 'episode-card-summary-img';
         img.src = tileMedia.src;
         img.alt = tileMedia.alt;
+        const fallbackSummary = el('p', 'episode-card-summary', ep.summary);
+        fallbackSummary.hidden = true;
+        img.addEventListener('error', () => {
+          fig.hidden = true;
+          fallbackSummary.hidden = false;
+        });
         fig.appendChild(img);
         card.appendChild(fig);
+        card.appendChild(fallbackSummary);
       } else {
         card.appendChild(el('p', 'episode-card-summary', ep.summary));
       }
@@ -234,24 +247,34 @@ function renderEpisodesList() {
 
       const ach = appState.achievements[String(ep.episode_id || '').trim()];
       if (ach && ach.cleared) {
-        const isDialEp =
-          ach.rewardMode === 'dial9110' || String(ep.episode_id || '').trim() === '5';
+        const epIdStr = String(ep.episode_id || '').trim();
+        const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
+        const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
         if (ach.perfect) {
           const achBar = el('div', 'episode-achievement-bar is-perfect');
-          achBar.appendChild(
-            el(
-              'span',
-              `achievement-pill ${isDialEp ? 'achievement-pill-dial' : 'achievement-pill-gold'}`,
-              isDialEp ? '📞 #9110 開通！' : '✨🍎 黄金のリンゴ'
-            )
-          );
-          achBar.appendChild(
-            el(
-              'span',
-              `achievement-pill ${isDialEp ? 'achievement-pill-certificate' : 'achievement-pill-scroll'}`,
-              isDialEp ? '🏅 署長感謝状' : '📜 免許皆伝'
-            )
-          );
+          if (isShopEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-shop', '🔍 目利き達人')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-shop-cert', '🏆 188認定証')
+            );
+          } else {
+            achBar.appendChild(
+              el(
+                'span',
+                `achievement-pill ${isDialEp ? 'achievement-pill-dial' : 'achievement-pill-gold'}`,
+                isDialEp ? '📞 #9110 開通！' : '✨🍎 黄金のリンゴ'
+              )
+            );
+            achBar.appendChild(
+              el(
+                'span',
+                `achievement-pill ${isDialEp ? 'achievement-pill-certificate' : 'achievement-pill-scroll'}`,
+                isDialEp ? '🏅 署長感謝状' : '📜 免許皆伝'
+              )
+            );
+          }
           card.appendChild(achBar);
         } else {
           const levelMeta =
@@ -261,7 +284,16 @@ function renderEpisodesList() {
           achBar.appendChild(
             el('span', `achievement-pill ${levelMeta.pillClass}`, levelMeta.label)
           );
-          if (isDialEp && ach.bestDialCount > 0) {
+          if (isShopEp && ach.bestShopCount > 0) {
+            const shopGoal = ach.shopGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-shop-partial',
+                `🔍 チェック印（${ach.bestShopCount}/${shopGoal}）`
+              )
+            );
+          } else if (isDialEp && ach.bestDialCount > 0) {
             const parts = ['#', '9', '1', '1', '0'].slice(0, ach.bestDialCount).join('');
             const dialGoal = ach.dialGoal || 5;
             achBar.appendChild(
