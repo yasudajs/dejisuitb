@@ -3021,9 +3021,405 @@ body.is-title-view .app-main {
   border-color: #6ee7b7;
 }
 
+/* Episode 2 Card Defense Shield Parts, Golden Shield & Certificate -------- */
+
+.card-hud-bar {
+  background: linear-gradient(135deg, #eef2ff 0%, #dbeafe 100%);
+  border: 2px solid #2563eb;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);
+}
+
+.card-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.card-hud-label {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: #1e3a8a;
+}
+
+.card-hud-count {
+  background: #ffffff;
+  color: #1d4ed8;
+  border: 2px solid #3b82f6;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.card-hud-count.is-complete {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+
+.card-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.card-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  height: 46px;
+  padding: 0 0.65rem;
+  border-radius: 12px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+  color: #1e3a8a;
+  border: 2px solid #2563eb;
+  box-shadow: 0 3px 0 #1d4ed8, 0 4px 10px rgba(37, 99, 235, 0.16);
+}
+
+.card-slot.is-empty {
+  background: rgba(255, 255, 255, 0.6);
+  color: #6b7280;
+  border-style: dashed;
+  border-color: #93c5fd;
+  box-shadow: none;
+}
+
+.card-slot.is-newly-earned {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(217, 119, 6, 0.28);
+  animation: cardPartPop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.card-hud-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e3a8a;
+}
+
+.clue-card-badge {
+  display: inline-block;
+  margin: 0.2rem 0 0.65rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #eef2ff 0%, #dbeafe 100%);
+  border: 2px solid #2563eb;
+  color: #1e3a8a;
+  font-weight: 800;
+  font-size: 0.95rem;
+  animation: cardPartPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.choice-callout-card-gain {
+  display: inline-block;
+  margin: 0 auto 1.2rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 2px solid #2563eb;
+  color: #1e3a8a;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+}
+
+@keyframes cardPartPop {
+  0% {
+    transform: scale(0.45);
+  }
+  60% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.card-transform-chamber {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at center, #fffef8 0%, #eef2ff 68%, #dbeafe 100%);
+  border: 1px solid #93c5fd;
+  padding: 0.75rem;
+}
+
+.card-parts-cluster {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  transition: opacity 0.55s ease, transform 0.6s ease;
+}
+
+.card-parts-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.cluster-card-part {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 44px;
+  padding: 0 0.55rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  border: 2px solid #2563eb;
+  color: #1e3a8a;
+  font-size: 0.94rem;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #1d4ed8;
+  animation: clusterFloat 1.1s ease-in-out infinite alternate;
+  animation-delay: calc(var(--card-part-idx, 0) * 0.1s);
+}
+
+.card-shield-stage.is-transformed .card-parts-cluster {
+  opacity: 0;
+  transform: scale(1.28);
+  pointer-events: none;
+}
+
+.card-shield-emblem {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.card-shield-stage.is-transformed .card-shield-emblem {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.card-rays {
+  position: absolute;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(245, 158, 11, 0.25) 0deg 15deg,
+    rgba(255, 255, 255, 0) 15deg 30deg
+  );
+  animation: goldenRaysSpin 12s linear infinite;
+  pointer-events: none;
+}
+
+.card-shield-svg {
+  position: relative;
+  z-index: 2;
+  width: 140px;
+  height: 140px;
+  filter: drop-shadow(0 6px 14px rgba(180, 83, 9, 0.35));
+  animation: goldenPulse 2.4s ease-in-out infinite;
+}
+
+.card-badge-tag {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1d4ed8 0%, #d97706 100%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
+}
+
+.card-shield-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.card-certificate {
+  width: 100%;
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-cert-stage.is-unfurled .card-certificate {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.card-cert-body {
+  background: linear-gradient(180deg, #fffdf7 0%, #eff6ff 100%);
+  border: 4px solid #1d4ed8;
+  border-radius: 12px;
+  padding: 0.45rem;
+  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.16);
+}
+
+.card-cert-inner {
+  border: 2px double #d97706;
+  border-radius: 8px;
+  padding: 1rem 0.9rem 0.95rem;
+  background: rgba(255, 255, 255, 0.8);
+  text-align: center;
+}
+
+.card-cert-kicker {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  letter-spacing: 0.08em;
+}
+
+.card-cert-heading {
+  margin: 0.15rem 0 0.45rem;
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #1f2937;
+  letter-spacing: 0.22em;
+}
+
+.card-cert-ribbon {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.22rem 0.85rem;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.card-cert-text {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.card-cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(29, 78, 216, 0.35);
+}
+
+.card-cert-signer {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.card-cert-hanko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 3px solid #b91c1c;
+  color: #b91c1c;
+  background: rgba(254, 226, 226, 0.45);
+  font-weight: 900;
+  font-size: 0.72rem;
+  line-height: 1.05;
+  transform: rotate(-6deg);
+}
+
+.card-cert-stage.is-unfurled .card-cert-hanko {
+  animation: hankoStamp 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) 0.55s both;
+}
+
+.card-result-summary {
+  background: linear-gradient(135deg, #eef2ff 0%, #dbeafe 100%);
+  border: 2px solid #2563eb;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.05rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.card-result-count {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.card-result-hint {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #1d4ed8;
+}
+
+.score-metric-box.is-card-master {
+  background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%);
+  border-color: #2563eb;
+}
+
+.score-metric-box.is-card-master .metric-value,
+.score-metric-box.is-card-master .metric-note {
+  color: #1e3a8a;
+}
+
+.achievement-pill-card {
+  background: linear-gradient(135deg, #1d4ed8 0%, #d97706 100%);
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+
+.achievement-pill-card-cert {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.achievement-pill-card-partial {
+  background: #eef2ff;
+  color: #1e3a8a;
+  border-color: #93c5fd;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apple-slot.is-newly-earned,
   .clue-apple-badge,
+  .card-slot.is-newly-earned,
+  .clue-card-badge,
   .dial-slot.is-newly-earned,
   .clue-dial-badge,
   .shop-slot.is-newly-earned,
@@ -3031,16 +3427,20 @@ body.is-title-view .app-main {
   .choice-callout-card,
   .choice-callout-card.is-wrong,
   .cluster-apple,
+  .cluster-card-part,
   .cluster-dial-key,
   .cluster-shop-stamp,
   .golden-rays,
+  .card-rays,
   .dial-rays,
   .shop-rays,
   .golden-apple-svg,
+  .card-shield-svg,
   .dial-connected-svg,
   .shop-loupe-svg,
   .sparkle,
   .scroll-stage.is-unfurled .scroll-hanko,
+  .card-cert-stage.is-unfurled .card-cert-hanko,
   .certificate-stage.is-unfurled .cert-hanko,
   .shop-cert-stage.is-unfurled .shop-cert-hanko {
     animation: none !important;
@@ -3048,11 +3448,14 @@ body.is-title-view .app-main {
 
   .red-apples-cluster,
   .golden-apple-emblem,
+  .card-parts-cluster,
+  .card-shield-emblem,
   .dial-parts-cluster,
   .dial-connected-emblem,
   .shop-stamps-cluster,
   .shop-loupe-emblem,
   .scroll-body,
+  .card-certificate,
   .police-certificate,
   .shop-certificate {
     transition: none !important;

@@ -59,6 +59,8 @@ function saveEpisodeAchievement(summary) {
     dialGoal: summary.dialGoal || 0,
     bestShopCount: summary.shopCount || 0,
     shopGoal: summary.shopGoal || 0,
+    bestCardCount: summary.cardCount || 0,
+    cardGoal: summary.cardGoal || 0,
     perfect: Boolean(summary.perfect),
     bestLevel: summary.resultLevel || 'neutral',
   };
@@ -204,6 +206,10 @@ function renderEpisodesList() {
           src: './data/scenarios/01/tile_summary.jpg',
           alt: '第1話：不在通知SMSと宅配荷物・リンゴについて考える女性主人公のイラスト',
         },
+        2: {
+          src: './data/scenarios/02/tile_summary.jpg',
+          alt: '第2話：カード会社を装う通知を見て立ち止まって考える男性主人公のイラスト',
+        },
         5: {
           src: './data/scenarios/05/tile_summary.jpg',
           alt: '第5話：偽警察官のビデオ通話を見て驚く女性主人公のイラスト',
@@ -248,11 +254,19 @@ function renderEpisodesList() {
       const ach = appState.achievements[String(ep.episode_id || '').trim()];
       if (ach && ach.cleared) {
         const epIdStr = String(ep.episode_id || '').trim();
+        const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
         if (ach.perfect) {
           const achBar = el('div', 'episode-achievement-bar is-perfect');
-          if (isShopEp) {
+          if (isCardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-card', '🛡️ 黄金の防衛シールド')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-card-cert', '💳 カード見守り認定証')
+            );
+          } else if (isShopEp) {
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-shop', '🔍 目利き達人')
             );
@@ -284,7 +298,16 @@ function renderEpisodesList() {
           achBar.appendChild(
             el('span', `achievement-pill ${levelMeta.pillClass}`, levelMeta.label)
           );
-          if (isShopEp && ach.bestShopCount > 0) {
+          if (isCardEp && ach.bestCardCount > 0) {
+            const cardGoal = ach.cardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-card-partial',
+                `🛡️ 防衛パーツ（${ach.bestCardCount}/${cardGoal}）`
+              )
+            );
+          } else if (isShopEp && ach.bestShopCount > 0) {
             const shopGoal = ach.shopGoal || 5;
             achBar.appendChild(
               el(

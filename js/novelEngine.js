@@ -41,6 +41,12 @@ const PERFECT_CLEAR_AUDIO_EP5 = {
     'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちまるが開通しました！警察署長からの感謝状が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP2 = {
+  audio: '',
+  speech:
+    'あっぱれ！全問正解です！５つの防衛パーツがすべて揃い、黄金のカード防衛シールドと、カード安心見守り認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP10 = {
   audio: './data/scenarios/10/perfect_clear_ep10.wav',
   speech:
@@ -49,6 +55,7 @@ const PERFECT_CLEAR_AUDIO_EP10 = {
 
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
 const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
+const CARD_SHIELD_PARTS = ['発信元', '急かし', 'URL', '裏面確認', '窓口電話'];
 
 /**
  * Check whether an episode uses the Episode 1 apple collection mechanic.
@@ -57,6 +64,15 @@ const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
  */
 export function isAppleEpisode(episode) {
   return String(episode?.episode_id || '').trim() === '1';
+}
+
+/**
+ * Check whether an episode uses the Episode 2 card-shield mechanic.
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {boolean}
+ */
+export function isCardEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '2';
 }
 
 /**
@@ -78,12 +94,13 @@ export function isShopEpisode(episode) {
 }
 
 /**
- * Return the reward mechanic mode for an episode ('apple' | 'dial9110' | 'shop188' | 'none').
+ * Return the reward mechanic mode for an episode ('apple' | 'cardShield' | 'dial9110' | 'shop188' | 'none').
  * @param {Record<string, string>|null|undefined} episode
- * @returns {'apple'|'dial9110'|'shop188'|'none'}
+ * @returns {'apple'|'cardShield'|'dial9110'|'shop188'|'none'}
  */
 export function getEpisodeRewardMode(episode) {
   if (isAppleEpisode(episode)) return 'apple';
+  if (isCardEpisode(episode)) return 'cardShield';
   if (isDialEpisode(episode)) return 'dial9110';
   if (isShopEpisode(episode)) return 'shop188';
   return 'none';
@@ -513,6 +530,137 @@ function createGoldenLoupeSvg() {
 }
 
 /**
+ * Create a gleaming Golden Card Defense Shield SVG emblem (Ep 2).
+ * @returns {SVGSVGElement}
+ */
+function createGoldenCardShieldSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'card-shield-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const shieldGrad = document.createElementNS(svgNS, 'linearGradient');
+  shieldGrad.setAttribute('id', 'cardShieldGrad');
+  shieldGrad.setAttribute('x1', '0%');
+  shieldGrad.setAttribute('y1', '0%');
+  shieldGrad.setAttribute('x2', '100%');
+  shieldGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['48%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    shieldGrad.appendChild(stop);
+  });
+
+  const innerGrad = document.createElementNS(svgNS, 'linearGradient');
+  innerGrad.setAttribute('id', 'cardInnerGrad');
+  innerGrad.setAttribute('x1', '0%');
+  innerGrad.setAttribute('y1', '0%');
+  innerGrad.setAttribute('x2', '100%');
+  innerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#4f46e5'],
+    ['60%', '#1d4ed8'],
+    ['100%', '#1e3a8a'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    innerGrad.appendChild(stop);
+  });
+
+  defs.appendChild(shieldGrad);
+  defs.appendChild(innerGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '66');
+  aura.setAttribute('fill', 'rgba(253, 224, 71, 0.24)');
+  svg.appendChild(aura);
+
+  const outerShield = document.createElementNS(svgNS, 'path');
+  outerShield.setAttribute(
+    'd',
+    'M80 16 L132 33 V74 C132 108 109 133 80 146 C51 133 28 108 28 74 V33 Z'
+  );
+  outerShield.setAttribute('fill', 'url(#cardShieldGrad)');
+  outerShield.setAttribute('stroke', '#78350f');
+  outerShield.setAttribute('stroke-width', '3.5');
+  svg.appendChild(outerShield);
+
+  const innerShield = document.createElementNS(svgNS, 'path');
+  innerShield.setAttribute(
+    'd',
+    'M80 26 L122 40 V74 C122 102 103 123 80 135 C57 123 38 102 38 74 V40 Z'
+  );
+  innerShield.setAttribute('fill', 'url(#cardInnerGrad)');
+  innerShield.setAttribute('stroke', '#fef08a');
+  innerShield.setAttribute('stroke-width', '2');
+  svg.appendChild(innerShield);
+
+  // Credit card silhouette
+  const cardRect = document.createElementNS(svgNS, 'rect');
+  cardRect.setAttribute('x', '50');
+  cardRect.setAttribute('y', '58');
+  cardRect.setAttribute('width', '60');
+  cardRect.setAttribute('height', '40');
+  cardRect.setAttribute('rx', '6');
+  cardRect.setAttribute('fill', '#ffffff');
+  cardRect.setAttribute('stroke', '#f59e0b');
+  cardRect.setAttribute('stroke-width', '2.5');
+  svg.appendChild(cardRect);
+
+  const stripe = document.createElementNS(svgNS, 'rect');
+  stripe.setAttribute('x', '50');
+  stripe.setAttribute('y', '66');
+  stripe.setAttribute('width', '60');
+  stripe.setAttribute('height', '9');
+  stripe.setAttribute('fill', '#1e293b');
+  svg.appendChild(stripe);
+
+  // Green checkmark badge on card
+  const badge = document.createElementNS(svgNS, 'circle');
+  badge.setAttribute('cx', '98');
+  badge.setAttribute('cy', '92');
+  badge.setAttribute('r', '14');
+  badge.setAttribute('fill', '#16a34a');
+  badge.setAttribute('stroke', '#ffffff');
+  badge.setAttribute('stroke-width', '2.5');
+  svg.appendChild(badge);
+
+  const check = document.createElementNS(svgNS, 'path');
+  check.setAttribute('d', 'M91 92 L96 97 L105 87');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', '#ffffff');
+  check.setAttribute('stroke-width', '3.5');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(check);
+
+  [
+    'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
  * Parse [[visible text|explanation]] tokens into ordered segments.
  * @param {string} rawText
  * @param {number} startIndex
@@ -833,6 +981,9 @@ export class NovelEngine {
       isShopMode,
       earnedShopIds,
       shopStamps,
+      isCardMode,
+      earnedCardIds,
+      cardParts,
       discoveredClues,
       totalClues,
     } = this.state;
@@ -844,7 +995,9 @@ export class NovelEngine {
       !isDialMode || earnedDialIds.size >= (dialParts?.length || DIAL_9110_PARTS.length);
     const hasAllShop =
       !isShopMode || earnedShopIds.size >= (shopStamps?.length || SHOP_CHECK_STAMPS.length);
-    return hasFullActionScore && hasAllClues && hasAllApples && hasAllDial && hasAllShop;
+    const hasAllCard =
+      !isCardMode || earnedCardIds.size >= (cardParts?.length || CARD_SHIELD_PARTS.length);
+    return hasFullActionScore && hasAllClues && hasAllApples && hasAllDial && hasAllShop && hasAllCard;
   }
 
   /**
@@ -910,6 +1063,7 @@ export class NovelEngine {
       const maxActionScore = computeMaxActionScore(scenes);
       const rewardMode = getEpisodeRewardMode(episode);
       const appleMode = rewardMode === 'apple';
+      const cardMode = rewardMode === 'cardShield';
       const dialMode = rewardMode === 'dial9110';
       const shopMode = rewardMode === 'shop188';
       const appleGoal = appleMode ? computeEpisodeAppleGoal(scenes, totalClues) : 0;
@@ -934,6 +1088,10 @@ export class NovelEngine {
         appleGoal,
         earnedAppleIds: new Set(),
         latestAppleGain: false,
+        isCardMode: cardMode,
+        cardParts: CARD_SHIELD_PARTS,
+        earnedCardIds: new Set(),
+        latestCardGain: false,
         isDialMode: dialMode,
         dialParts: DIAL_9110_PARTS,
         earnedDialIds: new Set(),
@@ -1053,6 +1211,7 @@ export class NovelEngine {
       actionScore: this.state.actionScore,
       discoveredClues: new Set(this.state.discoveredClues),
       earnedAppleIds: new Set(this.state.earnedAppleIds),
+      earnedCardIds: new Set(this.state.earnedCardIds),
       earnedDialIds: new Set(this.state.earnedDialIds),
       earnedShopIds: new Set(this.state.earnedShopIds),
       wrongChoiceCount: this.state.wrongChoiceCount,
@@ -1065,6 +1224,18 @@ export class NovelEngine {
     if (meta.appleKey && this.state.isAppleMode && !this.state.earnedAppleIds.has(meta.appleKey)) {
       this.state.earnedAppleIds.add(meta.appleKey);
       gainedApple = true;
+    }
+
+    let gainedCard = false;
+    const cardGoal = this.state.cardParts?.length || CARD_SHIELD_PARTS.length;
+    if (
+      meta.cardKey &&
+      this.state.isCardMode &&
+      !this.state.earnedCardIds.has(meta.cardKey) &&
+      this.state.earnedCardIds.size < cardGoal
+    ) {
+      this.state.earnedCardIds.add(meta.cardKey);
+      gainedCard = true;
     }
 
     let gainedDial = false;
@@ -1101,6 +1272,7 @@ export class NovelEngine {
     this.state.activeClueFeedback = null;
     this.state.activeChoiceFeedback = null;
     this.state.latestAppleGain = gainedApple;
+    this.state.latestCardGain = gainedCard;
     this.state.latestDialGain = gainedDial;
     this.state.latestShopGain = gainedShop;
     this.state.showHint = false;
@@ -1120,6 +1292,7 @@ export class NovelEngine {
     this.state.actionScore = prev.actionScore;
     this.state.discoveredClues = prev.discoveredClues;
     this.state.earnedAppleIds = prev.earnedAppleIds || new Set();
+    this.state.earnedCardIds = prev.earnedCardIds || new Set();
     this.state.earnedDialIds = prev.earnedDialIds || new Set();
     this.state.earnedShopIds = prev.earnedShopIds || new Set();
     this.state.wrongChoiceCount = prev.wrongChoiceCount || 0;
@@ -1127,6 +1300,7 @@ export class NovelEngine {
     this.state.activeClueFeedback = null;
     this.state.activeChoiceFeedback = null;
     this.state.latestAppleGain = false;
+    this.state.latestCardGain = false;
     this.state.latestDialGain = false;
     this.state.latestShopGain = false;
     this.state.showHint = false;
@@ -1210,9 +1384,15 @@ export class NovelEngine {
     const showShopHud =
       this.state.isShopMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showCardHud =
+      this.state.isCardMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     if (showAppleHud) {
       stage.appendChild(this.renderAppleHud());
       this.state.latestAppleGain = false;
+    } else if (showCardHud) {
+      stage.appendChild(this.renderCardHud());
+      this.state.latestCardGain = false;
     } else if (showDialHud) {
       stage.appendChild(this.renderDialHud());
       this.state.latestDialGain = false;
@@ -1241,7 +1421,7 @@ export class NovelEngine {
         let speakerClass = 'speaker-badge';
         if (speaker.includes('あなた')) speakerClass += ' speaker-you';
         else if (speaker.includes('偽警察') || speaker.includes('偽ショップ')) speakerClass += ' speaker-impostor';
-        else if (speaker.includes('警察相談') || speaker.includes('#9110') || speaker.includes('消費生活') || speaker.includes('188')) speakerClass += ' speaker-police';
+        else if (speaker.includes('警察相談') || speaker.includes('#9110') || speaker.includes('消費生活') || speaker.includes('188') || speaker.includes('カード会社')) speakerClass += ' speaker-police';
         else if (speaker.includes('娘') || speaker.includes('姉') || speaker.includes('家族')) speakerClass += ' speaker-family';
         else if (speaker.includes('案内')) speakerClass += ' speaker-guide';
         else speakerClass += ' speaker-narration';
@@ -1407,6 +1587,16 @@ export class NovelEngine {
             `📞 数字パーツ「${dialChar}」をゲット！（現在 ${this.state.earnedDialIds.size} / ${dialGoal} パーツ）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedCard) {
+        const cardGoal = (this.state.cardParts || CARD_SHIELD_PARTS).length;
+        const partLabel = this.state.activeClueFeedback.gainedCardPart || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-card-badge',
+            `🛡️ 防衛パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedCardIds.size} / ${cardGoal} パーツ）`
+          )
+        );
       } else if (this.state.activeClueFeedback.gainedShop) {
         const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
         const stampLabel = this.state.activeClueFeedback.gainedShopStamp || '';
@@ -1488,10 +1678,13 @@ export class NovelEngine {
           this.state.discoveredClues.add(clueKey);
 
           let gainedApple = false;
+          let gainedCard = false;
+          let gainedCardPart = '';
           let gainedDial = false;
           let gainedDialChar = '';
           let gainedShop = false;
           let gainedShopStamp = '';
+          const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
           if (isNewClue && this.state.isAppleMode) {
@@ -1500,6 +1693,20 @@ export class NovelEngine {
               this.state.earnedAppleIds.add(appleKey);
               gainedApple = true;
               this.state.latestAppleGain = true;
+            }
+          } else if (isNewClue && this.state.isCardMode) {
+            const cardKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedCardIds.has(cardKey) &&
+              this.state.earnedCardIds.size < cardParts.length
+            ) {
+              const partIdx = this.state.earnedCardIds.size;
+              this.state.earnedCardIds.add(cardKey);
+              gainedCard = true;
+              gainedCardPart = cardParts[partIdx] || '';
+              this.state.latestCardGain = true;
+            } else {
+              this.state.latestCardGain = false;
             }
           } else if (isNewClue && this.state.isDialMode) {
             const dialKey = `clue::${clueKey}`;
@@ -1531,6 +1738,7 @@ export class NovelEngine {
             }
           } else {
             this.state.latestAppleGain = false;
+            this.state.latestCardGain = false;
             this.state.latestDialGain = false;
             this.state.latestShopGain = false;
           }
@@ -1543,6 +1751,8 @@ export class NovelEngine {
             text: seg.text,
             explanation: seg.explanation,
             gainedApple,
+            gainedCard,
+            gainedCardPart,
             gainedDial,
             gainedDialChar,
             gainedShop,
@@ -1713,6 +1923,58 @@ export class NovelEngine {
   }
 
   /**
+   * Render Episode 2 card-defense shield parts HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderCardHud() {
+    const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
+    const goalCount = cardParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedCardIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'card-hud-bar');
+    const top = el('div', 'card-hud-top');
+    top.appendChild(el('span', 'card-hud-label', '🛡️ カード防衛シールド'));
+    top.appendChild(
+      el(
+        'span',
+        `card-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '🛡️ 5パーツ揃いました！' : `${earnedCount} / ${goalCount} パーツ`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'card-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `カード防衛パーツ ${earnedCount}個 / 全${goalCount}個`
+    );
+    cardParts.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestCardGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `card-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'card-hud-note',
+        '1問正解するごとに防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】を獲得！全問正解で『黄金のカード防衛シールド』＆『カード安心見守り認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
    * Render up to 3 large choice buttons.
    */
   renderChoiceBlock(stage, scene) {
@@ -1782,6 +2044,17 @@ export class NovelEngine {
     const gainedShopStamp = gainedShop ? shopStamps[this.state.earnedShopIds.size] || '' : '';
     const shopCount = this.state.earnedShopIds.size + (gainedShop ? 1 : 0);
 
+    const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
+    const cardGoal = cardParts.length;
+    const cardKey = isCorrect && this.state.isCardMode ? `choice::${scene.scene_id}` : null;
+    const gainedCard = Boolean(
+      cardKey &&
+        !this.state.earnedCardIds.has(cardKey) &&
+        this.state.earnedCardIds.size < cardGoal
+    );
+    const gainedCardPart = gainedCard ? cardParts[this.state.earnedCardIds.size] || '' : '';
+    const cardCount = this.state.earnedCardIds.size + (gainedCard ? 1 : 0);
+
     this.state.activeChoiceFeedback = {
       isCorrect,
       phrase,
@@ -1791,6 +2064,11 @@ export class NovelEngine {
       gainedApple,
       appleCount,
       appleGoal: this.state.appleGoal,
+      cardKey,
+      gainedCard,
+      gainedCardPart,
+      cardCount,
+      cardGoal,
       dialKey,
       gainedDial,
       gainedDialChar,
@@ -1854,6 +2132,12 @@ export class NovelEngine {
           ? `📞 最後の数字パーツ「${fb.gainedDialChar}」をゲット！『#9110』ダイヤル完成！`
           : `📞 数字パーツ「${fb.gainedDialChar}」をゲット！（現在 ${fb.dialCount} / ${fb.dialGoal} パーツ）`;
       card.appendChild(el('div', 'choice-callout-dial-gain', dialGainText));
+    } else if (fb.gainedCard) {
+      const cardGainText =
+        fb.cardCount >= fb.cardGoal
+          ? `🛡️ 最後の防衛パーツ【${fb.gainedCardPart}】を獲得！5つすべて揃いました！`
+          : `🛡️ 防衛パーツ【${fb.gainedCardPart}】を獲得！（現在 ${fb.cardCount} / ${fb.cardGoal} パーツ）`;
+      card.appendChild(el('div', 'choice-callout-card-gain', cardGainText));
     } else if (fb.gainedShop) {
       const shopGainText =
         fb.shopCount >= fb.shopGoal
@@ -1872,6 +2156,7 @@ export class NovelEngine {
       overlay.remove();
       this.advanceTo(fb.nextId, fb.score, {
         appleKey: fb.appleKey,
+        cardKey: fb.cardKey,
         dialKey: fb.dialKey,
         shopKey: fb.shopKey,
         choiceOutcome: fb.isCorrect ? 'correct' : 'wrong',
@@ -1892,21 +2177,26 @@ export class NovelEngine {
   _createPerfectClearShowcase({
     episode,
     appleCount,
+    cardCount,
     dialCount,
     shopCount,
     discoveredCount,
     totalClues,
     autoSpeak,
   }) {
+    const isCardMode = Boolean(this.state.isCardMode);
     const isDialMode = Boolean(this.state.isDialMode);
     const isShopMode = Boolean(this.state.isShopMode);
+    const isEp2 = isCardMode || String(episode?.episode_id || '').trim() === '2';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
     const clearAudio = isEp10
       ? PERFECT_CLEAR_AUDIO_EP10
       : isEp5
         ? PERFECT_CLEAR_AUDIO_EP5
-        : PERFECT_CLEAR_AUDIO;
+        : isEp2
+          ? PERFECT_CLEAR_AUDIO_EP2
+          : PERFECT_CLEAR_AUDIO;
 
     const showcase = el('section', 'perfect-clear-showcase');
     showcase.setAttribute('aria-label', '全問正解の特別表彰');
@@ -1919,7 +2209,9 @@ export class NovelEngine {
           ? '🎊 全問正解！警察相談専用電話（#9110）開通！ 🎊'
           : isShopMode
             ? '🎊 全問正解！お買い物目利きマスター認定！ 🎊'
-            : '🎊 全問正解！パーフェクトクリア！ 🎊'
+            : isCardMode
+              ? '🎊 全問正解！カード安心見守りマスター認定！ 🎊'
+              : '🎊 全問正解！パーフェクトクリア！ 🎊'
       )
     );
 
@@ -1969,6 +2261,51 @@ export class NovelEngine {
           'p',
           'dial-connect-caption',
           '5つの数字パーツ「#」「9」「1」「1」「0」が揃い、『警察相談専用電話（#9110）』が開通しました！'
+        )
+      );
+    } else if (isCardMode) {
+      // Stage 1 (Ep 2): 5 Card Shield Parts -> Golden Card Shield
+      stage1 = el('div', 'perfect-stage-card card-shield-stage');
+      stage1.id = 'stage-golden-card-shield';
+      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金のカード防衛シールド 🛡️'));
+
+      const chamber = el('div', 'card-transform-chamber');
+      const cluster = el('div', 'card-parts-cluster');
+      const row = el('div', 'card-parts-row');
+      const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
+      const shownCount = Math.max(cardParts.length, cardCount || 0);
+      cardParts.slice(0, shownCount).forEach((label, idx) => {
+        const partTile = el('span', 'cluster-card-part', `✓ ${label}`);
+        partTile.style.setProperty('--card-part-idx', String(idx));
+        row.appendChild(partTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '5つの防衛パーツが黄金の盾に組み上がった…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'card-shield-emblem');
+      const rays = el('div', 'card-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenCardShieldSvg());
+      emblem.appendChild(el('span', 'card-badge-tag', '🛡️ 黄金のカード防衛シールド 🛡️'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'card-shield-caption',
+          '5つの防衛パーツ【発信元・急かし・URL・裏面確認・窓口電話】が揃い、大切なカードを守る『黄金のカード防衛シールド』が完成しました！'
         )
       );
     } else if (isShopMode) {
@@ -2099,6 +2436,37 @@ export class NovelEngine {
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
       stage2.appendChild(cert);
+    } else if (isCardMode) {
+      stage2 = el('div', 'perfect-stage-card card-cert-stage');
+      stage2.id = 'stage-card-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '💳 第二段：カード安心見守り認定証'));
+
+      const cert = el('div', 'card-certificate');
+      const certBody = el('div', 'card-cert-body');
+      const certInner = el('div', 'card-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '⭐'));
+      certInner.appendChild(el('p', 'card-cert-kicker', 'スマホのもしも帖 カード安全相談室'));
+      certInner.appendChild(el('h3', 'card-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'card-cert-ribbon', 'カードなりすまし見抜き達人'));
+      certInner.appendChild(
+        el(
+          'p',
+          'card-cert-text',
+          'あなたは第2話「あなたのカードが使われました」において、緊急を装う高額決済の知らせに惑わされず、SMSのリンクを開かずにカード裏面の公式窓口へ直接確認しました。その確かな防犯力を称え、カード安心見守り達人として認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'card-cert-footer');
+      certFooter.appendChild(el('span', 'card-cert-signer', 'スマホのもしも帖 カード安全室'));
+      certFooter.appendChild(el('span', 'card-cert-hanko', '見守り印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
     } else if (isShopMode) {
       stage2 = el('div', 'perfect-stage-card shop-cert-stage');
       stage2.id = 'stage-shop-certificate';
@@ -2211,7 +2579,9 @@ export class NovelEngine {
         ? '🔁 #9110開通＆感謝状の演出をもういちど見る'
         : isShopMode
           ? '🔁 黄金のルーペ＆認定証の演出をもういちど見る'
-          : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
+          : isCardMode
+            ? '🔁 黄金のシールド＆認定証の演出をもういちど見る'
+            : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
     );
     replayBtn.id = 'btn-replay-perfect-fx';
     replayBtn.type = 'button';
@@ -2232,6 +2602,8 @@ export class NovelEngine {
     const evalResult = evaluateResultLevel(actionScore, maxActionScore);
     const isPerfectClear = this._isPerfectClear();
     const appleCount = this.state.earnedAppleIds.size;
+    const cardGoal = (this.state.cardParts || CARD_SHIELD_PARTS).length;
+    const cardCount = Math.min(cardGoal, this.state.earnedCardIds.size);
     const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
@@ -2242,6 +2614,8 @@ export class NovelEngine {
       rewardMode: this.state.rewardMode,
       apples: appleCount,
       appleGoal: this.state.isAppleMode ? this.state.appleGoal : 0,
+      cardCount,
+      cardGoal: this.state.isCardMode ? cardGoal : 0,
       dialCount,
       dialGoal: this.state.isDialMode ? dialGoal : 0,
       shopCount,
@@ -2265,6 +2639,7 @@ export class NovelEngine {
         this._createPerfectClearShowcase({
           episode,
           appleCount,
+          cardCount,
           dialCount,
           shopCount,
           discoveredCount: discoveredClues.size,
@@ -2272,6 +2647,29 @@ export class NovelEngine {
           autoSpeak,
         })
       );
+    } else if (this.state.isCardMode) {
+      const earnedLabels = (this.state.cardParts || CARD_SHIELD_PARTS)
+        .slice(0, cardCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const cardBox = el('div', 'card-result-summary');
+      cardBox.appendChild(
+        el(
+          'p',
+          'card-result-count',
+          cardCount > 0
+            ? `🛡️ 今回集めた防衛パーツ：${cardCount} / ${cardGoal} パーツ（${earnedLabels}）`
+            : `🛡️ 今回集めた防衛パーツ：0 / ${cardGoal} パーツ`
+        )
+      );
+      cardBox.appendChild(
+        el(
+          'p',
+          'card-result-hint',
+          '防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】の5つをすべて集めて全問正解すると、『黄金のカード防衛シールド』と『カード安心見守り認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(cardBox);
     } else if (this.state.isAppleMode) {
       const appleBox = el('div', 'apple-result-summary');
       appleBox.appendChild(
@@ -2469,6 +2867,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(shopMetric);
+    } else if (this.state.isCardMode) {
+      const earnedLabels = (this.state.cardParts || CARD_SHIELD_PARTS)
+        .slice(0, cardCount)
+        .join('・');
+      const cardMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-card-master' : 'is-caution'}`
+      );
+      cardMetric.appendChild(el('span', 'metric-label', 'カード防衛シールド'));
+      cardMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '🛡️ 黄金の防衛シールド'
+            : cardCount > 0
+              ? `${earnedLabels}（${cardCount} / ${cardGoal}）`
+              : `0 / ${cardGoal} パーツ`
+        )
+      );
+      cardMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? 'カード安心見守り認定証を授与！'
+            : '全問正解で黄金のシールド＆認定証'
+        )
+      );
+      scoreGrid.appendChild(cardMetric);
     }
 
     card.appendChild(scoreGrid);

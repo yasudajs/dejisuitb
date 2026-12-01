@@ -28,6 +28,7 @@ export function cleanSpeechText(rawText) {
     .replace(/100%/g, 'ひゃくパーセント')
     .replace(/\+1\b/g, 'プラスいち')
     .replace(/\+44\b/g, 'プラスよんじゅうよん')
+    .replace(/\+852\b/g, 'プラスはちごうに')
     .replace(/…+/g, '、')
     .replace(/\.{3,}/g, '、');
 }
