@@ -628,14 +628,32 @@ export class SpeechPlayer {
   /**
    * Resolve pre-generated AivisSpeech WAV URL for a scenario scene if present.
    * @param {Record<string, string>|null|undefined} scene
+   * @param {string} [scenarioDir]
    * @returns {string}
    */
-  getSceneAudioUrl(scene) {
-    const explicit = (scene?.audio_file || '').trim();
-    if (explicit) return explicit;
+  getSceneAudioUrl(scene, scenarioDir = '') {
     const sceneId = (scene?.scene_id || '').trim();
+    const rawDir = (scenarioDir || '').trim();
+    let baseDir = '';
+    if (rawDir) {
+      baseDir = rawDir.endsWith('/') ? rawDir : `${rawDir}/`;
+    } else {
+      const epMatch = sceneId.match(/^ep(\d+)_/i);
+      if (epMatch) {
+        const epFolder = String(Number(epMatch[1])).padStart(2, '0');
+        baseDir = `./data/scenarios/${epFolder}/`;
+      }
+    }
+
+    const explicit = (scene?.audio_file || '').trim();
+    if (explicit) {
+      if (/^(https?:\/\/|\/|\.\/|data:)/i.test(explicit)) {
+        return explicit;
+      }
+      return baseDir ? `${baseDir}${explicit}` : explicit;
+    }
     if (PREGENERATED_SCENE_IDS.has(sceneId)) {
-      return `./public/sounds/${sceneId}.wav`;
+      return baseDir ? `${baseDir}${sceneId}.wav` : `./data/public/sounds/${sceneId}.wav`;
     }
     return '';
   }
@@ -643,16 +661,16 @@ export class SpeechPlayer {
   /**
    * Speak a scenario scene using pre-generated WAV if available, or Web Speech fallback.
    * @param {Record<string, string>|null|undefined} scene
-   * @param {{ force?: boolean }} [options]
+   * @param {{ force?: boolean, scenarioDir?: string }} [options]
    * @returns {boolean}
    */
-  speakScene(scene, { force = false } = {}) {
+  speakScene(scene, { force = false, scenarioDir = '' } = {}) {
     if (!scene) return false;
     if (!this.enabled && !force) return false;
 
     const text = scene.text || '';
     const speaker = (scene.speaker || '').trim();
-    const audioUrl = this.getSceneAudioUrl(scene);
+    const audioUrl = this.getSceneAudioUrl(scene, scenarioDir);
     if (audioUrl) {
       return this.playAudioFile(audioUrl, {
         fallbackText: text,
@@ -666,13 +684,14 @@ export class SpeechPlayer {
   /**
    * Automatically speak the scene text if speech is enabled and text is present.
    * @param {Record<string, string>|null|undefined} scene
+   * @param {{ scenarioDir?: string }} [options]
    * @returns {boolean}
    */
-  speakSceneIfEnabled(scene) {
+  speakSceneIfEnabled(scene, { scenarioDir = '' } = {}) {
     if (!this.enabled || !scene || !(scene.text || '').trim()) {
       this.stop();
       return false;
     }
-    return this.speakScene(scene, { force: false });
+    return this.speakScene(scene, { force: false, scenarioDir });
   }
 }

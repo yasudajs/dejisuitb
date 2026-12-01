@@ -6,19 +6,19 @@ const PRAISE_PHRASES = [
     display: 'あっぱれ！',
     sub: '見事な対応です！',
     speech: 'あっぱれ！',
-    audio: './public/sounds/appare.wav',
+    audio: './data/public/sounds/appare.wav',
   },
   {
     display: 'お見事！',
     sub: 'すばらしい判断です！',
     speech: 'お見事！',
-    audio: './public/sounds/omigoto.wav',
+    audio: './data/public/sounds/omigoto.wav',
   },
   {
     display: 'ご名答！',
     sub: 'よく見抜きましたね！',
     speech: 'ご名答！',
-    audio: './public/sounds/gomeitou.wav',
+    audio: './data/public/sounds/gomeitou.wav',
   },
 ];
 
@@ -26,23 +26,23 @@ const TRAP_PHRASE = {
   display: '甘い！そこが罠じゃ！',
   sub: 'あわてず立ち止まって確認しましょう！',
   speech: '甘い！そこが罠じゃ！',
-  audio: './public/sounds/amai.wav',
+  audio: './data/public/sounds/amai.wav',
 };
 
 const PERFECT_CLEAR_AUDIO = {
-  audio: './public/sounds/perfect_clear.wav',
+  audio: './data/scenarios/01/perfect_clear.wav',
   speech:
     'あっぱれ！全問正解です！集めたリンゴがキラキラと黄金のリンゴに変化し、免許皆伝の巻物が授与されました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP5 = {
-  audio: './public/sounds/perfect_clear_ep5_9110.wav',
+  audio: './data/scenarios/05/perfect_clear_ep5_9110.wav',
   speech:
     'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちまるが開通しました！警察署長からの感謝状が授与されました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP10 = {
-  audio: './public/sounds/perfect_clear_ep10.wav',
+  audio: './data/scenarios/10/perfect_clear_ep10.wav',
   speech:
     'あっぱれ！全問正解です！５つのお買い物チェック印がすべて揃い、黄金の目利きルーペと、消費生活センターいちはちはち公認のお買い物目利き認定証が授与されました！',
 };
@@ -1192,7 +1192,7 @@ export class NovelEngine {
     // Scene body by scene_type (render main game/result card above progress header)
     if (scene.scene_type === 'result') {
       if (autoSpeak && !this._isPerfectClear()) {
-        this.speechPlayer.speakSceneIfEnabled(scene);
+        this.speechPlayer.speakSceneIfEnabled(scene, { scenarioDir: this.state?.scenarioDir });
       }
       this.renderResultScene(scene, { autoSpeak });
       this.container.appendChild(header);
@@ -1288,7 +1288,7 @@ export class NovelEngine {
     this.container.appendChild(header);
 
     if (autoSpeak) {
-      this.speechPlayer.speakSceneIfEnabled(scene);
+      this.speechPlayer.speakSceneIfEnabled(scene, { scenarioDir: this.state?.scenarioDir });
     }
   }
 
@@ -1306,7 +1306,7 @@ export class NovelEngine {
       const replayBtn = el('button', 'btn btn-small btn-speech-replay', '🔁 もういちど聞く');
       replayBtn.type = 'button';
       replayBtn.addEventListener('click', () => {
-        this.speechPlayer.speakScene(scene, { force: true });
+        this.speechPlayer.speakScene(scene, { force: true, scenarioDir: this.state?.scenarioDir });
       });
       controls.appendChild(replayBtn);
     }
@@ -1324,7 +1324,7 @@ export class NovelEngine {
       this.speechPlayer.setEnabled(nextEnabled);
       this.renderCurrentScene({ autoSpeak: false });
       if (nextEnabled && hasText) {
-        this.speechPlayer.speakScene(scene);
+        this.speechPlayer.speakScene(scene, { scenarioDir: this.state?.scenarioDir });
       }
     });
     controls.appendChild(toggleBtn);
