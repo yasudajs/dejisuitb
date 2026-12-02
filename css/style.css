@@ -1489,13 +1489,6 @@ body.is-title-view .app-main {
   box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22);
 }
 
-.title-tap-hint {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  text-align: center;
-}
-
 .title-kb-area {
   width: 100%;
   max-width: 440px;
@@ -5988,6 +5981,47 @@ body:not(.is-title-view) .title-scroll-float {
 
 .btn-edo-back:hover {
   background: #f6e9d0;
+}
+
+@media (max-width: 679px) {
+  body.is-title-view .app-main {
+    padding: 0.65rem 0.25rem 1.5rem;
+  }
+
+  .title-stage {
+    gap: 0.6rem;
+  }
+
+  .title-cover-btn {
+    width: 100%;
+    border-width: 2px;
+    border-radius: 14px;
+  }
+
+  .title-cover-img {
+    width: 100%;
+    max-height: none;
+  }
+
+  .title-actions {
+    padding-inline: 0.5rem;
+  }
+
+  .title-kb-area {
+    padding-inline: 0.5rem;
+    padding-top: 0.55rem;
+    margin-top: 0;
+    gap: 0.25rem;
+  }
+
+  .title-scroll-cue-inline {
+    min-height: 28px;
+  }
+
+  .title-scroll-cue-inline svg {
+    width: 32px;
+    height: 24px;
+  }
 }
 
 @media (max-width: 420px) {
