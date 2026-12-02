@@ -53,6 +53,12 @@ const PERFECT_CLEAR_AUDIO_EP10 = {
     'あっぱれ！全問正解です！５つのお買い物チェック印がすべて揃い、黄金の目利きルーペと、消費生活センターいちはちはち公認のお買い物目利き認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP12 = {
+  audio: '',
+  speech:
+    'あっぱれ！全問正解です！５つの資産ガードがすべて揃い、黄金の資産防衛シールドと、安心資産見守り認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP13 = {
   audio: '',
   speech:
@@ -74,6 +80,7 @@ const PERFECT_CLEAR_AUDIO_EP15 = {
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
 const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
 const CARD_SHIELD_PARTS = ['発信元', '急かし', 'URL', '裏面確認', '窓口電話'];
+const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
 const ROMANCE_GUARD_PARTS = ['面識確認', '税関の罠', '送金拒否', '冷静判断', '窓口相談'];
 const PIN_GUARD_PARTS = ['発信元', 'カード死守', '暗証厳守', '通話遮断', '110確認'];
@@ -115,6 +122,15 @@ export function isShopEpisode(episode) {
 }
 
 /**
+ * Check whether an episode uses the Episode 12 invest-guard mechanic.
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {boolean}
+ */
+export function isInvestGuardEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '12';
+}
+
+/**
  * Check whether an episode uses the Episode 13 support-guard mechanic.
  * @param {Record<string, string>|null|undefined} episode
  * @returns {boolean}
@@ -142,15 +158,16 @@ export function isPinGuardEpisode(episode) {
 }
 
 /**
- * Return the reward mechanic mode for an episode ('apple' | 'cardShield' | 'dial9110' | 'shop188' | 'supportGuard' | 'romanceGuard' | 'pinGuard' | 'none').
+ * Return the reward mechanic mode for an episode ('apple' | 'cardShield' | 'dial9110' | 'shop188' | 'investGuard' | 'supportGuard' | 'romanceGuard' | 'pinGuard' | 'none').
  * @param {Record<string, string>|null|undefined} episode
- * @returns {'apple'|'cardShield'|'dial9110'|'shop188'|'supportGuard'|'romanceGuard'|'pinGuard'|'none'}
+ * @returns {'apple'|'cardShield'|'dial9110'|'shop188'|'investGuard'|'supportGuard'|'romanceGuard'|'pinGuard'|'none'}
  */
 export function getEpisodeRewardMode(episode) {
   if (isAppleEpisode(episode)) return 'apple';
   if (isCardEpisode(episode)) return 'cardShield';
   if (isDialEpisode(episode)) return 'dial9110';
   if (isShopEpisode(episode)) return 'shop188';
+  if (isInvestGuardEpisode(episode)) return 'investGuard';
   if (isSupportGuardEpisode(episode)) return 'supportGuard';
   if (isRomanceGuardEpisode(episode)) return 'romanceGuard';
   if (isPinGuardEpisode(episode)) return 'pinGuard';
@@ -838,6 +855,135 @@ function createGoldenPinGuardSvg() {
 }
 
 /**
+ * Create a gleaming Golden Invest Shield (Shield + Vault Emblem + Checkmark) inline SVG illustration (Ep 12).
+ * @returns {SVGSVGElement}
+ */
+function createGoldenInvestGuardSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'invest-guard-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const outerGrad = document.createElementNS(svgNS, 'linearGradient');
+  outerGrad.setAttribute('id', 'investOuterGrad');
+  outerGrad.setAttribute('x1', '0%');
+  outerGrad.setAttribute('y1', '0%');
+  outerGrad.setAttribute('x2', '100%');
+  outerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['50%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    outerGrad.appendChild(stop);
+  });
+
+  const innerGrad = document.createElementNS(svgNS, 'linearGradient');
+  innerGrad.setAttribute('id', 'investInnerGrad');
+  innerGrad.setAttribute('x1', '0%');
+  innerGrad.setAttribute('y1', '0%');
+  innerGrad.setAttribute('x2', '100%');
+  innerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#eef2ff'],
+    ['55%', '#e0e7ff'],
+    ['100%', '#c7d2fe'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    innerGrad.appendChild(stop);
+  });
+
+  const vaultGrad = document.createElementNS(svgNS, 'linearGradient');
+  vaultGrad.setAttribute('id', 'investVaultGrad');
+  vaultGrad.setAttribute('x1', '0%');
+  vaultGrad.setAttribute('y1', '0%');
+  vaultGrad.setAttribute('x2', '100%');
+  vaultGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#6366f1'],
+    ['55%', '#4f46e5'],
+    ['100%', '#3730a3'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    vaultGrad.appendChild(stop);
+  });
+
+  defs.appendChild(outerGrad);
+  defs.appendChild(innerGrad);
+  defs.appendChild(vaultGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '66');
+  aura.setAttribute('fill', 'rgba(99, 102, 241, 0.22)');
+  svg.appendChild(aura);
+
+  const outerShield = document.createElementNS(svgNS, 'path');
+  outerShield.setAttribute(
+    'd',
+    'M80 16 L132 33 V74 C132 108 109 133 80 146 C51 133 28 108 28 74 V33 Z'
+  );
+  outerShield.setAttribute('fill', 'url(#investOuterGrad)');
+  outerShield.setAttribute('stroke', '#78350f');
+  outerShield.setAttribute('stroke-width', '3.5');
+  svg.appendChild(outerShield);
+
+  const innerShield = document.createElementNS(svgNS, 'path');
+  innerShield.setAttribute(
+    'd',
+    'M80 26 L122 40 V74 C122 102 103 123 80 135 C57 123 38 102 38 74 V40 Z'
+  );
+  innerShield.setAttribute('fill', 'url(#investInnerGrad)');
+  innerShield.setAttribute('stroke', '#f59e0b');
+  innerShield.setAttribute('stroke-width', '2');
+  svg.appendChild(innerShield);
+
+  // Asset vault / seal inside shield
+  const vaultCircle = document.createElementNS(svgNS, 'circle');
+  vaultCircle.setAttribute('cx', '80');
+  vaultCircle.setAttribute('cy', '78');
+  vaultCircle.setAttribute('r', '26');
+  vaultCircle.setAttribute('fill', 'url(#investVaultGrad)');
+  vaultCircle.setAttribute('stroke', '#312e81');
+  vaultCircle.setAttribute('stroke-width', '2.5');
+  svg.appendChild(vaultCircle);
+
+  const check = document.createElementNS(svgNS, 'path');
+  check.setAttribute('d', 'M68 79 L77 88 L93 69');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', '#ffffff');
+  check.setAttribute('stroke-width', '4.8');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(check);
+
+  [
+    'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
  * Create a gleaming Golden Support Shield (Shield + PC Monitor + Checkmark) inline SVG illustration (Ep 13).
  * @returns {SVGSVGElement}
  */
@@ -1441,6 +1587,9 @@ export class NovelEngine {
       isCardMode,
       earnedCardIds,
       cardParts,
+      isInvestGuardMode,
+      earnedInvestGuardIds,
+      investGuardParts,
       isSupportGuardMode,
       earnedSupportGuardIds,
       supportGuardParts,
@@ -1463,6 +1612,9 @@ export class NovelEngine {
       !isShopMode || earnedShopIds.size >= (shopStamps?.length || SHOP_CHECK_STAMPS.length);
     const hasAllCard =
       !isCardMode || earnedCardIds.size >= (cardParts?.length || CARD_SHIELD_PARTS.length);
+    const hasAllInvestGuard =
+      !isInvestGuardMode ||
+      earnedInvestGuardIds.size >= (investGuardParts?.length || INVEST_GUARD_PARTS.length);
     const hasAllSupportGuard =
       !isSupportGuardMode ||
       earnedSupportGuardIds.size >= (supportGuardParts?.length || SUPPORT_GUARD_PARTS.length);
@@ -1479,6 +1631,7 @@ export class NovelEngine {
       hasAllDial &&
       hasAllShop &&
       hasAllCard &&
+      hasAllInvestGuard &&
       hasAllSupportGuard &&
       hasAllRomanceGuard &&
       hasAllPinGuard
@@ -1551,6 +1704,7 @@ export class NovelEngine {
       const cardMode = rewardMode === 'cardShield';
       const dialMode = rewardMode === 'dial9110';
       const shopMode = rewardMode === 'shop188';
+      const investGuardMode = rewardMode === 'investGuard';
       const supportGuardMode = rewardMode === 'supportGuard';
       const romanceGuardMode = rewardMode === 'romanceGuard';
       const pinGuardMode = rewardMode === 'pinGuard';
@@ -1588,6 +1742,10 @@ export class NovelEngine {
         shopStamps: SHOP_CHECK_STAMPS,
         earnedShopIds: new Set(),
         latestShopGain: false,
+        isInvestGuardMode: investGuardMode,
+        investGuardParts: INVEST_GUARD_PARTS,
+        earnedInvestGuardIds: new Set(),
+        latestInvestGuardGain: false,
         isSupportGuardMode: supportGuardMode,
         supportGuardParts: SUPPORT_GUARD_PARTS,
         earnedSupportGuardIds: new Set(),
@@ -1714,6 +1872,7 @@ export class NovelEngine {
       earnedCardIds: new Set(this.state.earnedCardIds),
       earnedDialIds: new Set(this.state.earnedDialIds),
       earnedShopIds: new Set(this.state.earnedShopIds),
+      earnedInvestGuardIds: new Set(this.state.earnedInvestGuardIds),
       earnedSupportGuardIds: new Set(this.state.earnedSupportGuardIds),
       earnedRomanceGuardIds: new Set(this.state.earnedRomanceGuardIds),
       earnedPinGuardIds: new Set(this.state.earnedPinGuardIds),
@@ -1765,6 +1924,18 @@ export class NovelEngine {
       gainedShop = true;
     }
 
+    let gainedInvestGuard = false;
+    const investGuardGoal = this.state.investGuardParts?.length || INVEST_GUARD_PARTS.length;
+    if (
+      meta.investGuardKey &&
+      this.state.isInvestGuardMode &&
+      !this.state.earnedInvestGuardIds.has(meta.investGuardKey) &&
+      this.state.earnedInvestGuardIds.size < investGuardGoal
+    ) {
+      this.state.earnedInvestGuardIds.add(meta.investGuardKey);
+      gainedInvestGuard = true;
+    }
+
     let gainedSupportGuard = false;
     const supportGuardGoal = this.state.supportGuardParts?.length || SUPPORT_GUARD_PARTS.length;
     if (
@@ -1814,6 +1985,7 @@ export class NovelEngine {
     this.state.latestCardGain = gainedCard;
     this.state.latestDialGain = gainedDial;
     this.state.latestShopGain = gainedShop;
+    this.state.latestInvestGuardGain = gainedInvestGuard;
     this.state.latestSupportGuardGain = gainedSupportGuard;
     this.state.latestRomanceGuardGain = gainedRomanceGuard;
     this.state.latestPinGuardGain = gainedPinGuard;
@@ -1837,6 +2009,7 @@ export class NovelEngine {
     this.state.earnedCardIds = prev.earnedCardIds || new Set();
     this.state.earnedDialIds = prev.earnedDialIds || new Set();
     this.state.earnedShopIds = prev.earnedShopIds || new Set();
+    this.state.earnedInvestGuardIds = prev.earnedInvestGuardIds || new Set();
     this.state.earnedSupportGuardIds = prev.earnedSupportGuardIds || new Set();
     this.state.earnedRomanceGuardIds = prev.earnedRomanceGuardIds || new Set();
     this.state.earnedPinGuardIds = prev.earnedPinGuardIds || new Set();
@@ -1848,6 +2021,7 @@ export class NovelEngine {
     this.state.latestCardGain = false;
     this.state.latestDialGain = false;
     this.state.latestShopGain = false;
+    this.state.latestInvestGuardGain = false;
     this.state.latestSupportGuardGain = false;
     this.state.latestRomanceGuardGain = false;
     this.state.latestPinGuardGain = false;
@@ -1935,6 +2109,9 @@ export class NovelEngine {
     const showCardHud =
       this.state.isCardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showInvestGuardHud =
+      this.state.isInvestGuardMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     const showSupportGuardHud =
       this.state.isSupportGuardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
@@ -1950,6 +2127,9 @@ export class NovelEngine {
     } else if (showCardHud) {
       stage.appendChild(this.renderCardHud());
       this.state.latestCardGain = false;
+    } else if (showInvestGuardHud) {
+      stage.appendChild(this.renderInvestGuardHud());
+      this.state.latestInvestGuardGain = false;
     } else if (showSupportGuardHud) {
       stage.appendChild(this.renderSupportGuardHud());
       this.state.latestSupportGuardGain = false;
@@ -2173,6 +2353,16 @@ export class NovelEngine {
             `🔍 チェック印【${stampLabel}】を獲得！（現在 ${this.state.earnedShopIds.size} / ${shopGoal} 印）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedInvestGuard) {
+        const investGuardGoal = (this.state.investGuardParts || INVEST_GUARD_PARTS).length;
+        const partLabel = this.state.activeClueFeedback.gainedInvestGuardPart || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-invest-badge',
+            `🛡️ 資産ガード【${partLabel}】を獲得！（現在 ${this.state.earnedInvestGuardIds.size} / ${investGuardGoal} ガード）`
+          )
+        );
       } else if (this.state.activeClueFeedback.gainedSupportGuard) {
         const supportGuardGoal = (this.state.supportGuardParts || SUPPORT_GUARD_PARTS).length;
         const partLabel = this.state.activeClueFeedback.gainedSupportGuardPart || '';
@@ -2280,6 +2470,8 @@ export class NovelEngine {
           let gainedDialChar = '';
           let gainedShop = false;
           let gainedShopStamp = '';
+          let gainedInvestGuard = false;
+          let gainedInvestGuardPart = '';
           let gainedSupportGuard = false;
           let gainedSupportGuardPart = '';
           let gainedRomanceGuard = false;
@@ -2289,6 +2481,7 @@ export class NovelEngine {
           const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
+          const investGuardParts = this.state.investGuardParts || INVEST_GUARD_PARTS;
           const supportGuardParts = this.state.supportGuardParts || SUPPORT_GUARD_PARTS;
           const romanceGuardParts = this.state.romanceGuardParts || ROMANCE_GUARD_PARTS;
           const pinGuardParts = this.state.pinGuardParts || PIN_GUARD_PARTS;
@@ -2341,6 +2534,20 @@ export class NovelEngine {
             } else {
               this.state.latestShopGain = false;
             }
+          } else if (isNewClue && this.state.isInvestGuardMode) {
+            const investGuardKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedInvestGuardIds.has(investGuardKey) &&
+              this.state.earnedInvestGuardIds.size < investGuardParts.length
+            ) {
+              const partIdx = this.state.earnedInvestGuardIds.size;
+              this.state.earnedInvestGuardIds.add(investGuardKey);
+              gainedInvestGuard = true;
+              gainedInvestGuardPart = investGuardParts[partIdx] || '';
+              this.state.latestInvestGuardGain = true;
+            } else {
+              this.state.latestInvestGuardGain = false;
+            }
           } else if (isNewClue && this.state.isSupportGuardMode) {
             const supportGuardKey = `clue::${clueKey}`;
             if (
@@ -2388,6 +2595,7 @@ export class NovelEngine {
             this.state.latestCardGain = false;
             this.state.latestDialGain = false;
             this.state.latestShopGain = false;
+            this.state.latestInvestGuardGain = false;
             this.state.latestSupportGuardGain = false;
             this.state.latestRomanceGuardGain = false;
             this.state.latestPinGuardGain = false;
@@ -2407,6 +2615,8 @@ export class NovelEngine {
             gainedDialChar,
             gainedShop,
             gainedShopStamp,
+            gainedInvestGuard,
+            gainedInvestGuardPart,
             gainedSupportGuard,
             gainedSupportGuardPart,
             gainedRomanceGuard,
@@ -2624,6 +2834,58 @@ export class NovelEngine {
         'p',
         'card-hud-note',
         '1問正解するごとに防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】を獲得！全問正解で『黄金のカード防衛シールド』＆『カード安心見守り認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
+   * Render Episode 12 invest-guard parts HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderInvestGuardHud() {
+    const investGuardParts = this.state.investGuardParts || INVEST_GUARD_PARTS;
+    const goalCount = investGuardParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedInvestGuardIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'invest-hud-bar');
+    const top = el('div', 'invest-hud-top');
+    top.appendChild(el('span', 'invest-hud-label', '🛡️ 資産防衛ガード'));
+    top.appendChild(
+      el(
+        'span',
+        `invest-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '🛡️ 5ガード揃いました！' : `${earnedCount} / ${goalCount} ガード`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'invest-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `資産ガード ${earnedCount}個 / 全${goalCount}個`
+    );
+    investGuardParts.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestInvestGuardGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `invest-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'invest-hud-note',
+        '1問正解するごとに資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】を獲得！全問正解で『黄金の資産防衛シールド』＆『安心資産見守り認定証』が授与されます。'
       )
     );
 
@@ -2867,6 +3129,21 @@ export class NovelEngine {
     const gainedCardPart = gainedCard ? cardParts[this.state.earnedCardIds.size] || '' : '';
     const cardCount = this.state.earnedCardIds.size + (gainedCard ? 1 : 0);
 
+    const investGuardParts = this.state.investGuardParts || INVEST_GUARD_PARTS;
+    const investGuardGoal = investGuardParts.length;
+    const investGuardKey =
+      isCorrect && this.state.isInvestGuardMode ? `choice::${scene.scene_id}` : null;
+    const gainedInvestGuard = Boolean(
+      investGuardKey &&
+        !this.state.earnedInvestGuardIds.has(investGuardKey) &&
+        this.state.earnedInvestGuardIds.size < investGuardGoal
+    );
+    const gainedInvestGuardPart = gainedInvestGuard
+      ? investGuardParts[this.state.earnedInvestGuardIds.size] || ''
+      : '';
+    const investGuardCount =
+      this.state.earnedInvestGuardIds.size + (gainedInvestGuard ? 1 : 0);
+
     const supportGuardParts = this.state.supportGuardParts || SUPPORT_GUARD_PARTS;
     const supportGuardGoal = supportGuardParts.length;
     const supportGuardKey =
@@ -2924,6 +3201,11 @@ export class NovelEngine {
       gainedCardPart,
       cardCount,
       cardGoal,
+      investGuardKey,
+      gainedInvestGuard,
+      gainedInvestGuardPart,
+      investGuardCount,
+      investGuardGoal,
       supportGuardKey,
       gainedSupportGuard,
       gainedSupportGuardPart,
@@ -3014,6 +3296,12 @@ export class NovelEngine {
           ? `🔍 最後のチェック印【${fb.gainedShopStamp}】を獲得！5つすべて揃いました！`
           : `🔍 チェック印【${fb.gainedShopStamp}】を獲得！（現在 ${fb.shopCount} / ${fb.shopGoal} 印）`;
       card.appendChild(el('div', 'choice-callout-shop-gain', shopGainText));
+    } else if (fb.gainedInvestGuard) {
+      const investGainText =
+        fb.investGuardCount >= fb.investGuardGoal
+          ? `🛡️ 最後の資産ガード【${fb.gainedInvestGuardPart}】を獲得！5つすべて揃いました！`
+          : `🛡️ 資産ガード【${fb.gainedInvestGuardPart}】を獲得！（現在 ${fb.investGuardCount} / ${fb.investGuardGoal} ガード）`;
+      card.appendChild(el('div', 'choice-callout-invest-gain', investGainText));
     } else if (fb.gainedSupportGuard) {
       const supportGainText =
         fb.supportGuardCount >= fb.supportGuardGoal
@@ -3047,6 +3335,7 @@ export class NovelEngine {
         cardKey: fb.cardKey,
         dialKey: fb.dialKey,
         shopKey: fb.shopKey,
+        investGuardKey: fb.investGuardKey,
         supportGuardKey: fb.supportGuardKey,
         romanceGuardKey: fb.romanceGuardKey,
         pinGuardKey: fb.pinGuardKey,
@@ -3071,6 +3360,7 @@ export class NovelEngine {
     cardCount,
     dialCount,
     shopCount,
+    investGuardCount,
     supportGuardCount,
     romanceGuardCount,
     pinGuardCount,
@@ -3081,12 +3371,14 @@ export class NovelEngine {
     const isCardMode = Boolean(this.state.isCardMode);
     const isDialMode = Boolean(this.state.isDialMode);
     const isShopMode = Boolean(this.state.isShopMode);
+    const isInvestGuardMode = Boolean(this.state.isInvestGuardMode);
     const isSupportGuardMode = Boolean(this.state.isSupportGuardMode);
     const isRomanceGuardMode = Boolean(this.state.isRomanceGuardMode);
     const isPinGuardMode = Boolean(this.state.isPinGuardMode);
     const isEp2 = isCardMode || String(episode?.episode_id || '').trim() === '2';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
+    const isEp12 = isInvestGuardMode || String(episode?.episode_id || '').trim() === '12';
     const isEp13 = isSupportGuardMode || String(episode?.episode_id || '').trim() === '13';
     const isEp14 = isRomanceGuardMode || String(episode?.episode_id || '').trim() === '14';
     const isEp15 = isPinGuardMode || String(episode?.episode_id || '').trim() === '15';
@@ -3096,13 +3388,15 @@ export class NovelEngine {
         ? PERFECT_CLEAR_AUDIO_EP14
         : isEp13
           ? PERFECT_CLEAR_AUDIO_EP13
-          : isEp10
-            ? PERFECT_CLEAR_AUDIO_EP10
-            : isEp5
-              ? PERFECT_CLEAR_AUDIO_EP5
-              : isEp2
-                ? PERFECT_CLEAR_AUDIO_EP2
-                : PERFECT_CLEAR_AUDIO;
+          : isEp12
+            ? PERFECT_CLEAR_AUDIO_EP12
+            : isEp10
+              ? PERFECT_CLEAR_AUDIO_EP10
+              : isEp5
+                ? PERFECT_CLEAR_AUDIO_EP5
+                : isEp2
+                  ? PERFECT_CLEAR_AUDIO_EP2
+                  : PERFECT_CLEAR_AUDIO;
 
     const showcase = el('section', 'perfect-clear-showcase');
     showcase.setAttribute('aria-label', '全問正解の特別表彰');
@@ -3117,7 +3411,9 @@ export class NovelEngine {
             ? '🎊 全問正解！お買い物目利きマスター認定！ 🎊'
             : isCardMode
               ? '🎊 全問正解！カード安心見守りマスター認定！ 🎊'
-              : isSupportGuardMode
+              : isInvestGuardMode
+                ? '🎊 全問正解！資産防衛マスター認定！ 🎊'
+                : isSupportGuardMode
                 ? '🎊 全問正解！サポート詐欺防衛マスター認定！ 🎊'
                 : isRomanceGuardMode
                   ? '🎊 全問正解！ロマンス詐欺見守りマスター認定！ 🎊'
@@ -3218,6 +3514,51 @@ export class NovelEngine {
           'p',
           'card-shield-caption',
           '5つの防衛パーツ【発信元・急かし・URL・裏面確認・窓口電話】が揃い、大切なカードを守る『黄金のカード防衛シールド』が完成しました！'
+        )
+      );
+    } else if (isInvestGuardMode) {
+      // Stage 1 (Ep 12): 5 Invest Guard Parts -> Golden Invest Shield
+      stage1 = el('div', 'perfect-stage-card invest-guard-stage');
+      stage1.id = 'stage-golden-invest-guard';
+      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金の資産防衛シールド 🛡️'));
+
+      const chamber = el('div', 'invest-transform-chamber');
+      const cluster = el('div', 'invest-parts-cluster');
+      const row = el('div', 'invest-parts-row');
+      const investGuardParts = this.state.investGuardParts || INVEST_GUARD_PARTS;
+      const shownCount = Math.max(investGuardParts.length, investGuardCount || 0);
+      investGuardParts.slice(0, shownCount).forEach((label, idx) => {
+        const partTile = el('span', 'cluster-invest-part', `✓ ${label}`);
+        partTile.style.setProperty('--invest-part-idx', String(idx));
+        row.appendChild(partTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '5つの資産ガードが黄金の盾に組み上がった…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'invest-guard-emblem');
+      const rays = el('div', 'invest-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenInvestGuardSvg());
+      emblem.appendChild(el('span', 'invest-badge-tag', '🛡️ 黄金の資産防衛シールド 🛡️'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'invest-guard-caption',
+          '5つの資産ガード【広告見破り・特別枠拒否・個人口座断・送金中止・窓口相談】が揃い、大切な老後の資金を守る『黄金の資産防衛シールド』が完成しました！'
         )
       );
     } else if (isSupportGuardMode) {
@@ -3514,6 +3855,37 @@ export class NovelEngine {
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
       stage2.appendChild(cert);
+    } else if (isInvestGuardMode) {
+      stage2 = el('div', 'perfect-stage-card invest-cert-stage');
+      stage2.id = 'stage-invest-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：安心資産見守り認定証'));
+
+      const cert = el('div', 'invest-certificate');
+      const certBody = el('div', 'invest-cert-body');
+      const certInner = el('div', 'invest-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '⭐'));
+      certInner.appendChild(el('p', 'invest-cert-kicker', 'スマホのもしも帖 資産安全室'));
+      certInner.appendChild(el('h3', 'invest-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'invest-cert-ribbon', '投資詐欺見抜き達人'));
+      certInner.appendChild(
+        el(
+          'p',
+          'invest-cert-text',
+          'あなたは第12話「選ばれた私だけの特別枠」において、著名人広告や「あなただけの非公開特別枠・元本保証」という言葉に惑わされず、個人名義口座への送金を止めて#9110・188・金融庁へ相談しました。その冷静な判断力を称え、安心資産見守り達人として認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'invest-cert-footer');
+      certFooter.appendChild(el('span', 'invest-cert-signer', 'スマホのもしも帖 資産安全室'));
+      certFooter.appendChild(el('span', 'invest-cert-hanko', '防衛印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
     } else if (isSupportGuardMode) {
       stage2 = el('div', 'perfect-stage-card support-cert-stage');
       stage2.id = 'stage-support-certificate';
@@ -3721,7 +4093,9 @@ export class NovelEngine {
           ? '🔁 黄金のルーペ＆認定証の演出をもういちど見る'
           : isCardMode
             ? '🔁 黄金のシールド＆認定証の演出をもういちど見る'
-            : isSupportGuardMode
+            : isInvestGuardMode
+              ? '🔁 黄金の資産防衛シールド＆認定証の演出をもういちど見る'
+              : isSupportGuardMode
               ? '🔁 黄金のサポートシールド＆認定証の演出をもういちど見る'
               : isRomanceGuardMode
                 ? '🔁 黄金のハートガード＆認定証の演出をもういちど見る'
@@ -3754,6 +4128,8 @@ export class NovelEngine {
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
     const shopCount = Math.min(shopGoal, this.state.earnedShopIds.size);
+    const investGuardGoal = (this.state.investGuardParts || INVEST_GUARD_PARTS).length;
+    const investGuardCount = Math.min(investGuardGoal, this.state.earnedInvestGuardIds.size);
     const supportGuardGoal = (this.state.supportGuardParts || SUPPORT_GUARD_PARTS).length;
     const supportGuardCount = Math.min(supportGuardGoal, this.state.earnedSupportGuardIds.size);
     const romanceGuardGoal = (this.state.romanceGuardParts || ROMANCE_GUARD_PARTS).length;
@@ -3772,6 +4148,8 @@ export class NovelEngine {
       dialGoal: this.state.isDialMode ? dialGoal : 0,
       shopCount,
       shopGoal: this.state.isShopMode ? shopGoal : 0,
+      investGuardCount,
+      investGuardGoal: this.state.isInvestGuardMode ? investGuardGoal : 0,
       supportGuardCount,
       supportGuardGoal: this.state.isSupportGuardMode ? supportGuardGoal : 0,
       romanceGuardCount,
@@ -3800,6 +4178,7 @@ export class NovelEngine {
           cardCount,
           dialCount,
           shopCount,
+          investGuardCount,
           supportGuardCount,
           romanceGuardCount,
           pinGuardCount,
@@ -3831,6 +4210,29 @@ export class NovelEngine {
         )
       );
       card.appendChild(cardBox);
+    } else if (this.state.isInvestGuardMode) {
+      const earnedLabels = (this.state.investGuardParts || INVEST_GUARD_PARTS)
+        .slice(0, investGuardCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const investBox = el('div', 'invest-result-summary');
+      investBox.appendChild(
+        el(
+          'p',
+          'invest-result-count',
+          investGuardCount > 0
+            ? `🛡️ 今回集めた資産ガード：${investGuardCount} / ${investGuardGoal} ガード（${earnedLabels}）`
+            : `🛡️ 今回集めた資産ガード：0 / ${investGuardGoal} ガード`
+        )
+      );
+      investBox.appendChild(
+        el(
+          'p',
+          'invest-result-hint',
+          '資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】の5つをすべて集めて全問正解すると、『黄金の資産防衛シールド』と『安心資産見守り認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(investBox);
     } else if (this.state.isSupportGuardMode) {
       const earnedLabels = (this.state.supportGuardParts || SUPPORT_GUARD_PARTS)
         .slice(0, supportGuardCount)
@@ -4127,6 +4529,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(cardMetric);
+    } else if (this.state.isInvestGuardMode) {
+      const earnedLabels = (this.state.investGuardParts || INVEST_GUARD_PARTS)
+        .slice(0, investGuardCount)
+        .join('・');
+      const investMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-invest-master' : 'is-caution'}`
+      );
+      investMetric.appendChild(el('span', 'metric-label', '資産防衛ガード'));
+      investMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '🛡️ 黄金の資産防衛シールド'
+            : investGuardCount > 0
+              ? `${earnedLabels}（${investGuardCount} / ${investGuardGoal}）`
+              : `0 / ${investGuardGoal} ガード`
+        )
+      );
+      investMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '安心資産見守り認定証を授与！'
+            : '全問正解で黄金の資産防衛シールド＆認定証'
+        )
+      );
+      scoreGrid.appendChild(investMetric);
     } else if (this.state.isSupportGuardMode) {
       const earnedLabels = (this.state.supportGuardParts || SUPPORT_GUARD_PARTS)
         .slice(0, supportGuardCount)

@@ -25,6 +25,7 @@ export function cleanSpeechText(rawText) {
     .replace(/50%OFF/gi, 'ごじゅっぱーせんとおふ')
     .replace(/188/g, 'いちはちはち')
     .replace(/\bIPA\b/g, 'アイピーエー')
+    .replace(/IP電話/g, 'アイピーでんわ')
     .replace(/午前中着/g, 'ごぜんちゅうちゃく')
     .replace(/〇〇/g, 'まるまる')
     .replace(/100%/g, 'ひゃくパーセント')
@@ -50,6 +51,7 @@ export function getSpeakerRole(speaker) {
     name.includes('警告') ||
     name.includes('偽警察') ||
     name.includes('偽サポート') ||
+    name.includes('偽投資') ||
     name.includes('偽海外駐在員') ||
     name.includes('偽ショップ') ||
     name.includes('詐欺') ||

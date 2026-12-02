@@ -62,6 +62,8 @@ function saveEpisodeAchievement(summary) {
     shopGoal: summary.shopGoal || 0,
     bestCardCount: summary.cardCount || 0,
     cardGoal: summary.cardGoal || 0,
+    bestInvestGuardCount: summary.investGuardCount || 0,
+    investGuardGoal: summary.investGuardGoal || 0,
     bestSupportGuardCount: summary.supportGuardCount || 0,
     supportGuardGoal: summary.supportGuardGoal || 0,
     bestPinGuardCount: summary.pinGuardCount || 0,
@@ -290,6 +292,7 @@ function renderEpisodesList() {
         const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
+        const isInvestGuardEp = ach.rewardMode === 'investGuard' || epIdStr === '12';
         const isSupportGuardEp = ach.rewardMode === 'supportGuard' || epIdStr === '13';
         const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '14';
         const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';
@@ -301,6 +304,13 @@ function renderEpisodesList() {
             );
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-card-cert', '💳 カード見守り認定証')
+            );
+          } else if (isInvestGuardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-invest', '🛡️ 黄金の資産防衛シールド')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-invest-cert', '🏅 資産見守り認定証')
             );
           } else if (isSupportGuardEp) {
             achBar.appendChild(
@@ -362,6 +372,15 @@ function renderEpisodesList() {
                 'span',
                 'achievement-pill achievement-pill-card-partial',
                 `🛡️ 防衛パーツ（${ach.bestCardCount}/${cardGoal}）`
+              )
+            );
+          } else if (isInvestGuardEp && ach.bestInvestGuardCount > 0) {
+            const investGuardGoal = ach.investGuardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-invest-partial',
+                `🛡️ 資産ガード（${ach.bestInvestGuardCount}/${investGuardGoal}）`
               )
             );
           } else if (isSupportGuardEp && ach.bestSupportGuardCount > 0) {
