@@ -62,6 +62,8 @@ function saveEpisodeAchievement(summary) {
     shopGoal: summary.shopGoal || 0,
     bestCardCount: summary.cardCount || 0,
     cardGoal: summary.cardGoal || 0,
+    bestSupportGuardCount: summary.supportGuardCount || 0,
+    supportGuardGoal: summary.supportGuardGoal || 0,
     bestPinGuardCount: summary.pinGuardCount || 0,
     pinGuardGoal: summary.pinGuardGoal || 0,
     bestRomanceGuardCount: summary.romanceGuardCount || 0,
@@ -288,6 +290,7 @@ function renderEpisodesList() {
         const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
+        const isSupportGuardEp = ach.rewardMode === 'supportGuard' || epIdStr === '13';
         const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '14';
         const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';
         if (ach.perfect) {
@@ -298,6 +301,13 @@ function renderEpisodesList() {
             );
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-card-cert', '💳 カード見守り認定証')
+            );
+          } else if (isSupportGuardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-support', '🛡️ 黄金のサポートシールド')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-support-cert', '🏅 サポート防衛認定証')
             );
           } else if (isRomanceGuardEp) {
             achBar.appendChild(
@@ -352,6 +362,15 @@ function renderEpisodesList() {
                 'span',
                 'achievement-pill achievement-pill-card-partial',
                 `🛡️ 防衛パーツ（${ach.bestCardCount}/${cardGoal}）`
+              )
+            );
+          } else if (isSupportGuardEp && ach.bestSupportGuardCount > 0) {
+            const supportGuardGoal = ach.supportGuardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-support-partial',
+                `🛡️ サポートガード（${ach.bestSupportGuardCount}/${supportGuardGoal}）`
               )
             );
           } else if (isRomanceGuardEp && ach.bestRomanceGuardCount > 0) {
