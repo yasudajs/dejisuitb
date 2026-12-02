@@ -53,9 +53,16 @@ const PERFECT_CLEAR_AUDIO_EP10 = {
     'あっぱれ！全問正解です！５つのお買い物チェック印がすべて揃い、黄金の目利きルーペと、消費生活センターいちはちはち公認のお買い物目利き認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP15 = {
+  audio: '',
+  speech:
+    'あっぱれ！全問正解です！５つの防犯ガードがすべて揃い、黄金の暗証ガードと、防犯マスター認定証が授与されました！',
+};
+
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
 const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
 const CARD_SHIELD_PARTS = ['発信元', '急かし', 'URL', '裏面確認', '窓口電話'];
+const PIN_GUARD_PARTS = ['発信元', 'カード死守', '暗証厳守', '通話遮断', '110確認'];
 
 /**
  * Check whether an episode uses the Episode 1 apple collection mechanic.
@@ -94,15 +101,25 @@ export function isShopEpisode(episode) {
 }
 
 /**
- * Return the reward mechanic mode for an episode ('apple' | 'cardShield' | 'dial9110' | 'shop188' | 'none').
+ * Check whether an episode uses the Episode 15 PIN guard mechanic.
  * @param {Record<string, string>|null|undefined} episode
- * @returns {'apple'|'cardShield'|'dial9110'|'shop188'|'none'}
+ * @returns {boolean}
+ */
+export function isPinGuardEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '15';
+}
+
+/**
+ * Return the reward mechanic mode for an episode ('apple' | 'cardShield' | 'dial9110' | 'shop188' | 'pinGuard' | 'none').
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {'apple'|'cardShield'|'dial9110'|'shop188'|'pinGuard'|'none'}
  */
 export function getEpisodeRewardMode(episode) {
   if (isAppleEpisode(episode)) return 'apple';
   if (isCardEpisode(episode)) return 'cardShield';
   if (isDialEpisode(episode)) return 'dial9110';
   if (isShopEpisode(episode)) return 'shop188';
+  if (isPinGuardEpisode(episode)) return 'pinGuard';
   return 'none';
 }
 
@@ -661,6 +678,132 @@ function createGoldenCardShieldSvg() {
 }
 
 /**
+ * Create a gleaming Golden PIN Guard (Padlock + Cash Card Shield) inline SVG illustration.
+ * @returns {SVGSVGElement}
+ */
+function createGoldenPinGuardSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'pin-guard-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const outerGrad = document.createElementNS(svgNS, 'linearGradient');
+  outerGrad.setAttribute('id', 'pinOuterGrad');
+  outerGrad.setAttribute('x1', '0%');
+  outerGrad.setAttribute('y1', '0%');
+  outerGrad.setAttribute('x2', '100%');
+  outerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['50%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    outerGrad.appendChild(stop);
+  });
+
+  const innerGrad = document.createElementNS(svgNS, 'linearGradient');
+  innerGrad.setAttribute('id', 'pinInnerGrad');
+  innerGrad.setAttribute('x1', '0%');
+  innerGrad.setAttribute('y1', '0%');
+  innerGrad.setAttribute('x2', '100%');
+  innerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#312e81'],
+    ['55%', '#1e40af'],
+    ['100%', '#172554'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    innerGrad.appendChild(stop);
+  });
+
+  defs.appendChild(outerGrad);
+  defs.appendChild(innerGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '66');
+  aura.setAttribute('fill', 'rgba(253, 224, 71, 0.24)');
+  svg.appendChild(aura);
+
+  const outerShield = document.createElementNS(svgNS, 'path');
+  outerShield.setAttribute(
+    'd',
+    'M80 16 L132 33 V74 C132 108 109 133 80 146 C51 133 28 108 28 74 V33 Z'
+  );
+  outerShield.setAttribute('fill', 'url(#pinOuterGrad)');
+  outerShield.setAttribute('stroke', '#78350f');
+  outerShield.setAttribute('stroke-width', '3.5');
+  svg.appendChild(outerShield);
+
+  const innerShield = document.createElementNS(svgNS, 'path');
+  innerShield.setAttribute(
+    'd',
+    'M80 26 L122 40 V74 C122 102 103 123 80 135 C57 123 38 102 38 74 V40 Z'
+  );
+  innerShield.setAttribute('fill', 'url(#pinInnerGrad)');
+  innerShield.setAttribute('stroke', '#fef08a');
+  innerShield.setAttribute('stroke-width', '2');
+  svg.appendChild(innerShield);
+
+  // Padlock shackle
+  const shackle = document.createElementNS(svgNS, 'path');
+  shackle.setAttribute('d', 'M62 66 V54 C62 43 70 36 80 36 C90 36 98 43 98 54 V66');
+  shackle.setAttribute('fill', 'none');
+  shackle.setAttribute('stroke', '#fde047');
+  shackle.setAttribute('stroke-width', '7');
+  shackle.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(shackle);
+
+  // Padlock body
+  const lockBody = document.createElementNS(svgNS, 'rect');
+  lockBody.setAttribute('x', '52');
+  lockBody.setAttribute('y', '64');
+  lockBody.setAttribute('width', '56');
+  lockBody.setAttribute('height', '44');
+  lockBody.setAttribute('rx', '8');
+  lockBody.setAttribute('fill', 'url(#pinOuterGrad)');
+  lockBody.setAttribute('stroke', '#ffffff');
+  lockBody.setAttribute('stroke-width', '2.5');
+  svg.appendChild(lockBody);
+
+  // Keyhole
+  const keyCircle = document.createElementNS(svgNS, 'circle');
+  keyCircle.setAttribute('cx', '80');
+  keyCircle.setAttribute('cy', '81');
+  keyCircle.setAttribute('r', '5.5');
+  keyCircle.setAttribute('fill', '#1e3a8a');
+  svg.appendChild(keyCircle);
+
+  const keySlot = document.createElementNS(svgNS, 'path');
+  keySlot.setAttribute('d', 'M77.5 84 L82.5 84 L84 96 L76 96 Z');
+  keySlot.setAttribute('fill', '#1e3a8a');
+  svg.appendChild(keySlot);
+
+  [
+    'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
  * Parse [[visible text|explanation]] tokens into ordered segments.
  * @param {string} rawText
  * @param {number} startIndex
@@ -984,6 +1127,9 @@ export class NovelEngine {
       isCardMode,
       earnedCardIds,
       cardParts,
+      isPinGuardMode,
+      earnedPinGuardIds,
+      pinGuardParts,
       discoveredClues,
       totalClues,
     } = this.state;
@@ -997,7 +1143,18 @@ export class NovelEngine {
       !isShopMode || earnedShopIds.size >= (shopStamps?.length || SHOP_CHECK_STAMPS.length);
     const hasAllCard =
       !isCardMode || earnedCardIds.size >= (cardParts?.length || CARD_SHIELD_PARTS.length);
-    return hasFullActionScore && hasAllClues && hasAllApples && hasAllDial && hasAllShop && hasAllCard;
+    const hasAllPinGuard =
+      !isPinGuardMode ||
+      earnedPinGuardIds.size >= (pinGuardParts?.length || PIN_GUARD_PARTS.length);
+    return (
+      hasFullActionScore &&
+      hasAllClues &&
+      hasAllApples &&
+      hasAllDial &&
+      hasAllShop &&
+      hasAllCard &&
+      hasAllPinGuard
+    );
   }
 
   /**
@@ -1066,6 +1223,7 @@ export class NovelEngine {
       const cardMode = rewardMode === 'cardShield';
       const dialMode = rewardMode === 'dial9110';
       const shopMode = rewardMode === 'shop188';
+      const pinGuardMode = rewardMode === 'pinGuard';
       const appleGoal = appleMode ? computeEpisodeAppleGoal(scenes, totalClues) : 0;
       this._smsPraiseCursor = 0;
 
@@ -1100,6 +1258,10 @@ export class NovelEngine {
         shopStamps: SHOP_CHECK_STAMPS,
         earnedShopIds: new Set(),
         latestShopGain: false,
+        isPinGuardMode: pinGuardMode,
+        pinGuardParts: PIN_GUARD_PARTS,
+        earnedPinGuardIds: new Set(),
+        latestPinGuardGain: false,
         wrongChoiceCount: 0,
         correctChoiceCount: 0,
         activeChoiceFeedback: null,
@@ -1214,6 +1376,7 @@ export class NovelEngine {
       earnedCardIds: new Set(this.state.earnedCardIds),
       earnedDialIds: new Set(this.state.earnedDialIds),
       earnedShopIds: new Set(this.state.earnedShopIds),
+      earnedPinGuardIds: new Set(this.state.earnedPinGuardIds),
       wrongChoiceCount: this.state.wrongChoiceCount,
       correctChoiceCount: this.state.correctChoiceCount,
     });
@@ -1262,6 +1425,18 @@ export class NovelEngine {
       gainedShop = true;
     }
 
+    let gainedPinGuard = false;
+    const pinGuardGoal = this.state.pinGuardParts?.length || PIN_GUARD_PARTS.length;
+    if (
+      meta.pinGuardKey &&
+      this.state.isPinGuardMode &&
+      !this.state.earnedPinGuardIds.has(meta.pinGuardKey) &&
+      this.state.earnedPinGuardIds.size < pinGuardGoal
+    ) {
+      this.state.earnedPinGuardIds.add(meta.pinGuardKey);
+      gainedPinGuard = true;
+    }
+
     if (meta.choiceOutcome === 'correct') {
       this.state.correctChoiceCount += 1;
     } else if (meta.choiceOutcome === 'wrong') {
@@ -1275,6 +1450,7 @@ export class NovelEngine {
     this.state.latestCardGain = gainedCard;
     this.state.latestDialGain = gainedDial;
     this.state.latestShopGain = gainedShop;
+    this.state.latestPinGuardGain = gainedPinGuard;
     this.state.showHint = false;
 
     this.renderCurrentScene({ autoSpeak: true });
@@ -1295,6 +1471,7 @@ export class NovelEngine {
     this.state.earnedCardIds = prev.earnedCardIds || new Set();
     this.state.earnedDialIds = prev.earnedDialIds || new Set();
     this.state.earnedShopIds = prev.earnedShopIds || new Set();
+    this.state.earnedPinGuardIds = prev.earnedPinGuardIds || new Set();
     this.state.wrongChoiceCount = prev.wrongChoiceCount || 0;
     this.state.correctChoiceCount = prev.correctChoiceCount || 0;
     this.state.activeClueFeedback = null;
@@ -1303,6 +1480,7 @@ export class NovelEngine {
     this.state.latestCardGain = false;
     this.state.latestDialGain = false;
     this.state.latestShopGain = false;
+    this.state.latestPinGuardGain = false;
     this.state.showHint = false;
     this.renderCurrentScene({ autoSpeak: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1387,12 +1565,18 @@ export class NovelEngine {
     const showCardHud =
       this.state.isCardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showPinGuardHud =
+      this.state.isPinGuardMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     if (showAppleHud) {
       stage.appendChild(this.renderAppleHud());
       this.state.latestAppleGain = false;
     } else if (showCardHud) {
       stage.appendChild(this.renderCardHud());
       this.state.latestCardGain = false;
+    } else if (showPinGuardHud) {
+      stage.appendChild(this.renderPinGuardHud());
+      this.state.latestPinGuardGain = false;
     } else if (showDialHud) {
       stage.appendChild(this.renderDialHud());
       this.state.latestDialGain = false;
@@ -1607,6 +1791,16 @@ export class NovelEngine {
             `🔍 チェック印【${stampLabel}】を獲得！（現在 ${this.state.earnedShopIds.size} / ${shopGoal} 印）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedPinGuard) {
+        const pinGuardGoal = (this.state.pinGuardParts || PIN_GUARD_PARTS).length;
+        const partLabel = this.state.activeClueFeedback.gainedPinGuardPart || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-pin-badge',
+            `🔐 防犯ガード【${partLabel}】を獲得！（現在 ${this.state.earnedPinGuardIds.size} / ${pinGuardGoal} ガード）`
+          )
+        );
       }
       fb.appendChild(el('p', 'panel-body', this.state.activeClueFeedback.explanation));
       feedbackArea.appendChild(fb);
@@ -1684,9 +1878,12 @@ export class NovelEngine {
           let gainedDialChar = '';
           let gainedShop = false;
           let gainedShopStamp = '';
+          let gainedPinGuard = false;
+          let gainedPinGuardPart = '';
           const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
+          const pinGuardParts = this.state.pinGuardParts || PIN_GUARD_PARTS;
           if (isNewClue && this.state.isAppleMode) {
             const appleKey = `clue::${clueKey}`;
             if (!this.state.earnedAppleIds.has(appleKey)) {
@@ -1736,11 +1933,26 @@ export class NovelEngine {
             } else {
               this.state.latestShopGain = false;
             }
+          } else if (isNewClue && this.state.isPinGuardMode) {
+            const pinGuardKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedPinGuardIds.has(pinGuardKey) &&
+              this.state.earnedPinGuardIds.size < pinGuardParts.length
+            ) {
+              const partIdx = this.state.earnedPinGuardIds.size;
+              this.state.earnedPinGuardIds.add(pinGuardKey);
+              gainedPinGuard = true;
+              gainedPinGuardPart = pinGuardParts[partIdx] || '';
+              this.state.latestPinGuardGain = true;
+            } else {
+              this.state.latestPinGuardGain = false;
+            }
           } else {
             this.state.latestAppleGain = false;
             this.state.latestCardGain = false;
             this.state.latestDialGain = false;
             this.state.latestShopGain = false;
+            this.state.latestPinGuardGain = false;
           }
 
           const praiseEntry =
@@ -1757,6 +1969,8 @@ export class NovelEngine {
             gainedDialChar,
             gainedShop,
             gainedShopStamp,
+            gainedPinGuard,
+            gainedPinGuardPart,
             callout: praiseEntry.display,
           };
           this.renderCurrentScene();
@@ -1975,6 +2189,58 @@ export class NovelEngine {
   }
 
   /**
+   * Render Episode 15 PIN guard parts HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderPinGuardHud() {
+    const pinGuardParts = this.state.pinGuardParts || PIN_GUARD_PARTS;
+    const goalCount = pinGuardParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedPinGuardIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'pin-hud-bar');
+    const top = el('div', 'pin-hud-top');
+    top.appendChild(el('span', 'pin-hud-label', '🔐 暗証番号・カード防犯ガード'));
+    top.appendChild(
+      el(
+        'span',
+        `pin-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '🔐 5ガード揃いました！' : `${earnedCount} / ${goalCount} ガード`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'pin-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `防犯ガード ${earnedCount}個 / 全${goalCount}個`
+    );
+    pinGuardParts.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestPinGuardGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `pin-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'pin-hud-note',
+        '1問正解するごとに防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】を獲得！全問正解で『黄金の暗証ガード』＆『防犯マスター認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
    * Render up to 3 large choice buttons.
    */
   renderChoiceBlock(stage, scene) {
@@ -2055,6 +2321,19 @@ export class NovelEngine {
     const gainedCardPart = gainedCard ? cardParts[this.state.earnedCardIds.size] || '' : '';
     const cardCount = this.state.earnedCardIds.size + (gainedCard ? 1 : 0);
 
+    const pinGuardParts = this.state.pinGuardParts || PIN_GUARD_PARTS;
+    const pinGuardGoal = pinGuardParts.length;
+    const pinGuardKey = isCorrect && this.state.isPinGuardMode ? `choice::${scene.scene_id}` : null;
+    const gainedPinGuard = Boolean(
+      pinGuardKey &&
+        !this.state.earnedPinGuardIds.has(pinGuardKey) &&
+        this.state.earnedPinGuardIds.size < pinGuardGoal
+    );
+    const gainedPinGuardPart = gainedPinGuard
+      ? pinGuardParts[this.state.earnedPinGuardIds.size] || ''
+      : '';
+    const pinGuardCount = this.state.earnedPinGuardIds.size + (gainedPinGuard ? 1 : 0);
+
     this.state.activeChoiceFeedback = {
       isCorrect,
       phrase,
@@ -2069,6 +2348,11 @@ export class NovelEngine {
       gainedCardPart,
       cardCount,
       cardGoal,
+      pinGuardKey,
+      gainedPinGuard,
+      gainedPinGuardPart,
+      pinGuardCount,
+      pinGuardGoal,
       dialKey,
       gainedDial,
       gainedDialChar,
@@ -2144,6 +2428,12 @@ export class NovelEngine {
           ? `🔍 最後のチェック印【${fb.gainedShopStamp}】を獲得！5つすべて揃いました！`
           : `🔍 チェック印【${fb.gainedShopStamp}】を獲得！（現在 ${fb.shopCount} / ${fb.shopGoal} 印）`;
       card.appendChild(el('div', 'choice-callout-shop-gain', shopGainText));
+    } else if (fb.gainedPinGuard) {
+      const pinGainText =
+        fb.pinGuardCount >= fb.pinGuardGoal
+          ? `🔐 最後の防犯ガード【${fb.gainedPinGuardPart}】を獲得！5つすべて揃いました！`
+          : `🔐 防犯ガード【${fb.gainedPinGuardPart}】を獲得！（現在 ${fb.pinGuardCount} / ${fb.pinGuardGoal} ガード）`;
+      card.appendChild(el('div', 'choice-callout-pin-gain', pinGainText));
     }
 
     const nextBtn = el(
@@ -2159,6 +2449,7 @@ export class NovelEngine {
         cardKey: fb.cardKey,
         dialKey: fb.dialKey,
         shopKey: fb.shopKey,
+        pinGuardKey: fb.pinGuardKey,
         choiceOutcome: fb.isCorrect ? 'correct' : 'wrong',
       });
     });
@@ -2180,6 +2471,7 @@ export class NovelEngine {
     cardCount,
     dialCount,
     shopCount,
+    pinGuardCount,
     discoveredCount,
     totalClues,
     autoSpeak,
@@ -2187,16 +2479,20 @@ export class NovelEngine {
     const isCardMode = Boolean(this.state.isCardMode);
     const isDialMode = Boolean(this.state.isDialMode);
     const isShopMode = Boolean(this.state.isShopMode);
+    const isPinGuardMode = Boolean(this.state.isPinGuardMode);
     const isEp2 = isCardMode || String(episode?.episode_id || '').trim() === '2';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
-    const clearAudio = isEp10
-      ? PERFECT_CLEAR_AUDIO_EP10
-      : isEp5
-        ? PERFECT_CLEAR_AUDIO_EP5
-        : isEp2
-          ? PERFECT_CLEAR_AUDIO_EP2
-          : PERFECT_CLEAR_AUDIO;
+    const isEp15 = isPinGuardMode || String(episode?.episode_id || '').trim() === '15';
+    const clearAudio = isEp15
+      ? PERFECT_CLEAR_AUDIO_EP15
+      : isEp10
+        ? PERFECT_CLEAR_AUDIO_EP10
+        : isEp5
+          ? PERFECT_CLEAR_AUDIO_EP5
+          : isEp2
+            ? PERFECT_CLEAR_AUDIO_EP2
+            : PERFECT_CLEAR_AUDIO;
 
     const showcase = el('section', 'perfect-clear-showcase');
     showcase.setAttribute('aria-label', '全問正解の特別表彰');
@@ -2211,7 +2507,9 @@ export class NovelEngine {
             ? '🎊 全問正解！お買い物目利きマスター認定！ 🎊'
             : isCardMode
               ? '🎊 全問正解！カード安心見守りマスター認定！ 🎊'
-              : '🎊 全問正解！パーフェクトクリア！ 🎊'
+              : isPinGuardMode
+                ? '🎊 全問正解！暗証・カード防衛マスター認定！ 🎊'
+                : '🎊 全問正解！パーフェクトクリア！ 🎊'
       )
     );
 
@@ -2306,6 +2604,51 @@ export class NovelEngine {
           'p',
           'card-shield-caption',
           '5つの防衛パーツ【発信元・急かし・URL・裏面確認・窓口電話】が揃い、大切なカードを守る『黄金のカード防衛シールド』が完成しました！'
+        )
+      );
+    } else if (isPinGuardMode) {
+      // Stage 1 (Ep 15): 5 PIN Guard Parts -> Golden PIN Guard
+      stage1 = el('div', 'perfect-stage-card pin-guard-stage');
+      stage1.id = 'stage-golden-pin-guard';
+      stage1.appendChild(el('span', 'stage-badge', '🔐 第一段：黄金の暗証ガード 🔐'));
+
+      const chamber = el('div', 'pin-transform-chamber');
+      const cluster = el('div', 'pin-parts-cluster');
+      const row = el('div', 'pin-parts-row');
+      const pinGuardParts = this.state.pinGuardParts || PIN_GUARD_PARTS;
+      const shownCount = Math.max(pinGuardParts.length, pinGuardCount || 0);
+      pinGuardParts.slice(0, shownCount).forEach((label, idx) => {
+        const partTile = el('span', 'cluster-pin-part', `✓ ${label}`);
+        partTile.style.setProperty('--pin-part-idx', String(idx));
+        row.appendChild(partTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '5つの防犯ガードが黄金の鍵に組み上がった…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'pin-guard-emblem');
+      const rays = el('div', 'pin-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenPinGuardSvg());
+      emblem.appendChild(el('span', 'pin-badge-tag', '🔐 黄金の暗証ガード 🔐'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'pin-guard-caption',
+          '5つの防犯ガード【発信元・カード死守・暗証厳守・通話遮断・110確認】が揃い、大切なカードと暗証番号を守る『黄金の暗証ガード』が完成しました！'
         )
       );
     } else if (isShopMode) {
@@ -2467,6 +2810,37 @@ export class NovelEngine {
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
       stage2.appendChild(cert);
+    } else if (isPinGuardMode) {
+      stage2 = el('div', 'perfect-stage-card pin-cert-stage');
+      stage2.id = 'stage-pin-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🛡️ 第二段：防犯マスター認定証'));
+
+      const cert = el('div', 'pin-certificate');
+      const certBody = el('div', 'pin-cert-body');
+      const certInner = el('div', 'pin-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '⭐'));
+      certInner.appendChild(el('p', 'pin-cert-kicker', 'スマホのもしも帖 防犯対策室'));
+      certInner.appendChild(el('h3', 'pin-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'pin-cert-ribbon', '暗証・カード死守達人'));
+      certInner.appendChild(
+        el(
+          'p',
+          'pin-cert-text',
+          'あなたは第15話「偽りの正義と暗証番号」において、警察官を名乗る「口座保護」の口実に惑わされず、キャッシュカードも暗証番号も渡さずに通話を切り、110番・#9110へ確認しました。その確かな防犯力を称え、防犯マスターとして認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'pin-cert-footer');
+      certFooter.appendChild(el('span', 'pin-cert-signer', 'スマホのもしも帖 防犯対策室'));
+      certFooter.appendChild(el('span', 'pin-cert-hanko', '防犯印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
     } else if (isShopMode) {
       stage2 = el('div', 'perfect-stage-card shop-cert-stage');
       stage2.id = 'stage-shop-certificate';
@@ -2581,7 +2955,9 @@ export class NovelEngine {
           ? '🔁 黄金のルーペ＆認定証の演出をもういちど見る'
           : isCardMode
             ? '🔁 黄金のシールド＆認定証の演出をもういちど見る'
-            : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
+            : isPinGuardMode
+              ? '🔁 黄金の暗証ガード＆認定証の演出をもういちど見る'
+              : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
     );
     replayBtn.id = 'btn-replay-perfect-fx';
     replayBtn.type = 'button';
@@ -2608,6 +2984,8 @@ export class NovelEngine {
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
     const shopCount = Math.min(shopGoal, this.state.earnedShopIds.size);
+    const pinGuardGoal = (this.state.pinGuardParts || PIN_GUARD_PARTS).length;
+    const pinGuardCount = Math.min(pinGuardGoal, this.state.earnedPinGuardIds.size);
     this.callbacks.onEpisodeComplete?.({
       episodeId: String(episode.episode_id || '').trim(),
       cleared: true,
@@ -2620,6 +2998,8 @@ export class NovelEngine {
       dialGoal: this.state.isDialMode ? dialGoal : 0,
       shopCount,
       shopGoal: this.state.isShopMode ? shopGoal : 0,
+      pinGuardCount,
+      pinGuardGoal: this.state.isPinGuardMode ? pinGuardGoal : 0,
       isAppleMode: Boolean(this.state.isAppleMode),
       perfect: isPerfectClear,
       resultLevel: evalResult.level,
@@ -2642,6 +3022,7 @@ export class NovelEngine {
           cardCount,
           dialCount,
           shopCount,
+          pinGuardCount,
           discoveredCount: discoveredClues.size,
           totalClues,
           autoSpeak,
@@ -2670,6 +3051,29 @@ export class NovelEngine {
         )
       );
       card.appendChild(cardBox);
+    } else if (this.state.isPinGuardMode) {
+      const earnedLabels = (this.state.pinGuardParts || PIN_GUARD_PARTS)
+        .slice(0, pinGuardCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const pinBox = el('div', 'pin-result-summary');
+      pinBox.appendChild(
+        el(
+          'p',
+          'pin-result-count',
+          pinGuardCount > 0
+            ? `🔐 今回集めた防犯ガード：${pinGuardCount} / ${pinGuardGoal} ガード（${earnedLabels}）`
+            : `🔐 今回集めた防犯ガード：0 / ${pinGuardGoal} ガード`
+        )
+      );
+      pinBox.appendChild(
+        el(
+          'p',
+          'pin-result-hint',
+          '防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】の5つをすべて集めて全問正解すると、『黄金の暗証ガード』と『防犯マスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(pinBox);
     } else if (this.state.isAppleMode) {
       const appleBox = el('div', 'apple-result-summary');
       appleBox.appendChild(
@@ -2897,6 +3301,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(cardMetric);
+    } else if (this.state.isPinGuardMode) {
+      const earnedLabels = (this.state.pinGuardParts || PIN_GUARD_PARTS)
+        .slice(0, pinGuardCount)
+        .join('・');
+      const pinMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-pin-master' : 'is-caution'}`
+      );
+      pinMetric.appendChild(el('span', 'metric-label', '暗証・カード防犯ガード'));
+      pinMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '🔐 黄金の暗証ガード'
+            : pinGuardCount > 0
+              ? `${earnedLabels}（${pinGuardCount} / ${pinGuardGoal}）`
+              : `0 / ${pinGuardGoal} ガード`
+        )
+      );
+      pinMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '防犯マスター認定証を授与！'
+            : '全問正解で黄金の暗証ガード＆認定証'
+        )
+      );
+      scoreGrid.appendChild(pinMetric);
     }
 
     card.appendChild(scoreGrid);
