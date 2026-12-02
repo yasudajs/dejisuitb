@@ -33,6 +33,7 @@ const appState = {
   achievements: {},
   currentView: 'title',
   viewHistory: [],
+  lastEpisodeId: null,
 };
 
 function loadAchievements() {
@@ -100,10 +101,13 @@ function navigateTo(nextView, pushHistory = true) {
     novelEngine?.stopSpeech();
   }
 
+  const prevView = appState.currentView;
+
   if (nextView === 'title') {
     appState.viewHistory = [];
-  } else if (pushHistory && appState.currentView && appState.currentView !== nextView) {
-    appState.viewHistory.push(appState.currentView);
+    appState.lastEpisodeId = null;
+  } else if (pushHistory && prevView && prevView !== nextView) {
+    appState.viewHistory.push(prevView);
   }
   appState.currentView = nextView;
 
@@ -118,6 +122,18 @@ function navigateTo(nextView, pushHistory = true) {
     const canGoBack = appState.viewHistory.length > 0 || nextView !== 'title';
     elements.globalBackBtn.disabled = !canGoBack;
     elements.globalBackBtn.setAttribute('aria-disabled', String(!canGoBack));
+  }
+
+  if (prevView === 'novel' && nextView === 'episodes' && appState.lastEpisodeId) {
+    const targetCard = elements.episodesContainer?.querySelector(
+      `[data-episode-id="${appState.lastEpisodeId}"]`
+    );
+    if (targetCard) {
+      requestAnimationFrame(() => {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      return;
+    }
   }
 
   window.scrollTo({ top: 0, behavior: nextView === 'title' ? 'auto' : 'smooth' });
@@ -185,10 +201,12 @@ function renderEpisodesList() {
     const grid = el('div', 'episodes-grid');
     groupEpisodes.forEach((ep) => {
       const isPlayable = ep.status === 'playable';
+      const episodeIdStr = String(ep.episode_id || '').trim();
       const card = el(
         'article',
         `card episode-card ${isPlayable ? 'is-playable' : 'is-dummy'}`
       );
+      card.dataset.episodeId = episodeIdStr;
 
       const topRow = el('div', 'episode-card-top');
       topRow.appendChild(el('span', 'episode-num', `第${ep.episode_id}話`));
@@ -252,6 +270,7 @@ function renderEpisodesList() {
       );
       btn.type = 'button';
       btn.addEventListener('click', () => {
+        appState.lastEpisodeId = episodeIdStr;
         navigateTo('novel');
         novelEngine.startEpisode(ep);
       });
