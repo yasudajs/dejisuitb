@@ -64,6 +64,8 @@ function saveEpisodeAchievement(summary) {
     cardGoal: summary.cardGoal || 0,
     bestPinGuardCount: summary.pinGuardCount || 0,
     pinGuardGoal: summary.pinGuardGoal || 0,
+    bestRomanceGuardCount: summary.romanceGuardCount || 0,
+    romanceGuardGoal: summary.romanceGuardGoal || 0,
     perfect: Boolean(summary.perfect),
     bestLevel: summary.resultLevel || 'neutral',
   };
@@ -238,6 +240,10 @@ function renderEpisodesList() {
           src: './data/scenarios/10/tile_summary.jpg',
           alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
         },
+        14: {
+          src: './data/scenarios/14/tile_summary.jpg',
+          alt: '第14話：海外駐在員を名乗る相手からの送金要求に気づき、立ち止まって考える女性主人公のイラスト',
+        },
         15: {
           src: './data/scenarios/15/tile_summary.jpg',
           alt: '第15話：警察官を名乗る不審な電話に気づき、キャッシュカードを守って立ち止まる女性主人公のイラスト',
@@ -282,6 +288,7 @@ function renderEpisodesList() {
         const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
+        const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '14';
         const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';
         if (ach.perfect) {
           const achBar = el('div', 'episode-achievement-bar is-perfect');
@@ -291,6 +298,13 @@ function renderEpisodesList() {
             );
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-card-cert', '💳 カード見守り認定証')
+            );
+          } else if (isRomanceGuardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-romance', '💖 黄金のハートガード')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-romance-cert', '🏅 安心見守り認定証')
             );
           } else if (isPinGuardEp) {
             achBar.appendChild(
@@ -338,6 +352,15 @@ function renderEpisodesList() {
                 'span',
                 'achievement-pill achievement-pill-card-partial',
                 `🛡️ 防衛パーツ（${ach.bestCardCount}/${cardGoal}）`
+              )
+            );
+          } else if (isRomanceGuardEp && ach.bestRomanceGuardCount > 0) {
+            const romanceGuardGoal = ach.romanceGuardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-romance-partial',
+                `💖 見守りガード（${ach.bestRomanceGuardCount}/${romanceGuardGoal}）`
               )
             );
           } else if (isPinGuardEp && ach.bestPinGuardCount > 0) {

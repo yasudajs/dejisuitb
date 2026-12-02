@@ -48,6 +48,7 @@ export function getSpeakerRole(speaker) {
     name.includes('罠') ||
     name.includes('警告') ||
     name.includes('偽警察') ||
+    name.includes('偽海外駐在員') ||
     name.includes('偽ショップ') ||
     name.includes('詐欺') ||
     name === 'trap'
