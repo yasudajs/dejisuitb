@@ -27,6 +27,8 @@ export function cleanSpeechText(rawText) {
     .replace(/\bIPA\b/g, 'アイピーエー')
     .replace(/IP電話/g, 'アイピーでんわ')
     .replace(/AI/g, 'エーアイ')
+    .replace(/お父さん/g, 'おとうさん')
+    .replace(/お母さん/g, 'おかあさん')
     .replace(/午前中着/g, 'ごぜんちゅうちゃく')
     .replace(/〇〇/g, 'まるまる')
     .replace(/100%/g, 'ひゃくパーセント')
