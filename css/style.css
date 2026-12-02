@@ -1421,7 +1421,7 @@ body.is-title-view .app-footer {
 body.is-title-view .app-main {
   max-width: 1040px;
   min-height: 100dvh;
-  padding: 1rem;
+  padding: 1rem 1rem 2.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1503,7 +1503,9 @@ body.is-title-view .app-main {
   margin-top: 0.2rem;
   border-top: 1px dashed var(--border-soft);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .title-db-btn {
@@ -5500,5 +5502,512 @@ body.is-title-view .app-main {
   .novel-footer .btn-large {
     width: auto;
     min-width: 220px;
+  }
+}
+
+
+/* ==========================================================================
+   TOP画面：連絡先ボタン・下スクロール矢印
+   ========================================================================== */
+
+.title-scroll-cue {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.title-scroll-cue svg {
+  display: block;
+}
+
+.title-scroll-cue svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.title-scroll-cue-inline {
+  color: rgba(138, 66, 36, 0.42);
+  min-width: 56px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: color 0.15s ease;
+}
+
+.title-scroll-cue-inline:hover {
+  color: rgba(138, 66, 36, 0.78);
+}
+
+.title-scroll-cue-inline svg,
+.title-scroll-float svg {
+  animation: edoScrollBob 2.5s ease-in-out infinite;
+}
+
+@keyframes edoScrollBob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.title-scroll-float {
+  position: fixed;
+  right: max(0.85rem, calc(50% - 310px));
+  bottom: 0.95rem;
+  z-index: 50;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(253, 246, 233, 0.78);
+  border: 1.5px solid rgba(180, 83, 9, 0.25);
+  color: rgba(154, 52, 18, 0.58);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(74, 40, 22, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.title-scroll-float svg {
+  width: 30px;
+  height: 26px;
+}
+
+#view-title.has-scroll-float .title-scroll-float {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+body:not(.is-title-view) .title-scroll-float {
+  display: none;
+}
+
+.btn-edo-contacts,
+.title-contacts-btn {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff5ee 0%, #ffe2d1 100%);
+  color: #7c2d12;
+  border: 2px solid #e08b6d;
+  border-bottom-width: 4px;
+  border-bottom-color: #c96a4b;
+  box-shadow: 0 4px 12px rgba(124, 45, 18, 0.1);
+}
+
+.btn-edo-contacts:hover {
+  background: #ffe8da;
+}
+
+.btn-edo-contacts:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* ==========================================================================
+   連絡先リスト画面（江戸調・お助け連絡帖）
+   ========================================================================== */
+
+.edo-contacts-view {
+  --edo-ink: #4a2816;
+  --edo-paper: #fdf8ee;
+  --edo-coral: #d95338;
+  --edo-gold: #e09f2d;
+  --edo-teal: #0f766e;
+}
+
+.edo-contacts-view:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.edo-head {
+  background:
+    radial-gradient(circle, rgba(224, 159, 45, 0.16) 1.5px, transparent 1.8px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #fffaf0 0%, #faf1df 100%);
+  border: 3px solid #6b4226;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(74, 40, 22, 0.14);
+}
+
+.edo-seigaiha-band {
+  height: 16px;
+  background-color: #d9eef5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cg fill='none' stroke='%237fb3c8' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='14'/%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Ccircle cx='0' cy='16' r='14'/%3E%3Ccircle cx='0' cy='16' r='9'/%3E%3Ccircle cx='32' cy='16' r='14'/%3E%3Ccircle cx='32' cy='16' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 32px 16px;
+}
+
+.edo-head-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1rem 0.9rem;
+}
+
+.edo-lantern {
+  font-size: 2rem;
+  line-height: 1;
+  flex: 0 0 auto;
+  animation: edoScrollBob 3.2s ease-in-out infinite;
+}
+
+.edo-head-text {
+  text-align: center;
+  flex: 1;
+}
+
+.edo-kicker {
+  margin: 0 0 0.2rem;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--edo-coral);
+  letter-spacing: 0.06em;
+}
+
+.edo-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.45rem;
+  line-height: 1.4;
+  color: var(--edo-ink);
+}
+
+.edo-lead {
+  margin: 0;
+  font-size: 1rem;
+  color: #5b3a24;
+}
+
+.edo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.edo-tab {
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.95rem;
+  min-height: 48px;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--edo-paper);
+  color: var(--edo-ink);
+  border: 2px solid #d8bf9c;
+  border-bottom-width: 4px;
+  cursor: pointer;
+}
+
+.edo-tab:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.edo-tab.is-active {
+  background: var(--edo-ink);
+  color: #fff7e8;
+  border-color: var(--edo-ink);
+}
+
+.edo-tab-police.is-active {
+  background: #b4281c;
+  border-color: #8e1d14;
+}
+
+.edo-tab-money.is-active {
+  background: #b7791f;
+  border-color: #8a5a12;
+}
+
+.edo-tab-phone.is-active {
+  background: #1e5670;
+  border-color: #153f53;
+}
+
+.edo-volume {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.edo-volume-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  background: #f6e9d0;
+  border-left: 8px solid var(--edo-gold);
+  font-size: 1.12rem;
+  color: var(--edo-ink);
+}
+
+.edo-volume-police .edo-volume-heading {
+  background: #fde8e2;
+  border-left-color: #c2352a;
+}
+
+.edo-volume-money .edo-volume-heading {
+  background: #fbefd0;
+  border-left-color: var(--edo-gold);
+}
+
+.edo-volume-phone .edo-volume-heading {
+  background: #dff0f4;
+  border-left-color: #1e5670;
+}
+
+.edo-volume-tag {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.7rem;
+  border-radius: 6px;
+  background: #c2352a;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.95rem;
+  transform: rotate(-3deg);
+  box-shadow: 0 2px 4px rgba(74, 40, 22, 0.25);
+}
+
+.edo-volume-money .edo-volume-tag {
+  background: #b7791f;
+}
+
+.edo-volume-phone .edo-volume-tag {
+  background: #1e5670;
+}
+
+.edo-card {
+  background: linear-gradient(180deg, #fffdf9 0%, #fcf5e8 100%);
+  border: 2px solid #decbb1;
+  border-top: 5px solid var(--edo-gold);
+  border-radius: 18px;
+  padding: 1.25rem 1.3rem;
+  box-shadow: 0 4px 14px rgba(74, 40, 22, 0.08);
+}
+
+.edo-card.is-urgent {
+  border-color: #dc2626;
+  border-top-color: #dc2626;
+  background: linear-gradient(180deg, #fff5f2 0%, #ffe9e2 100%);
+}
+
+.edo-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.65rem;
+}
+
+.edo-crest {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #e0b676;
+  font-size: 1.5rem;
+  box-shadow: 0 2px 6px rgba(74, 40, 22, 0.12);
+}
+
+.edo-card-namebox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.edo-extra-badge {
+  align-self: flex-start;
+  padding: 0.05rem 0.65rem;
+  border-radius: 999px;
+  background: #fde4ec;
+  color: #a1355b;
+  border: 1px solid #f5b3c8;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.edo-card-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.35;
+  color: var(--edo-ink);
+}
+
+.edo-card-desc {
+  margin: 0 0 0.9rem;
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.edo-phones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.edo-tel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: 68px;
+  padding: 0.75rem 1.15rem;
+  border-radius: 16px;
+  text-decoration: none;
+  background: linear-gradient(180deg, #14877d 0%, #0f766e 100%);
+  color: #ffffff;
+  border: 2px solid #0b5a54;
+  border-bottom-width: 5px;
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.2);
+  transition: transform 0.1s ease, border-bottom-width 0.1s ease;
+}
+
+.edo-tel-btn:hover {
+  filter: brightness(1.06);
+}
+
+.edo-tel-btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+}
+
+.edo-tel-btn.is-urgent {
+  background: linear-gradient(180deg, #e03a3a 0%, #c81e1e 100%);
+  border-color: #8f1414;
+}
+
+.edo-tel-btn.is-secondary {
+  min-height: 56px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f8ecd3 100%);
+  color: var(--edo-ink);
+  border-color: #d9a85a;
+  box-shadow: 0 3px 8px rgba(74, 40, 22, 0.08);
+}
+
+.edo-tel-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.edo-tel-sub {
+  font-size: 0.88rem;
+  font-weight: 800;
+  opacity: 0.92;
+  line-height: 1.4;
+}
+
+.edo-tel-num {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.edo-tel-btn.is-secondary .edo-tel-num {
+  font-size: 1.22rem;
+}
+
+.edo-tel-cta {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: #fff3dc;
+  color: #7c2d12;
+  font-weight: 900;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.edo-tel-btn.is-secondary .edo-tel-cta {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.edo-card-note {
+  margin: 0.8rem 0 0;
+  padding: 0.6rem 0.85rem;
+  background: #f6ecd6;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #5b3a24;
+}
+
+.edo-memo {
+  background: #fffaf0;
+  border: 3px double #c9a36a;
+  border-radius: 16px;
+  padding: 1rem 1.2rem;
+}
+
+.edo-memo-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  color: var(--edo-ink);
+}
+
+.edo-memo-text {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.btn-edo-back {
+  background: var(--edo-paper);
+  color: var(--edo-ink);
+  border: 2px solid #d8bf9c;
+  border-bottom-width: 4px;
+  border-radius: 999px;
+}
+
+.btn-edo-back:hover {
+  background: #f6e9d0;
+}
+
+@media (max-width: 420px) {
+  .edo-lantern {
+    font-size: 1.4rem;
+  }
+
+  .edo-title {
+    font-size: 1.25rem;
+  }
+
+  .edo-tel-num {
+    font-size: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-scroll-cue-inline svg,
+  .title-scroll-float svg,
+  .edo-lantern {
+    animation: none !important;
   }
 }

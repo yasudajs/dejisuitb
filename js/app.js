@@ -1,6 +1,7 @@
 import { loadCSV } from './csvParser.js';
 import { NovelEngine } from './novelEngine.js';
 import { KnowledgeDbView } from './knowledgeDb.js';
+import { ContactsView } from './contactsView.js';
 
 const PROGRESS_STORAGE_KEY = 'moshimo_episode_achievements_v1';
 
@@ -91,6 +92,19 @@ function saveEpisodeAchievement(summary) {
 const elements = {};
 let novelEngine = null;
 let knowledgeDbView = null;
+let contactsView = null;
+
+/**
+ * TOP画面: 連絡先ボタンが画面下に隠れているときだけ浮遊スクロール矢印を表示。
+ */
+function updateTitleScrollHint() {
+  const view = document.getElementById('view-title');
+  const target = document.getElementById('btn-title-contacts');
+  if (!view || !target || appState.currentView !== 'title') return;
+  const rect = target.getBoundingClientRect();
+  const hidden = rect.bottom > window.innerHeight - 12;
+  view.classList.toggle('has-scroll-float', hidden);
+}
 
 function el(tag, className = '', text = '') {
   const node = document.createElement(tag);
@@ -101,7 +115,7 @@ function el(tag, className = '', text = '') {
 
 /**
  * Switch active view and record navigation history.
- * @param {'title'|'episodes'|'novel'|'db'} nextView
+ * @param {'title'|'episodes'|'novel'|'db'|'contacts'} nextView
  * @param {boolean} pushHistory
  */
 function navigateTo(nextView, pushHistory = true) {
@@ -145,6 +159,9 @@ function navigateTo(nextView, pushHistory = true) {
   }
 
   window.scrollTo({ top: 0, behavior: nextView === 'title' ? 'auto' : 'smooth' });
+  if (nextView === 'title') {
+    requestAnimationFrame(updateTitleScrollHint);
+  }
 }
 
 /**
@@ -510,6 +527,7 @@ async function initApp() {
   elements.episodesContainer = document.getElementById('view-episodes');
   elements.novelContainer = document.getElementById('view-novel');
   elements.dbContainer = document.getElementById('view-db');
+  elements.contactsContainer = document.getElementById('view-contacts');
   elements.loadStatus = document.getElementById('app-load-status');
 
   const goToTitle = () => {
@@ -531,6 +549,19 @@ async function initApp() {
   document.getElementById('btn-title-db')?.addEventListener('click', () => {
     navigateTo('db', true);
   });
+  document.getElementById('btn-title-contacts')?.addEventListener('click', () => {
+    navigateTo('contacts', true);
+  });
+  const scrollToContacts = () => {
+    document
+      .getElementById('btn-title-contacts')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  document.getElementById('btn-title-scroll-inline')?.addEventListener('click', scrollToContacts);
+  document.getElementById('btn-title-scroll-float')?.addEventListener('click', scrollToContacts);
+  window.addEventListener('scroll', updateTitleScrollHint, { passive: true });
+  window.addEventListener('resize', updateTitleScrollHint);
+  document.querySelector('.title-cover-img')?.addEventListener('load', updateTitleScrollHint);
 
   // Initialize views
   novelEngine = new NovelEngine(elements.novelContainer, {
@@ -539,6 +570,9 @@ async function initApp() {
     onEpisodeComplete: (summary) => saveEpisodeAchievement(summary),
   });
   knowledgeDbView = new KnowledgeDbView(elements.dbContainer);
+  contactsView = new ContactsView(elements.contactsContainer, {
+    onNavigateTitle: goToTitle,
+  });
 
   navigateTo('title', false);
 

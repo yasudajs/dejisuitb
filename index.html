@@ -71,8 +71,37 @@
           >
             📚 ナレッジベースを見る（みんなのつまずき・知恵）
           </button>
+          <button
+            id="btn-title-scroll-inline"
+            type="button"
+            class="title-scroll-cue title-scroll-cue-inline"
+            aria-label="下へスクロールして連絡先リストのボタンを見る"
+          >
+            <svg viewBox="0 0 48 40" width="40" height="34" aria-hidden="true" focusable="false">
+              <path d="M10 8 L24 20 L38 8" />
+              <path d="M10 21 L24 33 L38 21" />
+            </svg>
+          </button>
+          <button
+            id="btn-title-contacts"
+            type="button"
+            class="btn btn-edo-contacts btn-medium title-contacts-btn"
+          >
+            ☎️ 詐欺対策・トラブル対応 連絡先リスト
+          </button>
         </div>
       </div>
+      <button
+        id="btn-title-scroll-float"
+        type="button"
+        class="title-scroll-cue title-scroll-float"
+        aria-label="下へスクロールする"
+      >
+        <svg viewBox="0 0 48 40" width="40" height="34" aria-hidden="true" focusable="false">
+          <path d="M10 8 L24 20 L38 8" />
+          <path d="M10 21 L24 33 L38 21" />
+        </svg>
+      </button>
     </section>
 
     <!-- View: Episodes List -->
@@ -83,6 +112,9 @@
 
     <!-- View: Knowledge Database -->
     <section id="view-db" class="app-view" hidden></section>
+
+    <!-- View: Fraud & Trouble Contacts List -->
+    <section id="view-contacts" class="app-view" hidden aria-label="詐欺対策・トラブル対応 連絡先リスト"></section>
   </main>
 
   <footer class="app-footer">
