@@ -61,6 +61,8 @@ function saveEpisodeAchievement(summary) {
     shopGoal: summary.shopGoal || 0,
     bestCardCount: summary.cardCount || 0,
     cardGoal: summary.cardGoal || 0,
+    bestPinGuardCount: summary.pinGuardCount || 0,
+    pinGuardGoal: summary.pinGuardGoal || 0,
     perfect: Boolean(summary.perfect),
     bestLevel: summary.resultLevel || 'neutral',
   };
@@ -218,6 +220,10 @@ function renderEpisodesList() {
           src: './data/scenarios/10/tile_summary.jpg',
           alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
         },
+        15: {
+          src: './data/scenarios/15/tile_summary.jpg',
+          alt: '第15話：警察官を名乗る不審な電話に気づき、キャッシュカードを守って立ち止まる女性主人公のイラスト',
+        },
       };
       const tileMedia = tileMediaByEpisode[String(ep.episode_id || '').trim()];
       if (tileMedia) {
@@ -257,6 +263,7 @@ function renderEpisodesList() {
         const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
+        const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';
         if (ach.perfect) {
           const achBar = el('div', 'episode-achievement-bar is-perfect');
           if (isCardEp) {
@@ -265,6 +272,13 @@ function renderEpisodesList() {
             );
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-card-cert', '💳 カード見守り認定証')
+            );
+          } else if (isPinGuardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-pin', '🔐 黄金の暗証ガード')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-pin-cert', '🛡️ 防犯マスター認定証')
             );
           } else if (isShopEp) {
             achBar.appendChild(
@@ -305,6 +319,15 @@ function renderEpisodesList() {
                 'span',
                 'achievement-pill achievement-pill-card-partial',
                 `🛡️ 防衛パーツ（${ach.bestCardCount}/${cardGoal}）`
+              )
+            );
+          } else if (isPinGuardEp && ach.bestPinGuardCount > 0) {
+            const pinGuardGoal = ach.pinGuardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-pin-partial',
+                `🔐 防犯ガード（${ach.bestPinGuardCount}/${pinGuardGoal}）`
               )
             );
           } else if (isShopEp && ach.bestShopCount > 0) {
