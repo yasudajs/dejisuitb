@@ -47,6 +47,12 @@ const PERFECT_CLEAR_AUDIO_EP2 = {
     'あっぱれ！全問正解です！５つの防衛パーツがすべて揃い、黄金のカード防衛シールドと、カード安心見守り認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP3 = {
+  audio: './data/scenarios/03/perfect_clear_ep3.wav',
+  speech:
+    'あっぱれ！全問正解です！４つの公式確認スタンプがすべて揃い、黄金の公式確認印と、市民防犯マイスター認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP10 = {
   audio: './data/scenarios/10/perfect_clear_ep10.wav',
   speech:
@@ -86,6 +92,7 @@ const PERFECT_CLEAR_AUDIO_EP15 = {
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
 const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
 const CARD_SHIELD_PARTS = ['発信元', '急かし', 'URL', '裏面確認', '窓口電話'];
+const GOV_GUARD_PARTS = ['海外番号', '急かし罠', '偽URL', '公式確認'];
 const VOICE_GUARD_PARTS = ['番号確認', '急かし見破り', '口止め拒否', '別経路確認', '窓口相談'];
 const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
@@ -108,6 +115,15 @@ export function isAppleEpisode(episode) {
  */
 export function isCardEpisode(episode) {
   return String(episode?.episode_id || '').trim() === '2';
+}
+
+/**
+ * Check whether an episode uses the Episode 3 official-confirmation stamp mechanic.
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {boolean}
+ */
+export function isGovGuardEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '3';
 }
 
 /**
@@ -181,6 +197,7 @@ export function isPinGuardEpisode(episode) {
 export function getEpisodeRewardMode(episode) {
   if (isAppleEpisode(episode)) return 'apple';
   if (isCardEpisode(episode)) return 'cardShield';
+  if (isGovGuardEpisode(episode)) return 'govGuard';
   if (isDialEpisode(episode)) return 'dial9110';
   if (isShopEpisode(episode)) return 'shop188';
   if (isVoiceGuardEpisode(episode)) return 'voiceGuard';
@@ -723,6 +740,141 @@ function createGoldenCardShieldSvg() {
 
   const check = document.createElementNS(svgNS, 'path');
   check.setAttribute('d', 'M91 92 L96 97 L105 87');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', '#ffffff');
+  check.setAttribute('stroke-width', '3.5');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(check);
+
+  [
+    'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
+ * Create the Episode 3 Golden Official Confirmation Seal SVG emblem.
+ * @returns {SVGSVGElement}
+ */
+function createGoldenGovGuardSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'gov-shield-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const outerGrad = document.createElementNS(svgNS, 'linearGradient');
+  outerGrad.setAttribute('id', 'govSealGrad');
+  outerGrad.setAttribute('x1', '0%');
+  outerGrad.setAttribute('y1', '0%');
+  outerGrad.setAttribute('x2', '100%');
+  outerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['50%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    outerGrad.appendChild(stop);
+  });
+
+  const innerGrad = document.createElementNS(svgNS, 'linearGradient');
+  innerGrad.setAttribute('id', 'govInnerGrad');
+  innerGrad.setAttribute('x1', '0%');
+  innerGrad.setAttribute('y1', '0%');
+  innerGrad.setAttribute('x2', '100%');
+  innerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#14b8a6'],
+    ['55%', '#0f766e'],
+    ['100%', '#115e59'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    innerGrad.appendChild(stop);
+  });
+
+  defs.appendChild(outerGrad);
+  defs.appendChild(innerGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '68');
+  aura.setAttribute('fill', 'rgba(253, 224, 71, 0.25)');
+  svg.appendChild(aura);
+
+  const outerSeal = document.createElementNS(svgNS, 'circle');
+  outerSeal.setAttribute('cx', '80');
+  outerSeal.setAttribute('cy', '80');
+  outerSeal.setAttribute('r', '58');
+  outerSeal.setAttribute('fill', 'url(#govSealGrad)');
+  outerSeal.setAttribute('stroke', '#78350f');
+  outerSeal.setAttribute('stroke-width', '3.5');
+  svg.appendChild(outerSeal);
+
+  const innerSeal = document.createElementNS(svgNS, 'circle');
+  innerSeal.setAttribute('cx', '80');
+  innerSeal.setAttribute('cy', '80');
+  innerSeal.setAttribute('r', '46');
+  innerSeal.setAttribute('fill', 'url(#govInnerGrad)');
+  innerSeal.setAttribute('stroke', '#fef08a');
+  innerSeal.setAttribute('stroke-width', '2.5');
+  svg.appendChild(innerSeal);
+
+  // City hall roof & columns silhouette
+  const roof = document.createElementNS(svgNS, 'path');
+  roof.setAttribute('d', 'M52 68 L80 50 L108 68 Z');
+  roof.setAttribute('fill', '#fef08a');
+  svg.appendChild(roof);
+
+  const baseBar = document.createElementNS(svgNS, 'rect');
+  baseBar.setAttribute('x', '52');
+  baseBar.setAttribute('y', '96');
+  baseBar.setAttribute('width', '56');
+  baseBar.setAttribute('height', '7');
+  baseBar.setAttribute('rx', '2');
+  baseBar.setAttribute('fill', '#fef08a');
+  svg.appendChild(baseBar);
+
+  [58, 70, 84, 96].forEach((x) => {
+    const col = document.createElementNS(svgNS, 'rect');
+    col.setAttribute('x', String(x));
+    col.setAttribute('y', '70');
+    col.setAttribute('width', '6');
+    col.setAttribute('height', '24');
+    col.setAttribute('rx', '1');
+    col.setAttribute('fill', '#ffffff');
+    svg.appendChild(col);
+  });
+
+  // Verification checkmark badge
+  const badge = document.createElementNS(svgNS, 'circle');
+  badge.setAttribute('cx', '106');
+  badge.setAttribute('cy', '104');
+  badge.setAttribute('r', '14');
+  badge.setAttribute('fill', '#16a34a');
+  badge.setAttribute('stroke', '#ffffff');
+  badge.setAttribute('stroke-width', '2.5');
+  svg.appendChild(badge);
+
+  const check = document.createElementNS(svgNS, 'path');
+  check.setAttribute('d', 'M99 104 L104 109 L113 99');
   check.setAttribute('fill', 'none');
   check.setAttribute('stroke', '#ffffff');
   check.setAttribute('stroke-width', '3.5');
@@ -1749,6 +1901,9 @@ export class NovelEngine {
       isCardMode,
       earnedCardIds,
       cardParts,
+      isGovGuardMode,
+      earnedGovGuardIds,
+      govGuardParts,
       isVoiceGuardMode,
       earnedVoiceGuardIds,
       voiceGuardParts,
@@ -1777,6 +1932,9 @@ export class NovelEngine {
       !isShopMode || earnedShopIds.size >= (shopStamps?.length || SHOP_CHECK_STAMPS.length);
     const hasAllCard =
       !isCardMode || earnedCardIds.size >= (cardParts?.length || CARD_SHIELD_PARTS.length);
+    const hasAllGovGuard =
+      !isGovGuardMode ||
+      earnedGovGuardIds.size >= (govGuardParts?.length || GOV_GUARD_PARTS.length);
     const hasAllVoiceGuard =
       !isVoiceGuardMode ||
       earnedVoiceGuardIds.size >= (voiceGuardParts?.length || VOICE_GUARD_PARTS.length);
@@ -1799,6 +1957,7 @@ export class NovelEngine {
       hasAllDial &&
       hasAllShop &&
       hasAllCard &&
+      hasAllGovGuard &&
       hasAllVoiceGuard &&
       hasAllInvestGuard &&
       hasAllSupportGuard &&
@@ -1871,6 +2030,7 @@ export class NovelEngine {
       const rewardMode = getEpisodeRewardMode(episode);
       const appleMode = rewardMode === 'apple';
       const cardMode = rewardMode === 'cardShield';
+      const govGuardMode = rewardMode === 'govGuard';
       const dialMode = rewardMode === 'dial9110';
       const shopMode = rewardMode === 'shop188';
       const voiceGuardMode = rewardMode === 'voiceGuard';
@@ -1904,6 +2064,10 @@ export class NovelEngine {
         cardParts: CARD_SHIELD_PARTS,
         earnedCardIds: new Set(),
         latestCardGain: false,
+        isGovGuardMode: govGuardMode,
+        govGuardParts: GOV_GUARD_PARTS,
+        earnedGovGuardIds: new Set(),
+        latestGovGuardGain: false,
         isDialMode: dialMode,
         dialParts: DIAL_9110_PARTS,
         earnedDialIds: new Set(),
@@ -2075,6 +2239,18 @@ export class NovelEngine {
       gainedCard = true;
     }
 
+    let gainedGovGuard = false;
+    const govGuardGoal = this.state.govGuardParts?.length || GOV_GUARD_PARTS.length;
+    if (
+      meta.govGuardKey &&
+      this.state.isGovGuardMode &&
+      !this.state.earnedGovGuardIds.has(meta.govGuardKey) &&
+      this.state.earnedGovGuardIds.size < govGuardGoal
+    ) {
+      this.state.earnedGovGuardIds.add(meta.govGuardKey);
+      gainedGovGuard = true;
+    }
+
     let gainedDial = false;
     const dialGoal = this.state.dialParts?.length || DIAL_9110_PARTS.length;
     if (
@@ -2170,6 +2346,7 @@ export class NovelEngine {
     this.state.activeChoiceFeedback = null;
     this.state.latestAppleGain = gainedApple;
     this.state.latestCardGain = gainedCard;
+    this.state.latestGovGuardGain = gainedGovGuard;
     this.state.latestDialGain = gainedDial;
     this.state.latestShopGain = gainedShop;
     this.state.latestVoiceGuardGain = gainedVoiceGuard;
@@ -2299,6 +2476,9 @@ export class NovelEngine {
     const showCardHud =
       this.state.isCardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showGovGuardHud =
+      this.state.isGovGuardMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     const showVoiceGuardHud =
       this.state.isVoiceGuardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
@@ -2320,6 +2500,9 @@ export class NovelEngine {
     } else if (showCardHud) {
       stage.appendChild(this.renderCardHud());
       this.state.latestCardGain = false;
+    } else if (showGovGuardHud) {
+      stage.appendChild(this.renderGovGuardHud());
+      this.state.latestGovGuardGain = false;
     } else if (showVoiceGuardHud) {
       stage.appendChild(this.renderVoiceGuardHud());
       this.state.latestVoiceGuardGain = false;
@@ -2539,6 +2722,16 @@ export class NovelEngine {
             `🛡️ 防衛パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedCardIds.size} / ${cardGoal} パーツ）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedGovGuard) {
+        const govGoal = (this.state.govGuardParts || GOV_GUARD_PARTS).length;
+        const partLabel = this.state.activeClueFeedback.gainedGovGuardPart || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-gov-badge',
+            `🏛️ 公式確認スタンプ【${partLabel}】を獲得！（現在 ${this.state.earnedGovGuardIds.size} / ${govGoal} 印）`
+          )
+        );
       } else if (this.state.activeClueFeedback.gainedShop) {
         const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
         const stampLabel = this.state.activeClueFeedback.gainedShopStamp || '';
@@ -2672,6 +2865,8 @@ export class NovelEngine {
           let gainedApple = false;
           let gainedCard = false;
           let gainedCardPart = '';
+          let gainedGovGuard = false;
+          let gainedGovGuardPart = '';
           let gainedDial = false;
           let gainedDialChar = '';
           let gainedShop = false;
@@ -2687,6 +2882,7 @@ export class NovelEngine {
           let gainedPinGuard = false;
           let gainedPinGuardPart = '';
           const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
+          const govGuardParts = this.state.govGuardParts || GOV_GUARD_PARTS;
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
           const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
@@ -2714,6 +2910,20 @@ export class NovelEngine {
               this.state.latestCardGain = true;
             } else {
               this.state.latestCardGain = false;
+            }
+          } else if (isNewClue && this.state.isGovGuardMode) {
+            const govGuardKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedGovGuardIds.has(govGuardKey) &&
+              this.state.earnedGovGuardIds.size < govGuardParts.length
+            ) {
+              const partIdx = this.state.earnedGovGuardIds.size;
+              this.state.earnedGovGuardIds.add(govGuardKey);
+              gainedGovGuard = true;
+              gainedGovGuardPart = govGuardParts[partIdx] || '';
+              this.state.latestGovGuardGain = true;
+            } else {
+              this.state.latestGovGuardGain = false;
             }
           } else if (isNewClue && this.state.isDialMode) {
             const dialKey = `clue::${clueKey}`;
@@ -2816,6 +3026,7 @@ export class NovelEngine {
           } else {
             this.state.latestAppleGain = false;
             this.state.latestCardGain = false;
+            this.state.latestGovGuardGain = false;
             this.state.latestDialGain = false;
             this.state.latestShopGain = false;
             this.state.latestVoiceGuardGain = false;
@@ -2835,6 +3046,8 @@ export class NovelEngine {
             gainedApple,
             gainedCard,
             gainedCardPart,
+            gainedGovGuard,
+            gainedGovGuardPart,
             gainedDial,
             gainedDialChar,
             gainedShop,
@@ -3060,6 +3273,58 @@ export class NovelEngine {
         'p',
         'card-hud-note',
         '1問正解するごとに防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】を獲得！全問正解で『黄金のカード防衛シールド』＆『カード安心見守り認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
+   * Render Episode 3 official confirmation stamps HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderGovGuardHud() {
+    const govGuardParts = this.state.govGuardParts || GOV_GUARD_PARTS;
+    const goalCount = govGuardParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedGovGuardIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'gov-hud-bar');
+    const top = el('div', 'gov-hud-top');
+    top.appendChild(el('span', 'gov-hud-label', '🏛️ 市役所・公式確認スタンプ'));
+    top.appendChild(
+      el(
+        'span',
+        `gov-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '🏛️ 4印揃いました！' : `${earnedCount} / ${goalCount} 印`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'gov-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `公式確認スタンプ ${earnedCount}個 / 全${goalCount}個`
+    );
+    govGuardParts.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestGovGuardGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `gov-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'gov-hud-note',
+        '1問正解するごとに公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】を獲得！全問正解で『黄金の公式確認印』＆『市民防犯マイスター認定証』が授与されます。'
       )
     );
 
@@ -3407,6 +3672,21 @@ export class NovelEngine {
     const gainedCardPart = gainedCard ? cardParts[this.state.earnedCardIds.size] || '' : '';
     const cardCount = this.state.earnedCardIds.size + (gainedCard ? 1 : 0);
 
+    const govGuardParts = this.state.govGuardParts || GOV_GUARD_PARTS;
+    const govGuardGoal = govGuardParts.length;
+    const govGuardKey =
+      isCorrect && this.state.isGovGuardMode ? `choice::${scene.scene_id}` : null;
+    const gainedGovGuard = Boolean(
+      govGuardKey &&
+        !this.state.earnedGovGuardIds.has(govGuardKey) &&
+        this.state.earnedGovGuardIds.size < govGuardGoal
+    );
+    const gainedGovGuardPart = gainedGovGuard
+      ? govGuardParts[this.state.earnedGovGuardIds.size] || ''
+      : '';
+    const govGuardCount =
+      this.state.earnedGovGuardIds.size + (gainedGovGuard ? 1 : 0);
+
     const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
     const voiceGuardGoal = voiceGuardParts.length;
     const voiceGuardKey =
@@ -3494,6 +3774,11 @@ export class NovelEngine {
       gainedCardPart,
       cardCount,
       cardGoal,
+      govGuardKey,
+      gainedGovGuard,
+      gainedGovGuardPart,
+      govGuardCount,
+      govGuardGoal,
       voiceGuardKey,
       gainedVoiceGuard,
       gainedVoiceGuardPart,
@@ -3588,6 +3873,12 @@ export class NovelEngine {
           ? `🛡️ 最後の防衛パーツ【${fb.gainedCardPart}】を獲得！5つすべて揃いました！`
           : `🛡️ 防衛パーツ【${fb.gainedCardPart}】を獲得！（現在 ${fb.cardCount} / ${fb.cardGoal} パーツ）`;
       card.appendChild(el('div', 'choice-callout-card-gain', cardGainText));
+    } else if (fb.gainedGovGuard) {
+      const govGainText =
+        fb.govGuardCount >= fb.govGuardGoal
+          ? `🏛️ 最後の公式確認スタンプ【${fb.gainedGovGuardPart}】を獲得！4つすべて揃いました！`
+          : `🏛️ 公式確認スタンプ【${fb.gainedGovGuardPart}】を獲得！（現在 ${fb.govGuardCount} / ${fb.govGuardGoal} 印）`;
+      card.appendChild(el('div', 'choice-callout-gov-gain', govGainText));
     } else if (fb.gainedShop) {
       const shopGainText =
         fb.shopCount >= fb.shopGoal
@@ -3637,6 +3928,7 @@ export class NovelEngine {
       this.advanceTo(fb.nextId, fb.score, {
         appleKey: fb.appleKey,
         cardKey: fb.cardKey,
+        govGuardKey: fb.govGuardKey,
         dialKey: fb.dialKey,
         shopKey: fb.shopKey,
         voiceGuardKey: fb.voiceGuardKey,
@@ -3663,6 +3955,7 @@ export class NovelEngine {
     episode,
     appleCount,
     cardCount,
+    govGuardCount,
     dialCount,
     shopCount,
     voiceGuardCount,
@@ -3675,6 +3968,7 @@ export class NovelEngine {
     autoSpeak,
   }) {
     const isCardMode = Boolean(this.state.isCardMode);
+    const isGovGuardMode = Boolean(this.state.isGovGuardMode);
     const isDialMode = Boolean(this.state.isDialMode);
     const isShopMode = Boolean(this.state.isShopMode);
     const isVoiceGuardMode = Boolean(this.state.isVoiceGuardMode);
@@ -3683,6 +3977,7 @@ export class NovelEngine {
     const isRomanceGuardMode = Boolean(this.state.isRomanceGuardMode);
     const isPinGuardMode = Boolean(this.state.isPinGuardMode);
     const isEp2 = isCardMode || String(episode?.episode_id || '').trim() === '2';
+    const isEp3 = isGovGuardMode || String(episode?.episode_id || '').trim() === '3';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
     const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
@@ -3702,11 +3997,13 @@ export class NovelEngine {
               ? PERFECT_CLEAR_AUDIO_EP11
               : isEp10
                 ? PERFECT_CLEAR_AUDIO_EP10
-              : isEp5
-                ? PERFECT_CLEAR_AUDIO_EP5
-                : isEp2
-                  ? PERFECT_CLEAR_AUDIO_EP2
-                  : PERFECT_CLEAR_AUDIO;
+                : isEp5
+                  ? PERFECT_CLEAR_AUDIO_EP5
+                  : isEp3
+                    ? PERFECT_CLEAR_AUDIO_EP3
+                    : isEp2
+                      ? PERFECT_CLEAR_AUDIO_EP2
+                      : PERFECT_CLEAR_AUDIO;
 
     const showcase = el('section', 'perfect-clear-showcase');
     showcase.setAttribute('aria-label', '全問正解の特別表彰');
@@ -3721,6 +4018,8 @@ export class NovelEngine {
             ? '🎊 全問正解！お買い物目利きマスター認定！ 🎊'
             : isCardMode
               ? '🎊 全問正解！カード安心見守りマスター認定！ 🎊'
+              : isGovGuardMode
+                ? '🎊 全問正解！市民防犯マイスター認定！ 🎊'
               : isVoiceGuardMode
                 ? '🎊 全問正解！本人確認マスター認定！ 🎊'
                 : isInvestGuardMode
@@ -3826,6 +4125,51 @@ export class NovelEngine {
           'p',
           'card-shield-caption',
           '5つの防衛パーツ【発信元・急かし・URL・裏面確認・窓口電話】が揃い、大切なカードを守る『黄金のカード防衛シールド』が完成しました！'
+        )
+      );
+    } else if (isGovGuardMode) {
+      // Stage 1 (Ep 3): 4 Official Confirmation Stamps -> Golden Official Confirmation Seal
+      stage1 = el('div', 'perfect-stage-card gov-shield-stage');
+      stage1.id = 'stage-golden-gov-seal';
+      stage1.appendChild(el('span', 'stage-badge', '🏛️ 第一段：黄金の公式確認印 🏛️'));
+
+      const chamber = el('div', 'gov-transform-chamber');
+      const cluster = el('div', 'gov-parts-cluster');
+      const row = el('div', 'gov-parts-row');
+      const govGuardParts = this.state.govGuardParts || GOV_GUARD_PARTS;
+      const shownCount = Math.max(govGuardParts.length, govGuardCount || 0);
+      govGuardParts.slice(0, shownCount).forEach((label, idx) => {
+        const partTile = el('span', 'cluster-gov-part', `✓ ${label}`);
+        partTile.style.setProperty('--gov-part-idx', String(idx));
+        row.appendChild(partTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '4つの公式確認スタンプが黄金の公印に昇華した…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'gov-shield-emblem');
+      const rays = el('div', 'gov-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenGovGuardSvg());
+      emblem.appendChild(el('span', 'gov-badge-tag', '🏛️ 黄金の公式確認印 🏛️'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'gov-shield-caption',
+          '4つの公式確認スタンプ【海外番号・急かし罠・偽URL・公式確認】が揃い、行政なりすましを見抜く『黄金の公式確認印』が授与されました！'
         )
       );
     } else if (isVoiceGuardMode) {
@@ -4212,6 +4556,37 @@ export class NovelEngine {
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
       stage2.appendChild(cert);
+    } else if (isGovGuardMode) {
+      stage2 = el('div', 'perfect-stage-card gov-cert-stage');
+      stage2.id = 'stage-gov-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：市民防犯マイスター認定証'));
+
+      const cert = el('div', 'gov-certificate');
+      const certBody = el('div', 'gov-cert-body');
+      const certInner = el('div', 'gov-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '🏛️'));
+      certInner.appendChild(el('p', 'gov-cert-kicker', 'スマホのもしも帖 市民安全課'));
+      certInner.appendChild(el('h3', 'gov-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'gov-cert-ribbon', '市民防犯マイスター（給付金詐欺対策）'));
+      certInner.appendChild(
+        el(
+          'p',
+          'gov-cert-text',
+          'あなたは第3話「消えた給付金の案内」において、市役所を名乗る給付金SMSの急かしや不審なURLに惑わされず、公式ホームページや代表電話で事実を確認しました。その冷静な判断力を称え、市民防犯マイスターとして認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'gov-cert-footer');
+      certFooter.appendChild(el('span', 'gov-cert-signer', 'スマホのもしも帖 市民安全課'));
+      certFooter.appendChild(el('span', 'gov-cert-hanko', '市安全印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
     } else if (isVoiceGuardMode) {
       stage2 = el('div', 'perfect-stage-card voice-cert-stage');
       stage2.id = 'stage-voice-certificate';
@@ -4481,6 +4856,8 @@ export class NovelEngine {
           ? '🔁 黄金のルーペ＆認定証の演出をもういちど見る'
           : isCardMode
             ? '🔁 黄金のシールド＆認定証の演出をもういちど見る'
+            : isGovGuardMode
+              ? '🔁 黄金の確認印＆認定証の演出をもういちど見る'
             : isVoiceGuardMode
               ? '🔁 黄金のボイスガード＆認定証の演出をもういちど見る'
               : isInvestGuardMode
@@ -4514,6 +4891,8 @@ export class NovelEngine {
     const appleCount = this.state.earnedAppleIds.size;
     const cardGoal = (this.state.cardParts || CARD_SHIELD_PARTS).length;
     const cardCount = Math.min(cardGoal, this.state.earnedCardIds.size);
+    const govGuardGoal = (this.state.govGuardParts || GOV_GUARD_PARTS).length;
+    const govGuardCount = Math.min(govGuardGoal, this.state.earnedGovGuardIds.size);
     const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
@@ -4536,6 +4915,8 @@ export class NovelEngine {
       appleGoal: this.state.isAppleMode ? this.state.appleGoal : 0,
       cardCount,
       cardGoal: this.state.isCardMode ? cardGoal : 0,
+      govGuardCount,
+      govGuardGoal: this.state.isGovGuardMode ? govGuardGoal : 0,
       dialCount,
       dialGoal: this.state.isDialMode ? dialGoal : 0,
       shopCount,
@@ -4570,6 +4951,7 @@ export class NovelEngine {
           episode,
           appleCount,
           cardCount,
+          govGuardCount,
           dialCount,
           shopCount,
           voiceGuardCount,
@@ -4605,6 +4987,29 @@ export class NovelEngine {
         )
       );
       card.appendChild(cardBox);
+    } else if (this.state.isGovGuardMode) {
+      const earnedLabels = (this.state.govGuardParts || GOV_GUARD_PARTS)
+        .slice(0, govGuardCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const govBox = el('div', 'gov-result-summary');
+      govBox.appendChild(
+        el(
+          'p',
+          'gov-result-count',
+          govGuardCount > 0
+            ? `🏛️ 今回集めた公式確認スタンプ：${govGuardCount} / ${govGuardGoal} 印（${earnedLabels}）`
+            : `🏛️ 今回集めた公式確認スタンプ：0 / ${govGuardGoal} 印`
+        )
+      );
+      govBox.appendChild(
+        el(
+          'p',
+          'gov-result-hint',
+          '公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】の4つをすべて集めて全問正解すると、『黄金の公式確認印』と『市民防犯マイスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(govBox);
     } else if (this.state.isVoiceGuardMode) {
       const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
         .slice(0, voiceGuardCount)
@@ -4947,6 +5352,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(cardMetric);
+    } else if (this.state.isGovGuardMode) {
+      const earnedLabels = (this.state.govGuardParts || GOV_GUARD_PARTS)
+        .slice(0, govGuardCount)
+        .join('・');
+      const govMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-gov-master' : 'is-caution'}`
+      );
+      govMetric.appendChild(el('span', 'metric-label', '公式確認スタンプ'));
+      govMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '🏛️ 黄金の公式確認印'
+            : govGuardCount > 0
+              ? `${earnedLabels}（${govGuardCount} / ${govGuardGoal}）`
+              : `0 / ${govGuardGoal} 印`
+        )
+      );
+      govMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '市民防犯マイスター認定証を授与！'
+            : '全問正解で黄金の確認印＆認定証'
+        )
+      );
+      scoreGrid.appendChild(govMetric);
     } else if (this.state.isVoiceGuardMode) {
       const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
         .slice(0, voiceGuardCount)
