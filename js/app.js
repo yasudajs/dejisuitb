@@ -62,6 +62,8 @@ function saveEpisodeAchievement(summary) {
     shopGoal: summary.shopGoal || 0,
     bestCardCount: summary.cardCount || 0,
     cardGoal: summary.cardGoal || 0,
+    bestVoiceGuardCount: summary.voiceGuardCount || 0,
+    voiceGuardGoal: summary.voiceGuardGoal || 0,
     bestInvestGuardCount: summary.investGuardCount || 0,
     investGuardGoal: summary.investGuardGoal || 0,
     bestSupportGuardCount: summary.supportGuardCount || 0,
@@ -292,6 +294,7 @@ function renderEpisodesList() {
         const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
+        const isVoiceGuardEp = ach.rewardMode === 'voiceGuard' || epIdStr === '11';
         const isInvestGuardEp = ach.rewardMode === 'investGuard' || epIdStr === '12';
         const isSupportGuardEp = ach.rewardMode === 'supportGuard' || epIdStr === '13';
         const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '14';
@@ -304,6 +307,13 @@ function renderEpisodesList() {
             );
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-card-cert', '💳 カード見守り認定証')
+            );
+          } else if (isVoiceGuardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-voice', '🎙️ 黄金のボイスガード')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-voice-cert', '🏅 本人確認マスター認定証')
             );
           } else if (isInvestGuardEp) {
             achBar.appendChild(
@@ -372,6 +382,15 @@ function renderEpisodesList() {
                 'span',
                 'achievement-pill achievement-pill-card-partial',
                 `🛡️ 防衛パーツ（${ach.bestCardCount}/${cardGoal}）`
+              )
+            );
+          } else if (isVoiceGuardEp && ach.bestVoiceGuardCount > 0) {
+            const voiceGuardGoal = ach.voiceGuardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-voice-partial',
+                `🎙️ 声確認ガード（${ach.bestVoiceGuardCount}/${voiceGuardGoal}）`
               )
             );
           } else if (isInvestGuardEp && ach.bestInvestGuardCount > 0) {

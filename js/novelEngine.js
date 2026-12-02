@@ -53,6 +53,12 @@ const PERFECT_CLEAR_AUDIO_EP10 = {
     'あっぱれ！全問正解です！５つのお買い物チェック印がすべて揃い、黄金の目利きルーペと、消費生活センターいちはちはち公認のお買い物目利き認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP11 = {
+  audio: '',
+  speech:
+    'あっぱれ！全問正解です！５つの声確認ガードがすべて揃い、黄金のボイスガードと、本人確認マスター認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP12 = {
   audio: '',
   speech:
@@ -80,6 +86,7 @@ const PERFECT_CLEAR_AUDIO_EP15 = {
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
 const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
 const CARD_SHIELD_PARTS = ['発信元', '急かし', 'URL', '裏面確認', '窓口電話'];
+const VOICE_GUARD_PARTS = ['番号確認', '急かし見破り', '口止め拒否', '別経路確認', '窓口相談'];
 const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
 const ROMANCE_GUARD_PARTS = ['面識確認', '税関の罠', '送金拒否', '冷静判断', '窓口相談'];
@@ -122,6 +129,15 @@ export function isShopEpisode(episode) {
 }
 
 /**
+ * Check whether an episode uses the Episode 11 voice-guard mechanic.
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {boolean}
+ */
+export function isVoiceGuardEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '11';
+}
+
+/**
  * Check whether an episode uses the Episode 12 invest-guard mechanic.
  * @param {Record<string, string>|null|undefined} episode
  * @returns {boolean}
@@ -158,15 +174,16 @@ export function isPinGuardEpisode(episode) {
 }
 
 /**
- * Return the reward mechanic mode for an episode ('apple' | 'cardShield' | 'dial9110' | 'shop188' | 'investGuard' | 'supportGuard' | 'romanceGuard' | 'pinGuard' | 'none').
+ * Return the reward mechanic mode for an episode ('apple' | 'cardShield' | 'dial9110' | 'shop188' | 'voiceGuard' | 'investGuard' | 'supportGuard' | 'romanceGuard' | 'pinGuard' | 'none').
  * @param {Record<string, string>|null|undefined} episode
- * @returns {'apple'|'cardShield'|'dial9110'|'shop188'|'investGuard'|'supportGuard'|'romanceGuard'|'pinGuard'|'none'}
+ * @returns {'apple'|'cardShield'|'dial9110'|'shop188'|'voiceGuard'|'investGuard'|'supportGuard'|'romanceGuard'|'pinGuard'|'none'}
  */
 export function getEpisodeRewardMode(episode) {
   if (isAppleEpisode(episode)) return 'apple';
   if (isCardEpisode(episode)) return 'cardShield';
   if (isDialEpisode(episode)) return 'dial9110';
   if (isShopEpisode(episode)) return 'shop188';
+  if (isVoiceGuardEpisode(episode)) return 'voiceGuard';
   if (isInvestGuardEpisode(episode)) return 'investGuard';
   if (isSupportGuardEpisode(episode)) return 'supportGuard';
   if (isRomanceGuardEpisode(episode)) return 'romanceGuard';
@@ -838,6 +855,151 @@ function createGoldenPinGuardSvg() {
   keySlot.setAttribute('d', 'M77.5 84 L82.5 84 L84 96 L76 96 Z');
   keySlot.setAttribute('fill', '#1e3a8a');
   svg.appendChild(keySlot);
+
+  [
+    'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
+ * Create a gleaming Golden Voice Guard (Shield + Soundwave Emblem + Checkmark) inline SVG illustration (Ep 11).
+ * @returns {SVGSVGElement}
+ */
+function createGoldenVoiceGuardSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'voice-guard-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const outerGrad = document.createElementNS(svgNS, 'linearGradient');
+  outerGrad.setAttribute('id', 'voiceOuterGrad');
+  outerGrad.setAttribute('x1', '0%');
+  outerGrad.setAttribute('y1', '0%');
+  outerGrad.setAttribute('x2', '100%');
+  outerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['50%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    outerGrad.appendChild(stop);
+  });
+
+  const innerGrad = document.createElementNS(svgNS, 'linearGradient');
+  innerGrad.setAttribute('id', 'voiceInnerGrad');
+  innerGrad.setAttribute('x1', '0%');
+  innerGrad.setAttribute('y1', '0%');
+  innerGrad.setAttribute('x2', '100%');
+  innerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#f0fdfa'],
+    ['55%', '#ccfbf1'],
+    ['100%', '#99f6e4'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    innerGrad.appendChild(stop);
+  });
+
+  const emblemGrad = document.createElementNS(svgNS, 'linearGradient');
+  emblemGrad.setAttribute('id', 'voiceEmblemGrad');
+  emblemGrad.setAttribute('x1', '0%');
+  emblemGrad.setAttribute('y1', '0%');
+  emblemGrad.setAttribute('x2', '100%');
+  emblemGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#14b8a6'],
+    ['55%', '#0d9488'],
+    ['100%', '#0f766e'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    emblemGrad.appendChild(stop);
+  });
+
+  defs.appendChild(outerGrad);
+  defs.appendChild(innerGrad);
+  defs.appendChild(emblemGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '66');
+  aura.setAttribute('fill', 'rgba(20, 184, 166, 0.22)');
+  svg.appendChild(aura);
+
+  const outerShield = document.createElementNS(svgNS, 'path');
+  outerShield.setAttribute(
+    'd',
+    'M80 16 L132 33 V74 C132 108 109 133 80 146 C51 133 28 108 28 74 V33 Z'
+  );
+  outerShield.setAttribute('fill', 'url(#voiceOuterGrad)');
+  outerShield.setAttribute('stroke', '#78350f');
+  outerShield.setAttribute('stroke-width', '3.5');
+  svg.appendChild(outerShield);
+
+  const innerShield = document.createElementNS(svgNS, 'path');
+  innerShield.setAttribute(
+    'd',
+    'M80 26 L122 40 V74 C122 102 103 123 80 135 C57 123 38 102 38 74 V40 Z'
+  );
+  innerShield.setAttribute('fill', 'url(#voiceInnerGrad)');
+  innerShield.setAttribute('stroke', '#f59e0b');
+  innerShield.setAttribute('stroke-width', '2');
+  svg.appendChild(innerShield);
+
+  // Voice verification circle inside shield
+  const voiceCircle = document.createElementNS(svgNS, 'circle');
+  voiceCircle.setAttribute('cx', '80');
+  voiceCircle.setAttribute('cy', '78');
+  voiceCircle.setAttribute('r', '26');
+  voiceCircle.setAttribute('fill', 'url(#voiceEmblemGrad)');
+  voiceCircle.setAttribute('stroke', '#115e59');
+  voiceCircle.setAttribute('stroke-width', '2.5');
+  svg.appendChild(voiceCircle);
+
+  // Soundwave bars + checkmark
+  [
+    { x: 64, y1: 72, y2: 84 },
+    { x: 71, y1: 66, y2: 90 },
+  ].forEach(({ x, y1, y2 }) => {
+    const bar = document.createElementNS(svgNS, 'line');
+    bar.setAttribute('x1', String(x));
+    bar.setAttribute('y1', String(y1));
+    bar.setAttribute('x2', String(x));
+    bar.setAttribute('y2', String(y2));
+    bar.setAttribute('stroke', '#ffffff');
+    bar.setAttribute('stroke-width', '3.6');
+    bar.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(bar);
+  });
+
+  const check = document.createElementNS(svgNS, 'path');
+  check.setAttribute('d', 'M78 80 L84 87 L96 71');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', '#fef08a');
+  check.setAttribute('stroke-width', '4.4');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(check);
 
   [
     'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
@@ -1587,6 +1749,9 @@ export class NovelEngine {
       isCardMode,
       earnedCardIds,
       cardParts,
+      isVoiceGuardMode,
+      earnedVoiceGuardIds,
+      voiceGuardParts,
       isInvestGuardMode,
       earnedInvestGuardIds,
       investGuardParts,
@@ -1612,6 +1777,9 @@ export class NovelEngine {
       !isShopMode || earnedShopIds.size >= (shopStamps?.length || SHOP_CHECK_STAMPS.length);
     const hasAllCard =
       !isCardMode || earnedCardIds.size >= (cardParts?.length || CARD_SHIELD_PARTS.length);
+    const hasAllVoiceGuard =
+      !isVoiceGuardMode ||
+      earnedVoiceGuardIds.size >= (voiceGuardParts?.length || VOICE_GUARD_PARTS.length);
     const hasAllInvestGuard =
       !isInvestGuardMode ||
       earnedInvestGuardIds.size >= (investGuardParts?.length || INVEST_GUARD_PARTS.length);
@@ -1631,6 +1799,7 @@ export class NovelEngine {
       hasAllDial &&
       hasAllShop &&
       hasAllCard &&
+      hasAllVoiceGuard &&
       hasAllInvestGuard &&
       hasAllSupportGuard &&
       hasAllRomanceGuard &&
@@ -1704,6 +1873,7 @@ export class NovelEngine {
       const cardMode = rewardMode === 'cardShield';
       const dialMode = rewardMode === 'dial9110';
       const shopMode = rewardMode === 'shop188';
+      const voiceGuardMode = rewardMode === 'voiceGuard';
       const investGuardMode = rewardMode === 'investGuard';
       const supportGuardMode = rewardMode === 'supportGuard';
       const romanceGuardMode = rewardMode === 'romanceGuard';
@@ -1742,6 +1912,10 @@ export class NovelEngine {
         shopStamps: SHOP_CHECK_STAMPS,
         earnedShopIds: new Set(),
         latestShopGain: false,
+        isVoiceGuardMode: voiceGuardMode,
+        voiceGuardParts: VOICE_GUARD_PARTS,
+        earnedVoiceGuardIds: new Set(),
+        latestVoiceGuardGain: false,
         isInvestGuardMode: investGuardMode,
         investGuardParts: INVEST_GUARD_PARTS,
         earnedInvestGuardIds: new Set(),
@@ -1872,6 +2046,7 @@ export class NovelEngine {
       earnedCardIds: new Set(this.state.earnedCardIds),
       earnedDialIds: new Set(this.state.earnedDialIds),
       earnedShopIds: new Set(this.state.earnedShopIds),
+      earnedVoiceGuardIds: new Set(this.state.earnedVoiceGuardIds),
       earnedInvestGuardIds: new Set(this.state.earnedInvestGuardIds),
       earnedSupportGuardIds: new Set(this.state.earnedSupportGuardIds),
       earnedRomanceGuardIds: new Set(this.state.earnedRomanceGuardIds),
@@ -1922,6 +2097,18 @@ export class NovelEngine {
     ) {
       this.state.earnedShopIds.add(meta.shopKey);
       gainedShop = true;
+    }
+
+    let gainedVoiceGuard = false;
+    const voiceGuardGoal = this.state.voiceGuardParts?.length || VOICE_GUARD_PARTS.length;
+    if (
+      meta.voiceGuardKey &&
+      this.state.isVoiceGuardMode &&
+      !this.state.earnedVoiceGuardIds.has(meta.voiceGuardKey) &&
+      this.state.earnedVoiceGuardIds.size < voiceGuardGoal
+    ) {
+      this.state.earnedVoiceGuardIds.add(meta.voiceGuardKey);
+      gainedVoiceGuard = true;
     }
 
     let gainedInvestGuard = false;
@@ -1985,6 +2172,7 @@ export class NovelEngine {
     this.state.latestCardGain = gainedCard;
     this.state.latestDialGain = gainedDial;
     this.state.latestShopGain = gainedShop;
+    this.state.latestVoiceGuardGain = gainedVoiceGuard;
     this.state.latestInvestGuardGain = gainedInvestGuard;
     this.state.latestSupportGuardGain = gainedSupportGuard;
     this.state.latestRomanceGuardGain = gainedRomanceGuard;
@@ -2009,6 +2197,7 @@ export class NovelEngine {
     this.state.earnedCardIds = prev.earnedCardIds || new Set();
     this.state.earnedDialIds = prev.earnedDialIds || new Set();
     this.state.earnedShopIds = prev.earnedShopIds || new Set();
+    this.state.earnedVoiceGuardIds = prev.earnedVoiceGuardIds || new Set();
     this.state.earnedInvestGuardIds = prev.earnedInvestGuardIds || new Set();
     this.state.earnedSupportGuardIds = prev.earnedSupportGuardIds || new Set();
     this.state.earnedRomanceGuardIds = prev.earnedRomanceGuardIds || new Set();
@@ -2021,6 +2210,7 @@ export class NovelEngine {
     this.state.latestCardGain = false;
     this.state.latestDialGain = false;
     this.state.latestShopGain = false;
+    this.state.latestVoiceGuardGain = false;
     this.state.latestInvestGuardGain = false;
     this.state.latestSupportGuardGain = false;
     this.state.latestRomanceGuardGain = false;
@@ -2109,6 +2299,9 @@ export class NovelEngine {
     const showCardHud =
       this.state.isCardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showVoiceGuardHud =
+      this.state.isVoiceGuardMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     const showInvestGuardHud =
       this.state.isInvestGuardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
@@ -2127,6 +2320,9 @@ export class NovelEngine {
     } else if (showCardHud) {
       stage.appendChild(this.renderCardHud());
       this.state.latestCardGain = false;
+    } else if (showVoiceGuardHud) {
+      stage.appendChild(this.renderVoiceGuardHud());
+      this.state.latestVoiceGuardGain = false;
     } else if (showInvestGuardHud) {
       stage.appendChild(this.renderInvestGuardHud());
       this.state.latestInvestGuardGain = false;
@@ -2353,6 +2549,16 @@ export class NovelEngine {
             `🔍 チェック印【${stampLabel}】を獲得！（現在 ${this.state.earnedShopIds.size} / ${shopGoal} 印）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedVoiceGuard) {
+        const voiceGuardGoal = (this.state.voiceGuardParts || VOICE_GUARD_PARTS).length;
+        const partLabel = this.state.activeClueFeedback.gainedVoiceGuardPart || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-voice-badge',
+            `🎙️ 声確認ガード【${partLabel}】を獲得！（現在 ${this.state.earnedVoiceGuardIds.size} / ${voiceGuardGoal} ガード）`
+          )
+        );
       } else if (this.state.activeClueFeedback.gainedInvestGuard) {
         const investGuardGoal = (this.state.investGuardParts || INVEST_GUARD_PARTS).length;
         const partLabel = this.state.activeClueFeedback.gainedInvestGuardPart || '';
@@ -2470,6 +2676,8 @@ export class NovelEngine {
           let gainedDialChar = '';
           let gainedShop = false;
           let gainedShopStamp = '';
+          let gainedVoiceGuard = false;
+          let gainedVoiceGuardPart = '';
           let gainedInvestGuard = false;
           let gainedInvestGuardPart = '';
           let gainedSupportGuard = false;
@@ -2481,6 +2689,7 @@ export class NovelEngine {
           const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
+          const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
           const investGuardParts = this.state.investGuardParts || INVEST_GUARD_PARTS;
           const supportGuardParts = this.state.supportGuardParts || SUPPORT_GUARD_PARTS;
           const romanceGuardParts = this.state.romanceGuardParts || ROMANCE_GUARD_PARTS;
@@ -2533,6 +2742,20 @@ export class NovelEngine {
               this.state.latestShopGain = true;
             } else {
               this.state.latestShopGain = false;
+            }
+          } else if (isNewClue && this.state.isVoiceGuardMode) {
+            const voiceGuardKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedVoiceGuardIds.has(voiceGuardKey) &&
+              this.state.earnedVoiceGuardIds.size < voiceGuardParts.length
+            ) {
+              const partIdx = this.state.earnedVoiceGuardIds.size;
+              this.state.earnedVoiceGuardIds.add(voiceGuardKey);
+              gainedVoiceGuard = true;
+              gainedVoiceGuardPart = voiceGuardParts[partIdx] || '';
+              this.state.latestVoiceGuardGain = true;
+            } else {
+              this.state.latestVoiceGuardGain = false;
             }
           } else if (isNewClue && this.state.isInvestGuardMode) {
             const investGuardKey = `clue::${clueKey}`;
@@ -2595,6 +2818,7 @@ export class NovelEngine {
             this.state.latestCardGain = false;
             this.state.latestDialGain = false;
             this.state.latestShopGain = false;
+            this.state.latestVoiceGuardGain = false;
             this.state.latestInvestGuardGain = false;
             this.state.latestSupportGuardGain = false;
             this.state.latestRomanceGuardGain = false;
@@ -2615,6 +2839,8 @@ export class NovelEngine {
             gainedDialChar,
             gainedShop,
             gainedShopStamp,
+            gainedVoiceGuard,
+            gainedVoiceGuardPart,
             gainedInvestGuard,
             gainedInvestGuardPart,
             gainedSupportGuard,
@@ -2834,6 +3060,58 @@ export class NovelEngine {
         'p',
         'card-hud-note',
         '1問正解するごとに防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】を獲得！全問正解で『黄金のカード防衛シールド』＆『カード安心見守り認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
+   * Render Episode 11 voice-guard parts HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderVoiceGuardHud() {
+    const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
+    const goalCount = voiceGuardParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedVoiceGuardIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'voice-hud-bar');
+    const top = el('div', 'voice-hud-top');
+    top.appendChild(el('span', 'voice-hud-label', '🎙️ 声確認ガード'));
+    top.appendChild(
+      el(
+        'span',
+        `voice-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '🎙️ 5ガード揃いました！' : `${earnedCount} / ${goalCount} ガード`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'voice-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `声確認ガード ${earnedCount}個 / 全${goalCount}個`
+    );
+    voiceGuardParts.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestVoiceGuardGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `voice-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'voice-hud-note',
+        '1問正解するごとに声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】を獲得！全問正解で『黄金のボイスガード』＆『本人確認マスター認定証』が授与されます。'
       )
     );
 
@@ -3129,6 +3407,21 @@ export class NovelEngine {
     const gainedCardPart = gainedCard ? cardParts[this.state.earnedCardIds.size] || '' : '';
     const cardCount = this.state.earnedCardIds.size + (gainedCard ? 1 : 0);
 
+    const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
+    const voiceGuardGoal = voiceGuardParts.length;
+    const voiceGuardKey =
+      isCorrect && this.state.isVoiceGuardMode ? `choice::${scene.scene_id}` : null;
+    const gainedVoiceGuard = Boolean(
+      voiceGuardKey &&
+        !this.state.earnedVoiceGuardIds.has(voiceGuardKey) &&
+        this.state.earnedVoiceGuardIds.size < voiceGuardGoal
+    );
+    const gainedVoiceGuardPart = gainedVoiceGuard
+      ? voiceGuardParts[this.state.earnedVoiceGuardIds.size] || ''
+      : '';
+    const voiceGuardCount =
+      this.state.earnedVoiceGuardIds.size + (gainedVoiceGuard ? 1 : 0);
+
     const investGuardParts = this.state.investGuardParts || INVEST_GUARD_PARTS;
     const investGuardGoal = investGuardParts.length;
     const investGuardKey =
@@ -3201,6 +3494,11 @@ export class NovelEngine {
       gainedCardPart,
       cardCount,
       cardGoal,
+      voiceGuardKey,
+      gainedVoiceGuard,
+      gainedVoiceGuardPart,
+      voiceGuardCount,
+      voiceGuardGoal,
       investGuardKey,
       gainedInvestGuard,
       gainedInvestGuardPart,
@@ -3296,6 +3594,12 @@ export class NovelEngine {
           ? `🔍 最後のチェック印【${fb.gainedShopStamp}】を獲得！5つすべて揃いました！`
           : `🔍 チェック印【${fb.gainedShopStamp}】を獲得！（現在 ${fb.shopCount} / ${fb.shopGoal} 印）`;
       card.appendChild(el('div', 'choice-callout-shop-gain', shopGainText));
+    } else if (fb.gainedVoiceGuard) {
+      const voiceGainText =
+        fb.voiceGuardCount >= fb.voiceGuardGoal
+          ? `🎙️ 最後の声確認ガード【${fb.gainedVoiceGuardPart}】を獲得！5つすべて揃いました！`
+          : `🎙️ 声確認ガード【${fb.gainedVoiceGuardPart}】を獲得！（現在 ${fb.voiceGuardCount} / ${fb.voiceGuardGoal} ガード）`;
+      card.appendChild(el('div', 'choice-callout-voice-gain', voiceGainText));
     } else if (fb.gainedInvestGuard) {
       const investGainText =
         fb.investGuardCount >= fb.investGuardGoal
@@ -3335,6 +3639,7 @@ export class NovelEngine {
         cardKey: fb.cardKey,
         dialKey: fb.dialKey,
         shopKey: fb.shopKey,
+        voiceGuardKey: fb.voiceGuardKey,
         investGuardKey: fb.investGuardKey,
         supportGuardKey: fb.supportGuardKey,
         romanceGuardKey: fb.romanceGuardKey,
@@ -3360,6 +3665,7 @@ export class NovelEngine {
     cardCount,
     dialCount,
     shopCount,
+    voiceGuardCount,
     investGuardCount,
     supportGuardCount,
     romanceGuardCount,
@@ -3371,6 +3677,7 @@ export class NovelEngine {
     const isCardMode = Boolean(this.state.isCardMode);
     const isDialMode = Boolean(this.state.isDialMode);
     const isShopMode = Boolean(this.state.isShopMode);
+    const isVoiceGuardMode = Boolean(this.state.isVoiceGuardMode);
     const isInvestGuardMode = Boolean(this.state.isInvestGuardMode);
     const isSupportGuardMode = Boolean(this.state.isSupportGuardMode);
     const isRomanceGuardMode = Boolean(this.state.isRomanceGuardMode);
@@ -3378,6 +3685,7 @@ export class NovelEngine {
     const isEp2 = isCardMode || String(episode?.episode_id || '').trim() === '2';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
+    const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
     const isEp12 = isInvestGuardMode || String(episode?.episode_id || '').trim() === '12';
     const isEp13 = isSupportGuardMode || String(episode?.episode_id || '').trim() === '13';
     const isEp14 = isRomanceGuardMode || String(episode?.episode_id || '').trim() === '14';
@@ -3390,8 +3698,10 @@ export class NovelEngine {
           ? PERFECT_CLEAR_AUDIO_EP13
           : isEp12
             ? PERFECT_CLEAR_AUDIO_EP12
-            : isEp10
-              ? PERFECT_CLEAR_AUDIO_EP10
+            : isEp11
+              ? PERFECT_CLEAR_AUDIO_EP11
+              : isEp10
+                ? PERFECT_CLEAR_AUDIO_EP10
               : isEp5
                 ? PERFECT_CLEAR_AUDIO_EP5
                 : isEp2
@@ -3411,7 +3721,9 @@ export class NovelEngine {
             ? '🎊 全問正解！お買い物目利きマスター認定！ 🎊'
             : isCardMode
               ? '🎊 全問正解！カード安心見守りマスター認定！ 🎊'
-              : isInvestGuardMode
+              : isVoiceGuardMode
+                ? '🎊 全問正解！本人確認マスター認定！ 🎊'
+                : isInvestGuardMode
                 ? '🎊 全問正解！資産防衛マスター認定！ 🎊'
                 : isSupportGuardMode
                 ? '🎊 全問正解！サポート詐欺防衛マスター認定！ 🎊'
@@ -3514,6 +3826,51 @@ export class NovelEngine {
           'p',
           'card-shield-caption',
           '5つの防衛パーツ【発信元・急かし・URL・裏面確認・窓口電話】が揃い、大切なカードを守る『黄金のカード防衛シールド』が完成しました！'
+        )
+      );
+    } else if (isVoiceGuardMode) {
+      // Stage 1 (Ep 11): 5 Voice Guard Parts -> Golden Voice Guard
+      stage1 = el('div', 'perfect-stage-card voice-guard-stage');
+      stage1.id = 'stage-golden-voice-guard';
+      stage1.appendChild(el('span', 'stage-badge', '🎙️ 第一段：黄金のボイスガード 🎙️'));
+
+      const chamber = el('div', 'voice-transform-chamber');
+      const cluster = el('div', 'voice-parts-cluster');
+      const row = el('div', 'voice-parts-row');
+      const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
+      const shownCount = Math.max(voiceGuardParts.length, voiceGuardCount || 0);
+      voiceGuardParts.slice(0, shownCount).forEach((label, idx) => {
+        const partTile = el('span', 'cluster-voice-part', `✓ ${label}`);
+        partTile.style.setProperty('--voice-part-idx', String(idx));
+        row.appendChild(partTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '5つの声確認ガードが黄金の盾に組み上がった…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'voice-guard-emblem');
+      const rays = el('div', 'voice-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenVoiceGuardSvg());
+      emblem.appendChild(el('span', 'voice-badge-tag', '🎙️ 黄金のボイスガード 🎙️'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'voice-guard-caption',
+          '5つの声確認ガード【番号確認・急かし見破り・口止め拒否・別経路確認・窓口相談】が揃い、大切な家族と預金を守る『黄金のボイスガード』が完成しました！'
         )
       );
     } else if (isInvestGuardMode) {
@@ -3855,6 +4212,37 @@ export class NovelEngine {
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
       stage2.appendChild(cert);
+    } else if (isVoiceGuardMode) {
+      stage2 = el('div', 'perfect-stage-card voice-cert-stage');
+      stage2.id = 'stage-voice-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：本人確認マスター認定証'));
+
+      const cert = el('div', 'voice-certificate');
+      const certBody = el('div', 'voice-cert-body');
+      const certInner = el('div', 'voice-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '⭐'));
+      certInner.appendChild(el('p', 'voice-cert-kicker', 'スマホのもしも帖 本人確認安全室'));
+      certInner.appendChild(el('h3', 'voice-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'voice-cert-ribbon', 'AI音声詐欺見抜き達人'));
+      certInner.appendChild(
+        el(
+          'p',
+          'voice-cert-text',
+          'あなたは第11話「私の耳が嘘をつくはずない」において、娘そっくりの声や「事故の示談金・誰にも言うな」という急かしに惑わされず、一度電話を切って別の連絡経路と#9110へ確認しました。その冷静な判断力を称え、本人確認マスターとして認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'voice-cert-footer');
+      certFooter.appendChild(el('span', 'voice-cert-signer', 'スマホのもしも帖 本人確認安全室'));
+      certFooter.appendChild(el('span', 'voice-cert-hanko', '確認印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
     } else if (isInvestGuardMode) {
       stage2 = el('div', 'perfect-stage-card invest-cert-stage');
       stage2.id = 'stage-invest-certificate';
@@ -4093,7 +4481,9 @@ export class NovelEngine {
           ? '🔁 黄金のルーペ＆認定証の演出をもういちど見る'
           : isCardMode
             ? '🔁 黄金のシールド＆認定証の演出をもういちど見る'
-            : isInvestGuardMode
+            : isVoiceGuardMode
+              ? '🔁 黄金のボイスガード＆認定証の演出をもういちど見る'
+              : isInvestGuardMode
               ? '🔁 黄金の資産防衛シールド＆認定証の演出をもういちど見る'
               : isSupportGuardMode
               ? '🔁 黄金のサポートシールド＆認定証の演出をもういちど見る'
@@ -4128,6 +4518,8 @@ export class NovelEngine {
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
     const shopCount = Math.min(shopGoal, this.state.earnedShopIds.size);
+    const voiceGuardGoal = (this.state.voiceGuardParts || VOICE_GUARD_PARTS).length;
+    const voiceGuardCount = Math.min(voiceGuardGoal, this.state.earnedVoiceGuardIds.size);
     const investGuardGoal = (this.state.investGuardParts || INVEST_GUARD_PARTS).length;
     const investGuardCount = Math.min(investGuardGoal, this.state.earnedInvestGuardIds.size);
     const supportGuardGoal = (this.state.supportGuardParts || SUPPORT_GUARD_PARTS).length;
@@ -4148,6 +4540,8 @@ export class NovelEngine {
       dialGoal: this.state.isDialMode ? dialGoal : 0,
       shopCount,
       shopGoal: this.state.isShopMode ? shopGoal : 0,
+      voiceGuardCount,
+      voiceGuardGoal: this.state.isVoiceGuardMode ? voiceGuardGoal : 0,
       investGuardCount,
       investGuardGoal: this.state.isInvestGuardMode ? investGuardGoal : 0,
       supportGuardCount,
@@ -4178,6 +4572,7 @@ export class NovelEngine {
           cardCount,
           dialCount,
           shopCount,
+          voiceGuardCount,
           investGuardCount,
           supportGuardCount,
           romanceGuardCount,
@@ -4210,6 +4605,29 @@ export class NovelEngine {
         )
       );
       card.appendChild(cardBox);
+    } else if (this.state.isVoiceGuardMode) {
+      const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
+        .slice(0, voiceGuardCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const voiceBox = el('div', 'voice-result-summary');
+      voiceBox.appendChild(
+        el(
+          'p',
+          'voice-result-count',
+          voiceGuardCount > 0
+            ? `🎙️ 今回集めた声確認ガード：${voiceGuardCount} / ${voiceGuardGoal} ガード（${earnedLabels}）`
+            : `🎙️ 今回集めた声確認ガード：0 / ${voiceGuardGoal} ガード`
+        )
+      );
+      voiceBox.appendChild(
+        el(
+          'p',
+          'voice-result-hint',
+          '声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のボイスガード』と『本人確認マスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(voiceBox);
     } else if (this.state.isInvestGuardMode) {
       const earnedLabels = (this.state.investGuardParts || INVEST_GUARD_PARTS)
         .slice(0, investGuardCount)
@@ -4529,6 +4947,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(cardMetric);
+    } else if (this.state.isVoiceGuardMode) {
+      const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
+        .slice(0, voiceGuardCount)
+        .join('・');
+      const voiceMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-voice-master' : 'is-caution'}`
+      );
+      voiceMetric.appendChild(el('span', 'metric-label', '声確認ガード'));
+      voiceMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '🎙️ 黄金のボイスガード'
+            : voiceGuardCount > 0
+              ? `${earnedLabels}（${voiceGuardCount} / ${voiceGuardGoal}）`
+              : `0 / ${voiceGuardGoal} ガード`
+        )
+      );
+      voiceMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '本人確認マスター認定証を授与！'
+            : '全問正解で黄金のボイスガード＆認定証'
+        )
+      );
+      scoreGrid.appendChild(voiceMetric);
     } else if (this.state.isInvestGuardMode) {
       const earnedLabels = (this.state.investGuardParts || INVEST_GUARD_PARTS)
         .slice(0, investGuardCount)

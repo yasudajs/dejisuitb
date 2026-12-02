@@ -4202,6 +4202,399 @@ body.is-title-view .app-main {
   border-color: #f9a8d4;
 }
 
+/* Episode 11 Voice Guard HUD & Showcase ------------------------------------ */
+
+.voice-hud-bar {
+  background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+  border: 2px solid #0891b2;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.voice-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.voice-hud-label {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: #164e63;
+}
+
+.voice-hud-count {
+  background: #ffffff;
+  color: #0e7490;
+  border: 2px solid #0891b2;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.voice-hud-count.is-complete {
+  background: #0e7490;
+  color: #ffffff;
+  border-color: #164e63;
+}
+
+.voice-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.voice-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  height: 46px;
+  padding: 0 0.65rem;
+  border-radius: 12px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 0%, #ecfeff 100%);
+  color: #164e63;
+  border: 2px solid #0891b2;
+  box-shadow: 0 3px 0 #0e7490, 0 4px 10px rgba(14, 116, 144, 0.16);
+}
+
+.voice-slot.is-empty {
+  background: rgba(255, 255, 255, 0.6);
+  color: #6b7280;
+  border-style: dashed;
+  border-color: #67e8f9;
+  box-shadow: none;
+}
+
+.voice-slot.is-newly-earned {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(217, 119, 6, 0.28);
+  animation: voicePartPop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.voice-hud-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #164e63;
+}
+
+.clue-voice-badge {
+  display: inline-block;
+  margin: 0.2rem 0 0.65rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+  border: 2px solid #0891b2;
+  color: #164e63;
+  font-weight: 800;
+  font-size: 0.95rem;
+  animation: voicePartPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.choice-callout-voice-gain {
+  display: inline-block;
+  margin: 0 auto 1.2rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 2px solid #0891b2;
+  color: #164e63;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 12px rgba(14, 116, 144, 0.16);
+}
+
+@keyframes voicePartPop {
+  0% {
+    transform: scale(0.45);
+  }
+  60% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.voice-transform-chamber {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at center, #fffef8 0%, #ecfeff 68%, #cffafe 100%);
+  border: 1px solid #67e8f9;
+  padding: 0.75rem;
+}
+
+.voice-parts-cluster {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  transition: opacity 0.55s ease, transform 0.6s ease;
+}
+
+.voice-parts-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.cluster-voice-part {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 44px;
+  padding: 0 0.55rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #cffafe 100%);
+  border: 2px solid #0891b2;
+  color: #164e63;
+  font-size: 0.94rem;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #0e7490;
+  animation: clusterFloat 1.1s ease-in-out infinite alternate;
+  animation-delay: calc(var(--voice-part-idx, 0) * 0.1s);
+}
+
+.voice-guard-stage.is-transformed .voice-parts-cluster {
+  opacity: 0;
+  transform: scale(1.28);
+  pointer-events: none;
+}
+
+.voice-guard-emblem {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.voice-guard-stage.is-transformed .voice-guard-emblem {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.voice-rays {
+  position: absolute;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(245, 158, 11, 0.25) 0deg 15deg,
+    rgba(255, 255, 255, 0) 15deg 30deg
+  );
+  animation: goldenRaysSpin 12s linear infinite;
+  pointer-events: none;
+}
+
+.voice-guard-svg {
+  position: relative;
+  z-index: 2;
+  width: 140px;
+  height: 140px;
+  filter: drop-shadow(0 6px 14px rgba(14, 116, 144, 0.32));
+  animation: goldenPulse 2.4s ease-in-out infinite;
+}
+
+.voice-badge-tag {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0e7490 0%, #d97706 100%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  box-shadow: 0 3px 10px rgba(14, 116, 144, 0.28);
+}
+
+.voice-guard-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #164e63;
+}
+
+.voice-certificate {
+  width: 100%;
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.voice-cert-stage.is-unfurled .voice-certificate {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.voice-cert-body {
+  background: linear-gradient(180deg, #fffdf7 0%, #ecfeff 100%);
+  border: 4px solid #0e7490;
+  border-radius: 12px;
+  padding: 0.45rem;
+  box-shadow: 0 8px 20px rgba(14, 116, 144, 0.16);
+}
+
+.voice-cert-inner {
+  border: 2px double #d97706;
+  border-radius: 8px;
+  padding: 1rem 0.9rem 0.95rem;
+  background: rgba(255, 255, 255, 0.8);
+  text-align: center;
+}
+
+.voice-cert-kicker {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0e7490;
+  letter-spacing: 0.08em;
+}
+
+.voice-cert-heading {
+  margin: 0.15rem 0 0.45rem;
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #1f2937;
+  letter-spacing: 0.22em;
+}
+
+.voice-cert-ribbon {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.22rem 0.85rem;
+  border-radius: 999px;
+  background: #0e7490;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.voice-cert-text {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.voice-cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(14, 116, 144, 0.35);
+}
+
+.voice-cert-signer {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.voice-cert-hanko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 3px solid #b91c1c;
+  color: #b91c1c;
+  background: rgba(254, 226, 226, 0.45);
+  font-weight: 900;
+  font-size: 0.72rem;
+  line-height: 1.05;
+  transform: rotate(-6deg);
+}
+
+.voice-cert-stage.is-unfurled .voice-cert-hanko {
+  animation: hankoStamp 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) 0.55s both;
+}
+
+.voice-result-summary {
+  background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+  border: 2px solid #0891b2;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.05rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.voice-result-count {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #164e63;
+}
+
+.voice-result-hint {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #0e7490;
+}
+
+.score-metric-box.is-voice-master {
+  background: linear-gradient(135deg, #ecfeff 0%, #fef3c7 100%);
+  border-color: #0891b2;
+}
+
+.score-metric-box.is-voice-master .metric-value,
+.score-metric-box.is-voice-master .metric-note {
+  color: #164e63;
+}
+
+.achievement-pill-voice {
+  background: linear-gradient(135deg, #0e7490 0%, #d97706 100%);
+  color: #ffffff;
+  border-color: #164e63;
+}
+
+.achievement-pill-voice-cert {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.achievement-pill-voice-partial {
+  background: #ecfeff;
+  color: #164e63;
+  border-color: #67e8f9;
+}
+
 /* Episode 12 Invest Guard HUD & Showcase ----------------------------------- */
 
 .invest-hud-bar {
@@ -4995,6 +5388,8 @@ body.is-title-view .app-main {
   .clue-card-badge,
   .pin-slot.is-newly-earned,
   .clue-pin-badge,
+  .voice-slot.is-newly-earned,
+  .clue-voice-badge,
   .invest-slot.is-newly-earned,
   .clue-invest-badge,
   .support-slot.is-newly-earned,
@@ -5010,6 +5405,7 @@ body.is-title-view .app-main {
   .cluster-apple,
   .cluster-card-part,
   .cluster-pin-part,
+  .cluster-voice-part,
   .cluster-invest-part,
   .cluster-support-part,
   .cluster-romance-part,
@@ -5018,6 +5414,7 @@ body.is-title-view .app-main {
   .golden-rays,
   .card-rays,
   .pin-rays,
+  .voice-rays,
   .invest-rays,
   .support-rays,
   .romance-rays,
@@ -5026,6 +5423,7 @@ body.is-title-view .app-main {
   .golden-apple-svg,
   .card-shield-svg,
   .pin-guard-svg,
+  .voice-guard-svg,
   .invest-guard-svg,
   .support-guard-svg,
   .romance-guard-svg,
@@ -5035,6 +5433,7 @@ body.is-title-view .app-main {
   .scroll-stage.is-unfurled .scroll-hanko,
   .card-cert-stage.is-unfurled .card-cert-hanko,
   .pin-cert-stage.is-unfurled .pin-cert-hanko,
+  .voice-cert-stage.is-unfurled .voice-cert-hanko,
   .invest-cert-stage.is-unfurled .invest-cert-hanko,
   .support-cert-stage.is-unfurled .support-cert-hanko,
   .romance-cert-stage.is-unfurled .romance-cert-hanko,
@@ -5049,6 +5448,8 @@ body.is-title-view .app-main {
   .card-shield-emblem,
   .pin-parts-cluster,
   .pin-guard-emblem,
+  .voice-parts-cluster,
+  .voice-guard-emblem,
   .invest-parts-cluster,
   .invest-guard-emblem,
   .support-parts-cluster,
@@ -5062,6 +5463,7 @@ body.is-title-view .app-main {
   .scroll-body,
   .card-certificate,
   .pin-certificate,
+  .voice-certificate,
   .invest-certificate,
   .support-certificate,
   .romance-certificate,
