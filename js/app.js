@@ -59,6 +59,8 @@ function saveEpisodeAchievement(summary) {
     appleGoal: summary.appleGoal || 0,
     bestDialCount: summary.dialCount || 0,
     dialGoal: summary.dialGoal || 0,
+    bestFamilyGuardCount: summary.familyGuardCount || 0,
+    familyGuardGoal: summary.familyGuardGoal || 0,
     bestShopCount: summary.shopCount || 0,
     shopGoal: summary.shopGoal || 0,
     bestCardCount: summary.cardCount || 0,
@@ -271,6 +273,10 @@ function renderEpisodesList() {
           src: './data/scenarios/05/tile_summary.jpg',
           alt: '第5話：偽警察官のビデオ通話を見て驚く女性主人公のイラスト',
         },
+        6: {
+          src: './data/scenarios/06/tile_summary.jpg',
+          alt: '第6話：孫を名乗る緊急メッセージに気づき、落ち着いて立ち止まる上質な背広の男性会社役員のイラスト',
+        },
         10: {
           src: './data/scenarios/10/tile_summary.jpg',
           alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
@@ -324,6 +330,7 @@ function renderEpisodesList() {
         const isGovGuardEp = ach.rewardMode === 'govGuard' || epIdStr === '3';
         const isCarrierGuardEp = ach.rewardMode === 'carrierGuard' || epIdStr === '4';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
+        const isFamilyGuardEp = ach.rewardMode === 'familyGuard' || epIdStr === '6';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
         const isVoiceGuardEp = ach.rewardMode === 'voiceGuard' || epIdStr === '11';
         const isInvestGuardEp = ach.rewardMode === 'investGuard' || epIdStr === '12';
@@ -352,6 +359,13 @@ function renderEpisodesList() {
             );
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-carrier-cert', '🏅 通信安心マイスター認定証')
+            );
+          } else if (isFamilyGuardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-family', '🔑 黄金の合言葉キー')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-family-cert', '🏅 家族の絆認定証')
             );
           } else if (isVoiceGuardEp) {
             achBar.appendChild(
@@ -445,6 +459,15 @@ function renderEpisodesList() {
                 'span',
                 'achievement-pill achievement-pill-carrier-partial',
                 `📶 安心回線パーツ（${ach.bestCarrierGuardCount}/${carrierGuardGoal}）`
+              )
+            );
+          } else if (isFamilyGuardEp && ach.bestFamilyGuardCount > 0) {
+            const familyGuardGoal = ach.familyGuardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-family-partial',
+                `🔑 合言葉パーツ（${ach.bestFamilyGuardCount}/${familyGuardGoal}）`
               )
             );
           } else if (isVoiceGuardEp && ach.bestVoiceGuardCount > 0) {

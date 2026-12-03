@@ -4174,6 +4174,390 @@ body.is-title-view .app-main {
   border-color: #7dd3fc;
 }
 
+/* Episode 6: Family Guard & Bond Meister Reward -------------------------- */
+
+.family-hud-bar {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #059669;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.14);
+}
+
+.family-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.family-hud-label {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: #065f46;
+}
+
+.family-hud-count {
+  background: #ffffff;
+  color: #047857;
+  border: 2px solid #34d399;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.family-hud-count.is-complete {
+  background: #047857;
+  color: #ffffff;
+  border-color: #065f46;
+}
+
+.family-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.family-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 46px;
+  padding: 0 0.75rem;
+  border-radius: 12px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+  color: #065f46;
+  border: 2px solid #059669;
+  box-shadow: 0 3px 0 #047857, 0 4px 10px rgba(5, 150, 105, 0.16);
+}
+
+.family-slot.is-empty {
+  background: rgba(255, 255, 255, 0.6);
+  color: #6b7280;
+  border-style: dashed;
+  border-color: #6ee7b7;
+  box-shadow: none;
+}
+
+.family-slot.is-newly-earned {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 3px 0 #b45309, 0 6px 14px rgba(217, 119, 6, 0.28);
+  animation: cardPartPop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.family-hud-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #065f46;
+}
+
+.clue-family-badge {
+  display: inline-block;
+  margin: 0.2rem 0 0.65rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #059669;
+  color: #065f46;
+  font-weight: 800;
+  font-size: 0.95rem;
+  animation: cardPartPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.choice-callout-family-gain {
+  display: inline-block;
+  margin: 0 auto 1.2rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 2px solid #059669;
+  color: #065f46;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.16);
+}
+
+.family-transform-chamber {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at center, #fffef8 0%, #ecfdf5 68%, #d1fae5 100%);
+  border: 1px solid #6ee7b7;
+  padding: 0.75rem;
+}
+
+.family-parts-cluster {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.family-parts-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.cluster-family-part {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  height: 44px;
+  padding: 0 0.7rem;
+  border-radius: 12px;
+  font-size: 0.94rem;
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+  color: #065f46;
+  border: 2px solid #059669;
+  box-shadow: 0 3px 0 #047857;
+  animation: appleClusterBob 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--family-part-idx, 0) * 0.1s);
+}
+
+.family-shield-stage.is-transformed .family-parts-cluster {
+  opacity: 0;
+  transform: scale(0.18);
+  pointer-events: none;
+}
+
+.family-shield-emblem {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  opacity: 0;
+  transform: scale(0.35);
+  pointer-events: none;
+  transition: opacity 0.55s ease 0.15s, transform 0.75s cubic-bezier(0.22, 1.4, 0.36, 1) 0.15s;
+}
+
+.family-shield-stage.is-transformed .family-shield-emblem {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.family-rays {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(253, 224, 71, 0.36) 0deg 12deg,
+    transparent 12deg 24deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 20%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 20%, transparent 72%);
+  animation: sunRaySpin 12s linear infinite;
+  z-index: 1;
+}
+
+.family-shield-svg {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 132px;
+  filter: drop-shadow(0 6px 16px rgba(5, 150, 105, 0.35));
+  animation: goldenFloat 2.8s ease-in-out infinite;
+}
+
+.family-badge-tag {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  background: linear-gradient(135deg, #047857 0%, #d97706 100%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.96rem;
+  padding: 0.25rem 0.95rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3);
+}
+
+.family-shield-caption {
+  margin: 0.65rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #065f46;
+}
+
+.family-certificate {
+  width: 100%;
+  max-width: 360px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.family-cert-stage.is-unfurled .family-certificate {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.family-cert-body {
+  background: linear-gradient(180deg, #fffdf7 0%, #ecfdf5 100%);
+  border: 4px solid #047857;
+  border-radius: 12px;
+  padding: 0.45rem;
+  box-shadow: 0 8px 20px rgba(4, 120, 87, 0.16);
+}
+
+.family-cert-inner {
+  border: 2px double #d97706;
+  border-radius: 8px;
+  padding: 1rem 0.9rem 0.95rem;
+  background: rgba(255, 255, 255, 0.85);
+  text-align: center;
+}
+
+.family-cert-kicker {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #047857;
+  letter-spacing: 0.08em;
+}
+
+.family-cert-heading {
+  margin: 0.15rem 0 0.45rem;
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #1f2937;
+  letter-spacing: 0.22em;
+}
+
+.family-cert-ribbon {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.22rem 0.85rem;
+  border-radius: 999px;
+  background: #047857;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.family-cert-text {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.family-cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(4, 120, 87, 0.35);
+}
+
+.family-cert-signer {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.family-cert-hanko {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 3px solid #b91c1c;
+  color: #b91c1c;
+  background: rgba(254, 226, 226, 0.45);
+  font-weight: 900;
+  font-size: 0.86rem;
+  line-height: 1.05;
+  transform: rotate(-6deg);
+}
+
+.family-cert-stage.is-unfurled .family-cert-hanko {
+  animation: hankoStamp 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) 0.55s both;
+}
+
+.family-result-summary {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #059669;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.05rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.family-result-count {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #065f46;
+}
+
+.family-result-hint {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #047857;
+}
+
+.score-metric-box.is-family-master {
+  background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%);
+  border-color: #059669;
+}
+
+.score-metric-box.is-family-master .metric-value,
+.score-metric-box.is-family-master .metric-note {
+  color: #065f46;
+}
+
+.achievement-pill-family {
+  background: linear-gradient(135deg, #047857 0%, #d97706 100%);
+  color: #ffffff;
+  border-color: #065f46;
+}
+
+.achievement-pill-family-cert {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.achievement-pill-family-partial {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
 /* Episode 15: Pin Guard & Crime-Prevention Master Reward ----------------- */
 
 .pin-hud-bar {
@@ -6178,6 +6562,7 @@ body.is-title-view .app-main {
   .support-rays,
   .romance-rays,
   .dial-rays,
+  .family-rays,
   .shop-rays,
   .golden-apple-svg,
   .card-shield-svg,
@@ -6188,6 +6573,7 @@ body.is-title-view .app-main {
   .support-guard-svg,
   .romance-guard-svg,
   .dial-connected-svg,
+  .family-shield-svg,
   .shop-loupe-svg,
   .sparkle,
   .scroll-stage.is-unfurled .scroll-hanko,
@@ -6199,6 +6585,7 @@ body.is-title-view .app-main {
   .support-cert-stage.is-unfurled .support-cert-hanko,
   .romance-cert-stage.is-unfurled .romance-cert-hanko,
   .certificate-stage.is-unfurled .cert-hanko,
+  .family-cert-stage.is-unfurled .family-cert-hanko,
   .shop-cert-stage.is-unfurled .shop-cert-hanko {
     animation: none !important;
   }
@@ -6221,6 +6608,8 @@ body.is-title-view .app-main {
   .romance-guard-emblem,
   .dial-parts-cluster,
   .dial-connected-emblem,
+  .family-parts-cluster,
+  .family-shield-emblem,
   .shop-stamps-cluster,
   .shop-loupe-emblem,
   .scroll-body,
@@ -6232,6 +6621,7 @@ body.is-title-view .app-main {
   .support-certificate,
   .romance-certificate,
   .police-certificate,
+  .family-certificate,
   .shop-certificate {
     transition: none !important;
   }

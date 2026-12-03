@@ -41,6 +41,12 @@ const PERFECT_CLEAR_AUDIO_EP5 = {
     'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちまるが開通しました！警察署長からの感謝状が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP6 = {
+  audio: './data/scenarios/06/perfect_clear_ep6.wav',
+  speech:
+    'あっぱれ！全問正解です！いつつの合言葉パーツがすべて揃い、黄金の合言葉キーと、家族の絆、見守り認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP2 = {
   audio: '',
   speech:
@@ -100,6 +106,7 @@ const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
 const CARD_SHIELD_PARTS = ['発信元', '急かし', 'URL', '裏面確認', '窓口電話'];
 const GOV_GUARD_PARTS = ['海外番号', '急かし罠', '偽URL', '公式確認'];
 const CARRIER_GUARD_PARTS = ['海外番号', '停止急かし', '偽URL', 'リンク拒否', '公式確認'];
+const FAMILY_GUARD_PARTS = ['新アカウント', '親への口止め', '他人名義口座', '返信ストップ', '合言葉確認'];
 const VOICE_GUARD_PARTS = ['番号確認', '急かし見破り', '口止め拒否', '別経路確認', '窓口相談'];
 const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
@@ -149,6 +156,15 @@ export function isCarrierGuardEpisode(episode) {
  */
 export function isDialEpisode(episode) {
   return String(episode?.episode_id || '').trim() === '5';
+}
+
+/**
+ * Check whether an episode uses the Episode 6 family-password-key mechanic.
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {boolean}
+ */
+export function isFamilyGuardEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '6';
 }
 
 /**
@@ -216,6 +232,7 @@ export function getEpisodeRewardMode(episode) {
   if (isGovGuardEpisode(episode)) return 'govGuard';
   if (isCarrierGuardEpisode(episode)) return 'carrierGuard';
   if (isDialEpisode(episode)) return 'dial9110';
+  if (isFamilyGuardEpisode(episode)) return 'familyGuard';
   if (isShopEpisode(episode)) return 'shop188';
   if (isVoiceGuardEpisode(episode)) return 'voiceGuard';
   if (isInvestGuardEpisode(episode)) return 'investGuard';
@@ -892,6 +909,142 @@ function createGoldenGovGuardSvg() {
 
   const check = document.createElementNS(svgNS, 'path');
   check.setAttribute('d', 'M99 104 L104 109 L113 99');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', '#ffffff');
+  check.setAttribute('stroke-width', '3.5');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(check);
+
+  [
+    'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
+ * Create the Episode 6 Golden Family Password Key & Bond Shield SVG emblem.
+ * @returns {SVGSVGElement}
+ */
+function createGoldenFamilyGuardSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'family-shield-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const outerGrad = document.createElementNS(svgNS, 'linearGradient');
+  outerGrad.setAttribute('id', 'familyGoldGrad');
+  outerGrad.setAttribute('x1', '0%');
+  outerGrad.setAttribute('y1', '0%');
+  outerGrad.setAttribute('x2', '100%');
+  outerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['50%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    outerGrad.appendChild(stop);
+  });
+
+  const innerGrad = document.createElementNS(svgNS, 'linearGradient');
+  innerGrad.setAttribute('id', 'familyEmeraldGrad');
+  innerGrad.setAttribute('x1', '0%');
+  innerGrad.setAttribute('y1', '0%');
+  innerGrad.setAttribute('x2', '100%');
+  innerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#34d399'],
+    ['55%', '#059669'],
+    ['100%', '#065f46'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    innerGrad.appendChild(stop);
+  });
+
+  defs.appendChild(outerGrad);
+  defs.appendChild(innerGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '66');
+  aura.setAttribute('fill', 'rgba(16, 185, 129, 0.22)');
+  svg.appendChild(aura);
+
+  const outerShield = document.createElementNS(svgNS, 'path');
+  outerShield.setAttribute(
+    'd',
+    'M80 16 L132 33 V74 C132 108 109 133 80 146 C51 133 28 108 28 74 V33 Z'
+  );
+  outerShield.setAttribute('fill', 'url(#familyGoldGrad)');
+  outerShield.setAttribute('stroke', '#78350f');
+  outerShield.setAttribute('stroke-width', '3.5');
+  svg.appendChild(outerShield);
+
+  const innerShield = document.createElementNS(svgNS, 'path');
+  innerShield.setAttribute(
+    'd',
+    'M80 26 L122 40 V74 C122 102 103 123 80 135 C57 123 38 102 38 74 V40 Z'
+  );
+  innerShield.setAttribute('fill', 'url(#familyEmeraldGrad)');
+  innerShield.setAttribute('stroke', '#fef08a');
+  innerShield.setAttribute('stroke-width', '2');
+  svg.appendChild(innerShield);
+
+  // Golden Key emblem inside the shield
+  const keyRing = document.createElementNS(svgNS, 'circle');
+  keyRing.setAttribute('cx', '64');
+  keyRing.setAttribute('cy', '70');
+  keyRing.setAttribute('r', '16');
+  keyRing.setAttribute('fill', 'url(#familyGoldGrad)');
+  keyRing.setAttribute('stroke', '#78350f');
+  keyRing.setAttribute('stroke-width', '2.5');
+  svg.appendChild(keyRing);
+
+  const keyHole = document.createElementNS(svgNS, 'circle');
+  keyHole.setAttribute('cx', '64');
+  keyHole.setAttribute('cy', '70');
+  keyHole.setAttribute('r', '6');
+  keyHole.setAttribute('fill', '#065f46');
+  svg.appendChild(keyHole);
+
+  const keyShaft = document.createElementNS(svgNS, 'path');
+  keyShaft.setAttribute('d', 'M78 66 H112 V74 H104 V82 H97 V74 H90 V80 H83 V74 H78 Z');
+  keyShaft.setAttribute('fill', 'url(#familyGoldGrad)');
+  keyShaft.setAttribute('stroke', '#78350f');
+  keyShaft.setAttribute('stroke-width', '2');
+  keyShaft.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(keyShaft);
+
+  // Checkmark badge
+  const badge = document.createElementNS(svgNS, 'circle');
+  badge.setAttribute('cx', '104');
+  badge.setAttribute('cy', '104');
+  badge.setAttribute('r', '14');
+  badge.setAttribute('fill', '#16a34a');
+  badge.setAttribute('stroke', '#ffffff');
+  badge.setAttribute('stroke-width', '2.5');
+  svg.appendChild(badge);
+
+  const check = document.createElementNS(svgNS, 'path');
+  check.setAttribute('d', 'M97 104 L102 109 L111 99');
   check.setAttribute('fill', 'none');
   check.setAttribute('stroke', '#ffffff');
   check.setAttribute('stroke-width', '3.5');
@@ -2053,6 +2206,9 @@ export class NovelEngine {
       isCarrierGuardMode,
       earnedCarrierGuardIds,
       carrierGuardParts,
+      isFamilyGuardMode,
+      earnedFamilyGuardIds,
+      familyGuardParts,
       isVoiceGuardMode,
       earnedVoiceGuardIds,
       voiceGuardParts,
@@ -2087,6 +2243,9 @@ export class NovelEngine {
     const hasAllCarrierGuard =
       !isCarrierGuardMode ||
       earnedCarrierGuardIds.size >= (carrierGuardParts?.length || CARRIER_GUARD_PARTS.length);
+    const hasAllFamilyGuard =
+      !isFamilyGuardMode ||
+      earnedFamilyGuardIds.size >= (familyGuardParts?.length || FAMILY_GUARD_PARTS.length);
     const hasAllVoiceGuard =
       !isVoiceGuardMode ||
       earnedVoiceGuardIds.size >= (voiceGuardParts?.length || VOICE_GUARD_PARTS.length);
@@ -2111,6 +2270,7 @@ export class NovelEngine {
       hasAllCard &&
       hasAllGovGuard &&
       hasAllCarrierGuard &&
+      hasAllFamilyGuard &&
       hasAllVoiceGuard &&
       hasAllInvestGuard &&
       hasAllSupportGuard &&
@@ -2186,6 +2346,7 @@ export class NovelEngine {
       const govGuardMode = rewardMode === 'govGuard';
       const carrierGuardMode = rewardMode === 'carrierGuard';
       const dialMode = rewardMode === 'dial9110';
+      const familyGuardMode = rewardMode === 'familyGuard';
       const shopMode = rewardMode === 'shop188';
       const voiceGuardMode = rewardMode === 'voiceGuard';
       const investGuardMode = rewardMode === 'investGuard';
@@ -2230,6 +2391,10 @@ export class NovelEngine {
         dialParts: DIAL_9110_PARTS,
         earnedDialIds: new Set(),
         latestDialGain: false,
+        isFamilyGuardMode: familyGuardMode,
+        familyGuardParts: FAMILY_GUARD_PARTS,
+        earnedFamilyGuardIds: new Set(),
+        latestFamilyGuardGain: false,
         isShopMode: shopMode,
         shopStamps: SHOP_CHECK_STAMPS,
         earnedShopIds: new Set(),
@@ -2367,6 +2532,7 @@ export class NovelEngine {
       earnedAppleIds: new Set(this.state.earnedAppleIds),
       earnedCardIds: new Set(this.state.earnedCardIds),
       earnedDialIds: new Set(this.state.earnedDialIds),
+      earnedFamilyGuardIds: new Set(this.state.earnedFamilyGuardIds),
       earnedShopIds: new Set(this.state.earnedShopIds),
       earnedVoiceGuardIds: new Set(this.state.earnedVoiceGuardIds),
       earnedInvestGuardIds: new Set(this.state.earnedInvestGuardIds),
@@ -2419,6 +2585,18 @@ export class NovelEngine {
     ) {
       this.state.earnedCarrierGuardIds.add(meta.carrierGuardKey);
       gainedCarrierGuard = true;
+    }
+
+    let gainedFamilyGuard = false;
+    const familyGuardGoal = this.state.familyGuardParts?.length || FAMILY_GUARD_PARTS.length;
+    if (
+      meta.familyGuardKey &&
+      this.state.isFamilyGuardMode &&
+      !this.state.earnedFamilyGuardIds.has(meta.familyGuardKey) &&
+      this.state.earnedFamilyGuardIds.size < familyGuardGoal
+    ) {
+      this.state.earnedFamilyGuardIds.add(meta.familyGuardKey);
+      gainedFamilyGuard = true;
     }
 
     let gainedDial = false;
@@ -2518,6 +2696,7 @@ export class NovelEngine {
     this.state.latestCardGain = gainedCard;
     this.state.latestGovGuardGain = gainedGovGuard;
     this.state.latestCarrierGuardGain = gainedCarrierGuard;
+    this.state.latestFamilyGuardGain = gainedFamilyGuard;
     this.state.latestDialGain = gainedDial;
     this.state.latestShopGain = gainedShop;
     this.state.latestVoiceGuardGain = gainedVoiceGuard;
@@ -2544,6 +2723,7 @@ export class NovelEngine {
     this.state.earnedAppleIds = prev.earnedAppleIds || new Set();
     this.state.earnedCardIds = prev.earnedCardIds || new Set();
     this.state.earnedDialIds = prev.earnedDialIds || new Set();
+    this.state.earnedFamilyGuardIds = prev.earnedFamilyGuardIds || new Set();
     this.state.earnedShopIds = prev.earnedShopIds || new Set();
     this.state.earnedVoiceGuardIds = prev.earnedVoiceGuardIds || new Set();
     this.state.earnedInvestGuardIds = prev.earnedInvestGuardIds || new Set();
@@ -2557,6 +2737,7 @@ export class NovelEngine {
     this.state.latestAppleGain = false;
     this.state.latestCardGain = false;
     this.state.latestDialGain = false;
+    this.state.latestFamilyGuardGain = false;
     this.state.latestShopGain = false;
     this.state.latestVoiceGuardGain = false;
     this.state.latestInvestGuardGain = false;
@@ -2653,6 +2834,9 @@ export class NovelEngine {
     const showCarrierGuardHud =
       this.state.isCarrierGuardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showFamilyGuardHud =
+      this.state.isFamilyGuardMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     const showVoiceGuardHud =
       this.state.isVoiceGuardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
@@ -2680,6 +2864,9 @@ export class NovelEngine {
     } else if (showCarrierGuardHud) {
       stage.appendChild(this.renderCarrierGuardHud());
       this.state.latestCarrierGuardGain = false;
+    } else if (showFamilyGuardHud) {
+      stage.appendChild(this.renderFamilyGuardHud());
+      this.state.latestFamilyGuardGain = false;
     } else if (showVoiceGuardHud) {
       stage.appendChild(this.renderVoiceGuardHud());
       this.state.latestVoiceGuardGain = false;
@@ -2919,6 +3106,16 @@ export class NovelEngine {
             `📶 安心回線パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedCarrierGuardIds.size} / ${carrierGoal} パーツ）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedFamilyGuard) {
+        const familyGoal = (this.state.familyGuardParts || FAMILY_GUARD_PARTS).length;
+        const partLabel = this.state.activeClueFeedback.gainedFamilyGuardPart || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-family-badge',
+            `🔑 合言葉パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedFamilyGuardIds.size} / ${familyGoal} パーツ）`
+          )
+        );
       } else if (this.state.activeClueFeedback.gainedShop) {
         const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
         const stampLabel = this.state.activeClueFeedback.gainedShopStamp || '';
@@ -3056,6 +3253,8 @@ export class NovelEngine {
           let gainedGovGuardPart = '';
           let gainedCarrierGuard = false;
           let gainedCarrierGuardPart = '';
+          let gainedFamilyGuard = false;
+          let gainedFamilyGuardPart = '';
           let gainedDial = false;
           let gainedDialChar = '';
           let gainedShop = false;
@@ -3073,6 +3272,7 @@ export class NovelEngine {
           const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
           const govGuardParts = this.state.govGuardParts || GOV_GUARD_PARTS;
           const carrierGuardParts = this.state.carrierGuardParts || CARRIER_GUARD_PARTS;
+          const familyGuardParts = this.state.familyGuardParts || FAMILY_GUARD_PARTS;
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
           const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
@@ -3128,6 +3328,20 @@ export class NovelEngine {
               this.state.latestCarrierGuardGain = true;
             } else {
               this.state.latestCarrierGuardGain = false;
+            }
+          } else if (isNewClue && this.state.isFamilyGuardMode) {
+            const familyGuardKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedFamilyGuardIds.has(familyGuardKey) &&
+              this.state.earnedFamilyGuardIds.size < familyGuardParts.length
+            ) {
+              const partIdx = this.state.earnedFamilyGuardIds.size;
+              this.state.earnedFamilyGuardIds.add(familyGuardKey);
+              gainedFamilyGuard = true;
+              gainedFamilyGuardPart = familyGuardParts[partIdx] || '';
+              this.state.latestFamilyGuardGain = true;
+            } else {
+              this.state.latestFamilyGuardGain = false;
             }
           } else if (isNewClue && this.state.isDialMode) {
             const dialKey = `clue::${clueKey}`;
@@ -3254,6 +3468,8 @@ export class NovelEngine {
             gainedGovGuardPart,
             gainedCarrierGuard,
             gainedCarrierGuardPart,
+            gainedFamilyGuard,
+            gainedFamilyGuardPart,
             gainedDial,
             gainedDialChar,
             gainedShop,
@@ -3583,6 +3799,58 @@ export class NovelEngine {
         'p',
         'carrier-hud-note',
         '1問正解するごとに安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】を獲得！全問正解で『黄金の安心回線シールド』＆『通信安心マイスター認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
+   * Render Episode 6 family-password-key parts HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderFamilyGuardHud() {
+    const familyGuardParts = this.state.familyGuardParts || FAMILY_GUARD_PARTS;
+    const goalCount = familyGuardParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedFamilyGuardIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'family-hud-bar');
+    const top = el('div', 'family-hud-top');
+    top.appendChild(el('span', 'family-hud-label', '🔑 家族の合言葉チェック'));
+    top.appendChild(
+      el(
+        'span',
+        `family-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '🔑 5パーツ揃いました！' : `${earnedCount} / ${goalCount} パーツ`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'family-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `合言葉パーツ ${earnedCount}個 / 全${goalCount}個`
+    );
+    familyGuardParts.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestFamilyGuardGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `family-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'family-hud-note',
+        '1問正解するごとに合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】を獲得！全問正解で『黄金の合言葉キー』＆『家族の絆・見守り認定証』が授与されます。'
       )
     );
 
@@ -3960,6 +4228,21 @@ export class NovelEngine {
     const carrierGuardCount =
       this.state.earnedCarrierGuardIds.size + (gainedCarrierGuard ? 1 : 0);
 
+    const familyGuardParts = this.state.familyGuardParts || FAMILY_GUARD_PARTS;
+    const familyGuardGoal = familyGuardParts.length;
+    const familyGuardKey =
+      isCorrect && this.state.isFamilyGuardMode ? `choice::${scene.scene_id}` : null;
+    const gainedFamilyGuard = Boolean(
+      familyGuardKey &&
+        !this.state.earnedFamilyGuardIds.has(familyGuardKey) &&
+        this.state.earnedFamilyGuardIds.size < familyGuardGoal
+    );
+    const gainedFamilyGuardPart = gainedFamilyGuard
+      ? familyGuardParts[this.state.earnedFamilyGuardIds.size] || ''
+      : '';
+    const familyGuardCount =
+      this.state.earnedFamilyGuardIds.size + (gainedFamilyGuard ? 1 : 0);
+
     const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
     const voiceGuardGoal = voiceGuardParts.length;
     const voiceGuardKey =
@@ -4057,6 +4340,11 @@ export class NovelEngine {
       gainedCarrierGuardPart,
       carrierGuardCount,
       carrierGuardGoal,
+      familyGuardKey,
+      gainedFamilyGuard,
+      gainedFamilyGuardPart,
+      familyGuardCount,
+      familyGuardGoal,
       voiceGuardKey,
       gainedVoiceGuard,
       gainedVoiceGuardPart,
@@ -4163,6 +4451,12 @@ export class NovelEngine {
           ? `📶 最後の安心回線パーツ【${fb.gainedCarrierGuardPart}】を獲得！5つすべて揃いました！`
           : `📶 安心回線パーツ【${fb.gainedCarrierGuardPart}】を獲得！（現在 ${fb.carrierGuardCount} / ${fb.carrierGuardGoal} パーツ）`;
       card.appendChild(el('div', 'choice-callout-carrier-gain', carrierGainText));
+    } else if (fb.gainedFamilyGuard) {
+      const familyGainText =
+        fb.familyGuardCount >= fb.familyGuardGoal
+          ? `🔑 最後の合言葉パーツ【${fb.gainedFamilyGuardPart}】を獲得！5つすべて揃いました！`
+          : `🔑 合言葉パーツ【${fb.gainedFamilyGuardPart}】を獲得！（現在 ${fb.familyGuardCount} / ${fb.familyGuardGoal} パーツ）`;
+      card.appendChild(el('div', 'choice-callout-family-gain', familyGainText));
     } else if (fb.gainedShop) {
       const shopGainText =
         fb.shopCount >= fb.shopGoal
@@ -4214,6 +4508,7 @@ export class NovelEngine {
         cardKey: fb.cardKey,
         govGuardKey: fb.govGuardKey,
         carrierGuardKey: fb.carrierGuardKey,
+        familyGuardKey: fb.familyGuardKey,
         dialKey: fb.dialKey,
         shopKey: fb.shopKey,
         voiceGuardKey: fb.voiceGuardKey,
@@ -4242,6 +4537,7 @@ export class NovelEngine {
     cardCount,
     govGuardCount,
     carrierGuardCount,
+    familyGuardCount,
     dialCount,
     shopCount,
     voiceGuardCount,
@@ -4256,6 +4552,7 @@ export class NovelEngine {
     const isCardMode = Boolean(this.state.isCardMode);
     const isGovGuardMode = Boolean(this.state.isGovGuardMode);
     const isCarrierGuardMode = Boolean(this.state.isCarrierGuardMode);
+    const isFamilyGuardMode = Boolean(this.state.isFamilyGuardMode);
     const isDialMode = Boolean(this.state.isDialMode);
     const isShopMode = Boolean(this.state.isShopMode);
     const isVoiceGuardMode = Boolean(this.state.isVoiceGuardMode);
@@ -4267,6 +4564,7 @@ export class NovelEngine {
     const isEp3 = isGovGuardMode || String(episode?.episode_id || '').trim() === '3';
     const isEp4 = isCarrierGuardMode || String(episode?.episode_id || '').trim() === '4';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
+    const isEp6 = isFamilyGuardMode || String(episode?.episode_id || '').trim() === '6';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
     const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
     const isEp12 = isInvestGuardMode || String(episode?.episode_id || '').trim() === '12';
@@ -4287,7 +4585,9 @@ export class NovelEngine {
                 ? PERFECT_CLEAR_AUDIO_EP10
                 : isEp5
                   ? PERFECT_CLEAR_AUDIO_EP5
-                  : isEp3
+                  : isEp6
+                    ? PERFECT_CLEAR_AUDIO_EP6
+                    : isEp3
                     ? PERFECT_CLEAR_AUDIO_EP3
                     : isEp4
                       ? PERFECT_CLEAR_AUDIO_EP4
@@ -4312,6 +4612,8 @@ export class NovelEngine {
                 ? '🎊 全問正解！市民防犯マイスター認定！ 🎊'
                 : isCarrierGuardMode
                   ? '🎊 全問正解！通信安心マイスター認定！ 🎊'
+              : isFamilyGuardMode
+                ? '🎊 全問正解！家族の絆・見守りマスター認定！ 🎊'
               : isVoiceGuardMode
                 ? '🎊 全問正解！本人確認マスター認定！ 🎊'
                 : isInvestGuardMode
@@ -4507,6 +4809,51 @@ export class NovelEngine {
           'p',
           'carrier-shield-caption',
           '5つの安心回線パーツ【海外番号・停止急かし・偽URL・リンク拒否・公式確認】が揃い、通信会社なりすましを見抜く『黄金の安心回線シールド』が授与されました！'
+        )
+      );
+    } else if (isFamilyGuardMode) {
+      // Stage 1 (Ep 6): 5 Family Guard Parts -> Golden Family Password Key
+      stage1 = el('div', 'perfect-stage-card family-shield-stage');
+      stage1.id = 'stage-golden-family-shield';
+      stage1.appendChild(el('span', 'stage-badge', '🔑 第一段：黄金の合言葉キー 🔑'));
+
+      const chamber = el('div', 'family-transform-chamber');
+      const cluster = el('div', 'family-parts-cluster');
+      const row = el('div', 'family-parts-row');
+      const familyGuardParts = this.state.familyGuardParts || FAMILY_GUARD_PARTS;
+      const shownCount = Math.max(familyGuardParts.length, familyGuardCount || 0);
+      familyGuardParts.slice(0, shownCount).forEach((label, idx) => {
+        const partTile = el('span', 'cluster-family-part', `✓ ${label}`);
+        partTile.style.setProperty('--family-part-idx', String(idx));
+        row.appendChild(partTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '5つの合言葉パーツが黄金の合言葉キーに昇華した…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'family-shield-emblem');
+      const rays = el('div', 'family-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenFamilyGuardSvg());
+      emblem.appendChild(el('span', 'family-badge-tag', '🔑 黄金の合言葉キー 🔑'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'family-shield-caption',
+          '5つの合言葉パーツ【新アカウント・親への口止め・他人名義口座・返信ストップ・合言葉確認】が揃い、家族なりすましを見抜く『黄金の合言葉キー』が授与されました！'
         )
       );
     } else if (isVoiceGuardMode) {
@@ -4955,6 +5302,37 @@ export class NovelEngine {
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
       stage2.appendChild(cert);
+    } else if (isFamilyGuardMode) {
+      stage2 = el('div', 'perfect-stage-card family-cert-stage');
+      stage2.id = 'stage-family-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：家族の絆・見守り認定証'));
+
+      const cert = el('div', 'family-certificate');
+      const certBody = el('div', 'family-cert-body');
+      const certInner = el('div', 'family-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '🔑'));
+      certInner.appendChild(el('p', 'family-cert-kicker', 'スマホのもしも帖 家族安全室'));
+      certInner.appendChild(el('h3', 'family-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'family-cert-ribbon', '家族の絆・見守りマスター（なりすまし対策）'));
+      certInner.appendChild(
+        el(
+          'p',
+          'family-cert-text',
+          'あなたは第6話「孫からの緊急メッセージ」において、孫を名乗る新アカウントからの「携帯が水没した・親には内緒で急ぎ振り込んで」という誘いに惑わされず、従来の電話番号と家族の合言葉で事実を確認しました。その冷静な判断力を称え、家族の絆・見守りマスターとして認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'family-cert-footer');
+      certFooter.appendChild(el('span', 'family-cert-signer', 'スマホのもしも帖 家族安全室'));
+      certFooter.appendChild(el('span', 'family-cert-hanko', '絆'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
     } else if (isVoiceGuardMode) {
       stage2 = el('div', 'perfect-stage-card voice-cert-stage');
       stage2.id = 'stage-voice-certificate';
@@ -5228,6 +5606,8 @@ export class NovelEngine {
               ? '🔁 黄金の確認印＆認定証の演出をもういちど見る'
               : isCarrierGuardMode
                 ? '🔁 黄金の安心回線シールド＆認定証の演出をもういちど見る'
+            : isFamilyGuardMode
+              ? '🔁 黄金の合言葉キー＆認定証の演出をもういちど見る'
             : isVoiceGuardMode
               ? '🔁 黄金のボイスガード＆認定証の演出をもういちど見る'
               : isInvestGuardMode
@@ -5265,6 +5645,8 @@ export class NovelEngine {
     const govGuardCount = Math.min(govGuardGoal, this.state.earnedGovGuardIds.size);
     const carrierGuardGoal = (this.state.carrierGuardParts || CARRIER_GUARD_PARTS).length;
     const carrierGuardCount = Math.min(carrierGuardGoal, this.state.earnedCarrierGuardIds.size);
+    const familyGuardGoal = (this.state.familyGuardParts || FAMILY_GUARD_PARTS).length;
+    const familyGuardCount = Math.min(familyGuardGoal, this.state.earnedFamilyGuardIds.size);
     const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
@@ -5291,6 +5673,8 @@ export class NovelEngine {
       govGuardGoal: this.state.isGovGuardMode ? govGuardGoal : 0,
       carrierGuardCount,
       carrierGuardGoal: this.state.isCarrierGuardMode ? carrierGuardGoal : 0,
+      familyGuardCount,
+      familyGuardGoal: this.state.isFamilyGuardMode ? familyGuardGoal : 0,
       dialCount,
       dialGoal: this.state.isDialMode ? dialGoal : 0,
       shopCount,
@@ -5327,6 +5711,7 @@ export class NovelEngine {
           cardCount,
           govGuardCount,
     carrierGuardCount,
+          familyGuardCount,
           dialCount,
           shopCount,
           voiceGuardCount,
@@ -5408,6 +5793,29 @@ export class NovelEngine {
         )
       );
       card.appendChild(carrierBox);
+    } else if (this.state.isFamilyGuardMode) {
+      const earnedLabels = (this.state.familyGuardParts || FAMILY_GUARD_PARTS)
+        .slice(0, familyGuardCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const familyBox = el('div', 'family-result-summary');
+      familyBox.appendChild(
+        el(
+          'p',
+          'family-result-count',
+          familyGuardCount > 0
+            ? `🔑 今回集めた合言葉パーツ：${familyGuardCount} / ${familyGuardGoal} パーツ（${earnedLabels}）`
+            : `🔑 今回集めた合言葉パーツ：0 / ${familyGuardGoal} パーツ`
+        )
+      );
+      familyBox.appendChild(
+        el(
+          'p',
+          'family-result-hint',
+          '合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】の5つをすべて集めて全問正解すると、『黄金の合言葉キー』と『家族の絆・見守り認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(familyBox);
     } else if (this.state.isVoiceGuardMode) {
       const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
         .slice(0, voiceGuardCount)
@@ -5810,6 +6218,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(carrierMetric);
+    } else if (this.state.isFamilyGuardMode) {
+      const earnedLabels = (this.state.familyGuardParts || FAMILY_GUARD_PARTS)
+        .slice(0, familyGuardCount)
+        .join('・');
+      const familyMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-family-master' : 'is-caution'}`
+      );
+      familyMetric.appendChild(el('span', 'metric-label', '合言葉パーツ'));
+      familyMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '🔑 黄金の合言葉キー'
+            : familyGuardCount > 0
+              ? `${earnedLabels}（${familyGuardCount} / ${familyGuardGoal}）`
+              : `0 / ${familyGuardGoal} パーツ`
+        )
+      );
+      familyMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '家族の絆・見守り認定証を授与！'
+            : '全問正解で黄金のキー＆認定証'
+        )
+      );
+      scoreGrid.appendChild(familyMetric);
     } else if (this.state.isVoiceGuardMode) {
       const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
         .slice(0, voiceGuardCount)

@@ -41,6 +41,8 @@ export function cleanSpeechText(rawText) {
     .replace(/偽サイト/g, 'にせサイト')
     .replace(/3つ/g, 'みっつ')
     .replace(/[5５]つ/g, 'いつつ')
+    .replace(/30万円/g, 'さんじゅうまんえん')
+    .replace(/\bATM\b/g, 'エーティーエム')
     .replace(/100%/g, 'ひゃくパーセント')
     .replace(/\+1\b/g, 'プラスいち')
     .replace(/\+44\b/g, 'プラスよんじゅうよん')
@@ -68,6 +70,7 @@ export function getSpeakerRole(speaker) {
     name.includes('偽サポート') ||
     name.includes('偽投資') ||
     name.includes('偽の娘') ||
+    name.includes('偽の孫') ||
     name.includes('AI音声') ||
     name.includes('偽海外駐在員') ||
     name.includes('偽ショップ') ||
@@ -83,7 +86,8 @@ export function getSpeakerRole(speaker) {
     name.includes('兄') ||
     name.includes('父') ||
     name.includes('弟') ||
-    name.includes('夫')
+    name.includes('夫') ||
+    name.includes('孫・ユウト')
   ) {
     return 'maleSupport';
   }
@@ -181,6 +185,25 @@ const PREGENERATED_SCENE_IDS = new Set([
   'ep5_end_best',
   'ep5_end_recover',
   'ep5_end_learn',
+  'ep6_01',
+  'ep6_02',
+  'ep6_03',
+  'ep6_04',
+  'ep6_05',
+  'ep6_06',
+  'ep6_07',
+  'ep6_08',
+  'ep6_09',
+  'ep6_10',
+  'ep6_scam_1',
+  'ep6_scam_2',
+  'ep6_scam_choice',
+  'ep6_family_1',
+  'ep6_verify_1',
+  'ep6_verify_2',
+  'ep6_end_best',
+  'ep6_end_recover',
+  'ep6_end_learn',
   'ep10_01',
   'ep10_02',
   'ep10_03',
