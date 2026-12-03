@@ -34,6 +34,13 @@ export function cleanSpeechText(rawText) {
     .replace(/今日中に/g, 'きょうじゅうに')
     .replace(/午前中着/g, 'ごぜんちゅうちゃく')
     .replace(/〇〇/g, 'まるまる')
+    .replace(/SMS/g, 'エスエムエス')
+    .replace(/URL/g, 'ユーアールエル')
+    .replace(/本日中/g, 'ほんじつじゅう')
+    .replace(/急かし/g, 'せかし')
+    .replace(/偽サイト/g, 'にせサイト')
+    .replace(/3つ/g, 'みっつ')
+    .replace(/[5５]つ/g, 'いつつ')
     .replace(/100%/g, 'ひゃくパーセント')
     .replace(/\+1\b/g, 'プラスいち')
     .replace(/\+44\b/g, 'プラスよんじゅうよん')
@@ -56,6 +63,8 @@ export function getSpeakerRole(speaker) {
     name.includes('罠') ||
     name.includes('警告') ||
     name.includes('偽警察') ||
+    name.includes('偽通信') ||
+    name.includes('偽キャリア') ||
     name.includes('偽サポート') ||
     name.includes('偽投資') ||
     name.includes('偽の娘') ||
@@ -66,6 +75,17 @@ export function getSpeakerRole(speaker) {
     name === 'trap'
   ) {
     return 'trap';
+  }
+  if (name.includes('公式サポート')) {
+    return 'femaleSupport';
+  }
+  if (
+    name.includes('兄') ||
+    name.includes('父') ||
+    name.includes('弟') ||
+    name.includes('夫')
+  ) {
+    return 'maleSupport';
   }
   if (name.includes('娘') || name.includes('姉') || name.includes('家族')) {
     return 'daughter';
@@ -80,9 +100,10 @@ export function getSpeakerRole(speaker) {
 }
 
 const ROLE_VOICE_KEYWORDS = {
-  narrator: ['keita', 'ichiro', 'otoya', 'hattori', 'jad', 'male', '男性', 'google 日本語'],
-  you: ['haruka', 'kyoko', 'sayaka', 'jab', 'nanami', 'google 日本語'],
-  daughter: ['ayumi', 'mayu', 'shiori', 'nanami', 'o-ren', 'oren', 'jac', 'sayaka', 'google 日本語'],
+  trap: ['ichiro', 'hattori', 'otoya', 'keita', 'daichi', 'naoki', 'male', '男性', 'google 日本語'],
+  narrator: ['keita', 'google 日本語', 'nanami', 'sayaka', 'otoya', 'hattori', 'ichiro', 'kyoko', 'male', '男性'],
+  you: ['haruka', 'nanami', 'kyoko', 'sayaka', 'jab', 'google 日本語'],
+  daughter: ['ayumi', 'mayu', 'shiori', 'sayaka', 'nanami', 'o-ren', 'oren', 'jac', 'google 日本語'],
 };
 
 const PREGENERATED_SCENE_IDS = new Set([
@@ -122,6 +143,25 @@ const PREGENERATED_SCENE_IDS = new Set([
   'ep3_end_best',
   'ep3_end_recover',
   'ep3_end_learn',
+  'ep4_01',
+  'ep4_02',
+  'ep4_03',
+  'ep4_04',
+  'ep4_05',
+  'ep4_06',
+  'ep4_07',
+  'ep4_08',
+  'ep4_09',
+  'ep4_10',
+  'ep4_scam_1',
+  'ep4_scam_2',
+  'ep4_scam_choice',
+  'ep4_family_1',
+  'ep4_official_1',
+  'ep4_official_2',
+  'ep4_end_best',
+  'ep4_end_recover',
+  'ep4_end_learn',
   'ep5_01',
   'ep5_02',
   'ep5_03',
@@ -161,21 +201,25 @@ const PREGENERATED_SCENE_IDS = new Set([
 ]);
 
 const VOICE_PROFILES_DISTINCT = {
-  narrator: { rate: 0.9, pitch: 0.96 },
+  narrator: { rate: 1.15, pitch: 1.02 },
   you: { rate: 0.87, pitch: 0.94 },
   daughter: { rate: 1.05, pitch: 1.26 },
   guide: { rate: 0.92, pitch: 1.04 },
   praise: { rate: 0.98, pitch: 1.22 },
-  trap: { rate: 0.94, pitch: 0.82 },
+  trap: { rate: 0.94, pitch: 0.78 },
+  maleSupport: { rate: 0.96, pitch: 1.04 },
+  femaleSupport: { rate: 0.96, pitch: 1.12 },
 };
 
 const VOICE_PROFILES_SINGLE = {
-  narrator: { rate: 0.9, pitch: 0.85 },
+  narrator: { rate: 1.15, pitch: 0.98 },
   you: { rate: 0.86, pitch: 1.0 },
   daughter: { rate: 1.07, pitch: 1.42 },
   guide: { rate: 0.92, pitch: 1.06 },
   praise: { rate: 0.98, pitch: 1.3 },
-  trap: { rate: 0.94, pitch: 0.76 },
+  trap: { rate: 0.94, pitch: 0.72 },
+  maleSupport: { rate: 0.96, pitch: 0.88 },
+  femaleSupport: { rate: 0.96, pitch: 1.24 },
 };
 
 /**
@@ -234,19 +278,31 @@ export function assignRoleVoices(voices) {
     return pool[0] || null;
   };
 
+  const trap = pickVoiceForRole(ROLE_VOICE_KEYWORDS.trap);
   const narrator = pickVoiceForRole(ROLE_VOICE_KEYWORDS.narrator);
   const you = pickVoiceForRole(ROLE_VOICE_KEYWORDS.you);
   const daughter = pickVoiceForRole(ROLE_VOICE_KEYWORDS.daughter);
   const guide = narrator || pool[0] || null;
   const praise = daughter || you || guide || pool[0] || null;
-  const trap = narrator || guide || pool[0] || null;
+  const trapId = getVoiceId(trap);
+  const maleKeywords = ['keita', 'otoya', 'hattori', 'ichiro', 'daichi', 'naoki', 'male', '男性'];
+  const maleSupport =
+    pool.find((v) => {
+      const id = getVoiceId(v);
+      return id !== trapId && maleKeywords.some((kw) => (v.name || '').toLowerCase().includes(kw));
+    }) ||
+    trap ||
+    narrator ||
+    pool[0] ||
+    null;
+  const femaleSupport = daughter || you || pool[0] || null;
 
   const distinctCount = new Set(
-    [narrator, you, daughter].map(getVoiceId).filter(Boolean)
+    [trap, narrator, you, daughter].map(getVoiceId).filter(Boolean)
   ).size;
 
   return {
-    roleVoices: { narrator, you, daughter, guide, praise, trap },
+    roleVoices: { narrator, you, daughter, guide, praise, trap, maleSupport, femaleSupport },
     distinctCount,
   };
 }
@@ -263,6 +319,25 @@ export function getSpeakerVoiceProfile(speaker, { hasDistinctVoices = true } = {
   const role = getSpeakerRole(speaker);
   const table = hasDistinctVoices ? VOICE_PROFILES_DISTINCT : VOICE_PROFILES_SINGLE;
   return table[role] || table.narrator;
+}
+
+/**
+ * Determine playback speed multiplier for a scenario scene.
+ * Episode 3 narration scenes play at 2x speed while dialogue/guide scenes stay at 1x.
+ * @param {Record<string, string>|null|undefined} scene
+ * @param {string} [scenarioDir]
+ * @returns {number}
+ */
+export function getScenePlaybackRate(scene, scenarioDir = '') {
+  const sceneId = (scene?.scene_id || '').trim();
+  const rawDir = (scenarioDir || '').trim().replace(/\\/g, '/');
+  const isEpisode3 = /^ep3_/i.test(sceneId) || /(?:^|\/)03\/?$/.test(rawDir);
+
+  const sceneType = (scene?.scene_type || '').trim().toLowerCase();
+  const speaker = (scene?.speaker || '').trim();
+  const isNarration = sceneType === 'narration' || speaker === 'ナレーション';
+
+  return isEpisode3 && isNarration ? 2 : 1;
 }
 
 /**
@@ -383,10 +458,12 @@ export class SpeechPlayer {
    * @param {string} sentence
    * @param {{ rate: number, pitch: number }} baseProfile
    * @param {string} role
+   * @param {number} [rateMultiplier]
    * @returns {{ rate: number, pitch: number, pauseMs: number }}
    */
-  _getSentenceIntonation(sentence, baseProfile, role) {
+  _getSentenceIntonation(sentence, baseProfile, role, rateMultiplier = 1) {
     const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+    const safeMultiplier = Number.isFinite(rateMultiplier) && rateMultiplier > 0 ? rateMultiplier : 1;
     let rateDelta = 0;
     let pitchDelta = 0;
     let pauseMs = 140;
@@ -401,20 +478,27 @@ export class SpeechPlayer {
       pauseMs = 175;
     }
 
+    const maxRate =
+      safeMultiplier > 1
+        ? Math.min(3.0, Math.max(1.45, Number((1.45 * safeMultiplier).toFixed(2))))
+        : 1.45;
+    const scaledRate = (baseProfile.rate + rateDelta) * safeMultiplier;
+    const scaledPauseMs = safeMultiplier > 1 ? Math.round(pauseMs / safeMultiplier) : pauseMs;
+
     return {
-      rate: clamp(Number((baseProfile.rate + rateDelta).toFixed(2)), 0.72, 1.45),
+      rate: clamp(Number(scaledRate.toFixed(2)), 0.72, maxRate),
       pitch: clamp(Number((baseProfile.pitch + pitchDelta).toFixed(2)), 0.55, 1.85),
-      pauseMs,
+      pauseMs: scaledPauseMs,
     };
   }
 
   /**
    * Speak the given text with role-appropriate voice, natural sentence inflection, and pauses.
    * @param {string} text
-   * @param {{ speaker?: string }} [options]
+   * @param {{ speaker?: string, rateMultiplier?: number }} [options]
    * @returns {boolean}
    */
-  speak(text, { speaker = '' } = {}) {
+  speak(text, { speaker = '', rateMultiplier = 1 } = {}) {
     if (!this._isWebSpeechSupported()) {
       this.stop();
       return false;
@@ -443,7 +527,7 @@ export class SpeechPlayer {
         return;
       }
       const chunk = sentences[index];
-      const intonation = this._getSentenceIntonation(chunk, baseProfile, role);
+      const intonation = this._getSentenceIntonation(chunk, baseProfile, role, rateMultiplier);
       const utterance = new SpeechSynthesisUtterance(chunk);
       utterance.lang = 'ja-JP';
       if (this.roleVoices[role]) {
@@ -606,19 +690,25 @@ export class SpeechPlayer {
   /**
    * Play a pre-generated audio file (e.g. AivisSpeech WAV) with optional Web Speech fallback.
    * @param {string} url
-   * @param {{ fallbackText?: string, fallbackSpeaker?: string, force?: boolean }} [options]
+   * @param {{ fallbackText?: string, fallbackSpeaker?: string, force?: boolean, playbackRate?: number }} [options]
    * @returns {boolean}
    */
-  playAudioFile(url, { fallbackText = '', fallbackSpeaker = '', force = false } = {}) {
+  playAudioFile(url, { fallbackText = '', fallbackSpeaker = '', force = false, playbackRate = 1 } = {}) {
     if (!this.enabled && !force) return false;
     this.stop();
 
+    const safeRate = Number.isFinite(playbackRate) && playbackRate > 0 ? playbackRate : 1;
+
     if (!url || typeof Audio === 'undefined' || this._missingAudioUrls.has(url)) {
-      return fallbackText ? this.speak(fallbackText, { speaker: fallbackSpeaker }) : false;
+      return fallbackText
+        ? this.speak(fallbackText, { speaker: fallbackSpeaker, rateMultiplier: safeRate })
+        : false;
     }
 
     const audio = new Audio(url);
     audio.preload = 'auto';
+    audio.defaultPlaybackRate = safeRate;
+    audio.playbackRate = safeRate;
     this._currentAudio = audio;
 
     const fallbackToSpeech = () => {
@@ -627,7 +717,7 @@ export class SpeechPlayer {
       }
       this._missingAudioUrls.add(url);
       if (fallbackText && (this.enabled || force)) {
-        this.speak(fallbackText, { speaker: fallbackSpeaker });
+        this.speak(fallbackText, { speaker: fallbackSpeaker, rateMultiplier: safeRate });
       }
     };
 
@@ -704,14 +794,16 @@ export class SpeechPlayer {
     const text = scene.text || '';
     const speaker = (scene.speaker || '').trim();
     const audioUrl = this.getSceneAudioUrl(scene, scenarioDir);
+    const playbackRate = getScenePlaybackRate(scene, scenarioDir);
     if (audioUrl) {
       return this.playAudioFile(audioUrl, {
         fallbackText: text,
         fallbackSpeaker: speaker,
         force,
+        playbackRate,
       });
     }
-    return this.speak(text, { speaker });
+    return this.speak(text, { speaker, rateMultiplier: playbackRate });
   }
 
   /**

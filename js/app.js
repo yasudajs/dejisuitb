@@ -65,6 +65,8 @@ function saveEpisodeAchievement(summary) {
     cardGoal: summary.cardGoal || 0,
     bestGovGuardCount: summary.govGuardCount || 0,
     govGuardGoal: summary.govGuardGoal || 0,
+    bestCarrierGuardCount: summary.carrierGuardCount || 0,
+    carrierGuardGoal: summary.carrierGuardGoal || 0,
     bestVoiceGuardCount: summary.voiceGuardCount || 0,
     voiceGuardGoal: summary.voiceGuardGoal || 0,
     bestInvestGuardCount: summary.investGuardCount || 0,
@@ -261,6 +263,10 @@ function renderEpisodesList() {
           src: './data/scenarios/03/tile_summary.jpg',
           alt: '第3話：市役所を装う給付金案内の通知を見て立ち止まって考える男性主人公のイラスト',
         },
+        4: {
+          src: './data/scenarios/04/tile_summary.jpg',
+          alt: '第4話：通信会社を装う未納・回線停止通知を見て立ち止まって考える青いワンピースの若い女性主人公のイラスト',
+        },
         5: {
           src: './data/scenarios/05/tile_summary.jpg',
           alt: '第5話：偽警察官のビデオ通話を見て驚く女性主人公のイラスト',
@@ -316,6 +322,7 @@ function renderEpisodesList() {
         const epIdStr = String(ep.episode_id || '').trim();
         const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
         const isGovGuardEp = ach.rewardMode === 'govGuard' || epIdStr === '3';
+        const isCarrierGuardEp = ach.rewardMode === 'carrierGuard' || epIdStr === '4';
         const isDialEp = ach.rewardMode === 'dial9110' || epIdStr === '5';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
         const isVoiceGuardEp = ach.rewardMode === 'voiceGuard' || epIdStr === '11';
@@ -338,6 +345,13 @@ function renderEpisodesList() {
             );
             achBar.appendChild(
               el('span', 'achievement-pill achievement-pill-gov-cert', '🏅 市民防犯認定証')
+            );
+          } else if (isCarrierGuardEp) {
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-carrier', '📶 黄金の安心回線シールド')
+            );
+            achBar.appendChild(
+              el('span', 'achievement-pill achievement-pill-carrier-cert', '🏅 通信安心マイスター認定証')
             );
           } else if (isVoiceGuardEp) {
             achBar.appendChild(
@@ -422,6 +436,15 @@ function renderEpisodesList() {
                 'span',
                 'achievement-pill achievement-pill-gov-partial',
                 `🏛️ 公式確認スタンプ（${ach.bestGovGuardCount}/${govGuardGoal}）`
+              )
+            );
+          } else if (isCarrierGuardEp && ach.bestCarrierGuardCount > 0) {
+            const carrierGuardGoal = ach.carrierGuardGoal || 5;
+            achBar.appendChild(
+              el(
+                'span',
+                'achievement-pill achievement-pill-carrier-partial',
+                `📶 安心回線パーツ（${ach.bestCarrierGuardCount}/${carrierGuardGoal}）`
               )
             );
           } else if (isVoiceGuardEp && ach.bestVoiceGuardCount > 0) {

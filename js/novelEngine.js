@@ -53,6 +53,12 @@ const PERFECT_CLEAR_AUDIO_EP3 = {
     'あっぱれ！全問正解です！４つの公式確認スタンプがすべて揃い、黄金の公式確認印と、市民防犯マイスター認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP4 = {
+  audio: './data/scenarios/04/perfect_clear_ep4.wav',
+  speech:
+    'あっぱれ！全問正解です！５つの安心回線パーツがすべて揃い、黄金の安心回線シールドと、通信安心マイスター認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP10 = {
   audio: './data/scenarios/10/perfect_clear_ep10.wav',
   speech:
@@ -93,6 +99,7 @@ const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
 const SHOP_CHECK_STAMPS = ['価格', '表記', '支払', '会社', '相談'];
 const CARD_SHIELD_PARTS = ['発信元', '急かし', 'URL', '裏面確認', '窓口電話'];
 const GOV_GUARD_PARTS = ['海外番号', '急かし罠', '偽URL', '公式確認'];
+const CARRIER_GUARD_PARTS = ['海外番号', '停止急かし', '偽URL', 'リンク拒否', '公式確認'];
 const VOICE_GUARD_PARTS = ['番号確認', '急かし見破り', '口止め拒否', '別経路確認', '窓口相談'];
 const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
@@ -124,6 +131,15 @@ export function isCardEpisode(episode) {
  */
 export function isGovGuardEpisode(episode) {
   return String(episode?.episode_id || '').trim() === '3';
+}
+
+/**
+ * Check whether an episode uses the Episode 4 carrier-guard mechanic.
+ * @param {Record<string, string>|null|undefined} episode
+ * @returns {boolean}
+ */
+export function isCarrierGuardEpisode(episode) {
+  return String(episode?.episode_id || '').trim() === '4';
 }
 
 /**
@@ -198,6 +214,7 @@ export function getEpisodeRewardMode(episode) {
   if (isAppleEpisode(episode)) return 'apple';
   if (isCardEpisode(episode)) return 'cardShield';
   if (isGovGuardEpisode(episode)) return 'govGuard';
+  if (isCarrierGuardEpisode(episode)) return 'carrierGuard';
   if (isDialEpisode(episode)) return 'dial9110';
   if (isShopEpisode(episode)) return 'shop188';
   if (isVoiceGuardEpisode(episode)) return 'voiceGuard';
@@ -864,6 +881,135 @@ function createGoldenGovGuardSvg() {
   });
 
   // Verification checkmark badge
+  const badge = document.createElementNS(svgNS, 'circle');
+  badge.setAttribute('cx', '106');
+  badge.setAttribute('cy', '104');
+  badge.setAttribute('r', '14');
+  badge.setAttribute('fill', '#16a34a');
+  badge.setAttribute('stroke', '#ffffff');
+  badge.setAttribute('stroke-width', '2.5');
+  svg.appendChild(badge);
+
+  const check = document.createElementNS(svgNS, 'path');
+  check.setAttribute('d', 'M99 104 L104 109 L113 99');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', '#ffffff');
+  check.setAttribute('stroke-width', '3.5');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(check);
+
+  [
+    'M22 34 L24.5 40.5 L31 43 L24.5 45.5 L22 52 L19.5 45.5 L13 43 L19.5 40.5 Z',
+    'M138 34 L140.5 40.5 L147 43 L140.5 45.5 L138 52 L135.5 45.5 L129 43 L135.5 40.5 Z',
+  ].forEach((d) => {
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', d);
+    star.setAttribute('fill', '#fef08a');
+    star.setAttribute('stroke', '#b45309');
+    star.setAttribute('stroke-width', '1.1');
+    svg.appendChild(star);
+  });
+
+  return svg;
+}
+
+/**
+ * Create the Episode 4 Golden Carrier Safe-Line Shield SVG emblem.
+ * @returns {SVGSVGElement}
+ */
+function createGoldenCarrierGuardSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 160 160');
+  svg.setAttribute('class', 'carrier-shield-svg');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const defs = document.createElementNS(svgNS, 'defs');
+  const outerGrad = document.createElementNS(svgNS, 'linearGradient');
+  outerGrad.setAttribute('id', 'carrierShieldGrad');
+  outerGrad.setAttribute('x1', '0%');
+  outerGrad.setAttribute('y1', '0%');
+  outerGrad.setAttribute('x2', '100%');
+  outerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#fef08a'],
+    ['50%', '#f59e0b'],
+    ['100%', '#b45309'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    outerGrad.appendChild(stop);
+  });
+
+  const innerGrad = document.createElementNS(svgNS, 'linearGradient');
+  innerGrad.setAttribute('id', 'carrierInnerGrad');
+  innerGrad.setAttribute('x1', '0%');
+  innerGrad.setAttribute('y1', '0%');
+  innerGrad.setAttribute('x2', '100%');
+  innerGrad.setAttribute('y2', '100%');
+  [
+    ['0%', '#38bdf8'],
+    ['55%', '#0284c7'],
+    ['100%', '#075985'],
+  ].forEach(([offset, color]) => {
+    const stop = document.createElementNS(svgNS, 'stop');
+    stop.setAttribute('offset', offset);
+    stop.setAttribute('stop-color', color);
+    innerGrad.appendChild(stop);
+  });
+
+  defs.appendChild(outerGrad);
+  defs.appendChild(innerGrad);
+  svg.appendChild(defs);
+
+  const aura = document.createElementNS(svgNS, 'circle');
+  aura.setAttribute('cx', '80');
+  aura.setAttribute('cy', '80');
+  aura.setAttribute('r', '66');
+  aura.setAttribute('fill', 'rgba(56, 189, 248, 0.22)');
+  svg.appendChild(aura);
+
+  const outerShield = document.createElementNS(svgNS, 'path');
+  outerShield.setAttribute(
+    'd',
+    'M80 16 L132 33 V74 C132 108 109 133 80 146 C51 133 28 108 28 74 V33 Z'
+  );
+  outerShield.setAttribute('fill', 'url(#carrierShieldGrad)');
+  outerShield.setAttribute('stroke', '#78350f');
+  outerShield.setAttribute('stroke-width', '3.5');
+  svg.appendChild(outerShield);
+
+  const innerShield = document.createElementNS(svgNS, 'path');
+  innerShield.setAttribute(
+    'd',
+    'M80 26 L122 40 V74 C122 102 103 123 80 135 C57 123 38 102 38 74 V40 Z'
+  );
+  innerShield.setAttribute('fill', 'url(#carrierInnerGrad)');
+  innerShield.setAttribute('stroke', '#fef08a');
+  innerShield.setAttribute('stroke-width', '2');
+  svg.appendChild(innerShield);
+
+  // 5 rising full-strength smartphone signal bars
+  [
+    [52, 86, 14],
+    [62, 79, 21],
+    [72, 72, 28],
+    [82, 65, 35],
+    [92, 58, 42],
+  ].forEach(([x, y, h]) => {
+    const bar = document.createElementNS(svgNS, 'rect');
+    bar.setAttribute('x', String(x));
+    bar.setAttribute('y', String(y));
+    bar.setAttribute('width', '7');
+    bar.setAttribute('height', String(h));
+    bar.setAttribute('rx', '2');
+    bar.setAttribute('fill', '#fef08a');
+    svg.appendChild(bar);
+  });
+
+  // Green checkmark badge
   const badge = document.createElementNS(svgNS, 'circle');
   badge.setAttribute('cx', '106');
   badge.setAttribute('cy', '104');
@@ -1904,6 +2050,9 @@ export class NovelEngine {
       isGovGuardMode,
       earnedGovGuardIds,
       govGuardParts,
+      isCarrierGuardMode,
+      earnedCarrierGuardIds,
+      carrierGuardParts,
       isVoiceGuardMode,
       earnedVoiceGuardIds,
       voiceGuardParts,
@@ -1935,6 +2084,9 @@ export class NovelEngine {
     const hasAllGovGuard =
       !isGovGuardMode ||
       earnedGovGuardIds.size >= (govGuardParts?.length || GOV_GUARD_PARTS.length);
+    const hasAllCarrierGuard =
+      !isCarrierGuardMode ||
+      earnedCarrierGuardIds.size >= (carrierGuardParts?.length || CARRIER_GUARD_PARTS.length);
     const hasAllVoiceGuard =
       !isVoiceGuardMode ||
       earnedVoiceGuardIds.size >= (voiceGuardParts?.length || VOICE_GUARD_PARTS.length);
@@ -1958,6 +2110,7 @@ export class NovelEngine {
       hasAllShop &&
       hasAllCard &&
       hasAllGovGuard &&
+      hasAllCarrierGuard &&
       hasAllVoiceGuard &&
       hasAllInvestGuard &&
       hasAllSupportGuard &&
@@ -2031,6 +2184,7 @@ export class NovelEngine {
       const appleMode = rewardMode === 'apple';
       const cardMode = rewardMode === 'cardShield';
       const govGuardMode = rewardMode === 'govGuard';
+      const carrierGuardMode = rewardMode === 'carrierGuard';
       const dialMode = rewardMode === 'dial9110';
       const shopMode = rewardMode === 'shop188';
       const voiceGuardMode = rewardMode === 'voiceGuard';
@@ -2068,6 +2222,10 @@ export class NovelEngine {
         govGuardParts: GOV_GUARD_PARTS,
         earnedGovGuardIds: new Set(),
         latestGovGuardGain: false,
+        isCarrierGuardMode: carrierGuardMode,
+        carrierGuardParts: CARRIER_GUARD_PARTS,
+        earnedCarrierGuardIds: new Set(),
+        latestCarrierGuardGain: false,
         isDialMode: dialMode,
         dialParts: DIAL_9110_PARTS,
         earnedDialIds: new Set(),
@@ -2251,6 +2409,18 @@ export class NovelEngine {
       gainedGovGuard = true;
     }
 
+    let gainedCarrierGuard = false;
+    const carrierGuardGoal = this.state.carrierGuardParts?.length || CARRIER_GUARD_PARTS.length;
+    if (
+      meta.carrierGuardKey &&
+      this.state.isCarrierGuardMode &&
+      !this.state.earnedCarrierGuardIds.has(meta.carrierGuardKey) &&
+      this.state.earnedCarrierGuardIds.size < carrierGuardGoal
+    ) {
+      this.state.earnedCarrierGuardIds.add(meta.carrierGuardKey);
+      gainedCarrierGuard = true;
+    }
+
     let gainedDial = false;
     const dialGoal = this.state.dialParts?.length || DIAL_9110_PARTS.length;
     if (
@@ -2347,6 +2517,7 @@ export class NovelEngine {
     this.state.latestAppleGain = gainedApple;
     this.state.latestCardGain = gainedCard;
     this.state.latestGovGuardGain = gainedGovGuard;
+    this.state.latestCarrierGuardGain = gainedCarrierGuard;
     this.state.latestDialGain = gainedDial;
     this.state.latestShopGain = gainedShop;
     this.state.latestVoiceGuardGain = gainedVoiceGuard;
@@ -2479,6 +2650,9 @@ export class NovelEngine {
     const showGovGuardHud =
       this.state.isGovGuardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
+    const showCarrierGuardHud =
+      this.state.isCarrierGuardMode &&
+      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
     const showVoiceGuardHud =
       this.state.isVoiceGuardMode &&
       (scene.scene_type === 'sms' || scene.scene_type === 'choice');
@@ -2503,6 +2677,9 @@ export class NovelEngine {
     } else if (showGovGuardHud) {
       stage.appendChild(this.renderGovGuardHud());
       this.state.latestGovGuardGain = false;
+    } else if (showCarrierGuardHud) {
+      stage.appendChild(this.renderCarrierGuardHud());
+      this.state.latestCarrierGuardGain = false;
     } else if (showVoiceGuardHud) {
       stage.appendChild(this.renderVoiceGuardHud());
       this.state.latestVoiceGuardGain = false;
@@ -2732,6 +2909,16 @@ export class NovelEngine {
             `🏛️ 公式確認スタンプ【${partLabel}】を獲得！（現在 ${this.state.earnedGovGuardIds.size} / ${govGoal} 印）`
           )
         );
+      } else if (this.state.activeClueFeedback.gainedCarrierGuard) {
+        const carrierGoal = (this.state.carrierGuardParts || CARRIER_GUARD_PARTS).length;
+        const partLabel = this.state.activeClueFeedback.gainedCarrierGuardPart || '';
+        fb.appendChild(
+          el(
+            'div',
+            'clue-carrier-badge',
+            `📶 安心回線パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedCarrierGuardIds.size} / ${carrierGoal} パーツ）`
+          )
+        );
       } else if (this.state.activeClueFeedback.gainedShop) {
         const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
         const stampLabel = this.state.activeClueFeedback.gainedShopStamp || '';
@@ -2867,6 +3054,8 @@ export class NovelEngine {
           let gainedCardPart = '';
           let gainedGovGuard = false;
           let gainedGovGuardPart = '';
+          let gainedCarrierGuard = false;
+          let gainedCarrierGuardPart = '';
           let gainedDial = false;
           let gainedDialChar = '';
           let gainedShop = false;
@@ -2883,6 +3072,7 @@ export class NovelEngine {
           let gainedPinGuardPart = '';
           const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
           const govGuardParts = this.state.govGuardParts || GOV_GUARD_PARTS;
+          const carrierGuardParts = this.state.carrierGuardParts || CARRIER_GUARD_PARTS;
           const dialParts = this.state.dialParts || DIAL_9110_PARTS;
           const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
           const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
@@ -2924,6 +3114,20 @@ export class NovelEngine {
               this.state.latestGovGuardGain = true;
             } else {
               this.state.latestGovGuardGain = false;
+            }
+          } else if (isNewClue && this.state.isCarrierGuardMode) {
+            const carrierGuardKey = `clue::${clueKey}`;
+            if (
+              !this.state.earnedCarrierGuardIds.has(carrierGuardKey) &&
+              this.state.earnedCarrierGuardIds.size < carrierGuardParts.length
+            ) {
+              const partIdx = this.state.earnedCarrierGuardIds.size;
+              this.state.earnedCarrierGuardIds.add(carrierGuardKey);
+              gainedCarrierGuard = true;
+              gainedCarrierGuardPart = carrierGuardParts[partIdx] || '';
+              this.state.latestCarrierGuardGain = true;
+            } else {
+              this.state.latestCarrierGuardGain = false;
             }
           } else if (isNewClue && this.state.isDialMode) {
             const dialKey = `clue::${clueKey}`;
@@ -3048,6 +3252,8 @@ export class NovelEngine {
             gainedCardPart,
             gainedGovGuard,
             gainedGovGuardPart,
+            gainedCarrierGuard,
+            gainedCarrierGuardPart,
             gainedDial,
             gainedDialChar,
             gainedShop,
@@ -3325,6 +3531,58 @@ export class NovelEngine {
         'p',
         'gov-hud-note',
         '1問正解するごとに公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】を獲得！全問正解で『黄金の公式確認印』＆『市民防犯マイスター認定証』が授与されます。'
+      )
+    );
+
+    return hud;
+  }
+
+  /**
+   * Render Episode 4 carrier-guard parts HUD bar.
+   * @returns {HTMLElement}
+   */
+  renderCarrierGuardHud() {
+    const carrierGuardParts = this.state.carrierGuardParts || CARRIER_GUARD_PARTS;
+    const goalCount = carrierGuardParts.length;
+    const earnedCount = Math.min(goalCount, this.state.earnedCarrierGuardIds.size);
+    const isComplete = earnedCount >= goalCount;
+
+    const hud = el('div', 'carrier-hud-bar');
+    const top = el('div', 'carrier-hud-top');
+    top.appendChild(el('span', 'carrier-hud-label', '📶 安心回線チェック'));
+    top.appendChild(
+      el(
+        'span',
+        `carrier-hud-count ${isComplete ? 'is-complete' : ''}`,
+        isComplete ? '📶 5パーツ揃いました！' : `${earnedCount} / ${goalCount} パーツ`
+      )
+    );
+    hud.appendChild(top);
+
+    const slots = el('div', 'carrier-slots');
+    slots.setAttribute('role', 'img');
+    slots.setAttribute(
+      'aria-label',
+      `安心回線パーツ ${earnedCount}個 / 全${goalCount}個`
+    );
+    carrierGuardParts.forEach((label, idx) => {
+      const isEarned = idx < earnedCount;
+      const isNewest = this.state.latestCarrierGuardGain && idx === earnedCount - 1;
+      const slot = el(
+        'span',
+        `carrier-slot ${isEarned ? 'is-earned' : 'is-empty'}${isNewest ? ' is-newly-earned' : ''}`,
+        isEarned ? `✓ ${label}` : label
+      );
+      slot.setAttribute('aria-hidden', 'true');
+      slots.appendChild(slot);
+    });
+    hud.appendChild(slots);
+
+    hud.appendChild(
+      el(
+        'p',
+        'carrier-hud-note',
+        '1問正解するごとに安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】を獲得！全問正解で『黄金の安心回線シールド』＆『通信安心マイスター認定証』が授与されます。'
       )
     );
 
@@ -3687,6 +3945,21 @@ export class NovelEngine {
     const govGuardCount =
       this.state.earnedGovGuardIds.size + (gainedGovGuard ? 1 : 0);
 
+    const carrierGuardParts = this.state.carrierGuardParts || CARRIER_GUARD_PARTS;
+    const carrierGuardGoal = carrierGuardParts.length;
+    const carrierGuardKey =
+      isCorrect && this.state.isCarrierGuardMode ? `choice::${scene.scene_id}` : null;
+    const gainedCarrierGuard = Boolean(
+      carrierGuardKey &&
+        !this.state.earnedCarrierGuardIds.has(carrierGuardKey) &&
+        this.state.earnedCarrierGuardIds.size < carrierGuardGoal
+    );
+    const gainedCarrierGuardPart = gainedCarrierGuard
+      ? carrierGuardParts[this.state.earnedCarrierGuardIds.size] || ''
+      : '';
+    const carrierGuardCount =
+      this.state.earnedCarrierGuardIds.size + (gainedCarrierGuard ? 1 : 0);
+
     const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
     const voiceGuardGoal = voiceGuardParts.length;
     const voiceGuardKey =
@@ -3779,6 +4052,11 @@ export class NovelEngine {
       gainedGovGuardPart,
       govGuardCount,
       govGuardGoal,
+      carrierGuardKey,
+      gainedCarrierGuard,
+      gainedCarrierGuardPart,
+      carrierGuardCount,
+      carrierGuardGoal,
       voiceGuardKey,
       gainedVoiceGuard,
       gainedVoiceGuardPart,
@@ -3879,6 +4157,12 @@ export class NovelEngine {
           ? `🏛️ 最後の公式確認スタンプ【${fb.gainedGovGuardPart}】を獲得！4つすべて揃いました！`
           : `🏛️ 公式確認スタンプ【${fb.gainedGovGuardPart}】を獲得！（現在 ${fb.govGuardCount} / ${fb.govGuardGoal} 印）`;
       card.appendChild(el('div', 'choice-callout-gov-gain', govGainText));
+    } else if (fb.gainedCarrierGuard) {
+      const carrierGainText =
+        fb.carrierGuardCount >= fb.carrierGuardGoal
+          ? `📶 最後の安心回線パーツ【${fb.gainedCarrierGuardPart}】を獲得！5つすべて揃いました！`
+          : `📶 安心回線パーツ【${fb.gainedCarrierGuardPart}】を獲得！（現在 ${fb.carrierGuardCount} / ${fb.carrierGuardGoal} パーツ）`;
+      card.appendChild(el('div', 'choice-callout-carrier-gain', carrierGainText));
     } else if (fb.gainedShop) {
       const shopGainText =
         fb.shopCount >= fb.shopGoal
@@ -3929,6 +4213,7 @@ export class NovelEngine {
         appleKey: fb.appleKey,
         cardKey: fb.cardKey,
         govGuardKey: fb.govGuardKey,
+        carrierGuardKey: fb.carrierGuardKey,
         dialKey: fb.dialKey,
         shopKey: fb.shopKey,
         voiceGuardKey: fb.voiceGuardKey,
@@ -3956,6 +4241,7 @@ export class NovelEngine {
     appleCount,
     cardCount,
     govGuardCount,
+    carrierGuardCount,
     dialCount,
     shopCount,
     voiceGuardCount,
@@ -3969,6 +4255,7 @@ export class NovelEngine {
   }) {
     const isCardMode = Boolean(this.state.isCardMode);
     const isGovGuardMode = Boolean(this.state.isGovGuardMode);
+    const isCarrierGuardMode = Boolean(this.state.isCarrierGuardMode);
     const isDialMode = Boolean(this.state.isDialMode);
     const isShopMode = Boolean(this.state.isShopMode);
     const isVoiceGuardMode = Boolean(this.state.isVoiceGuardMode);
@@ -3978,6 +4265,7 @@ export class NovelEngine {
     const isPinGuardMode = Boolean(this.state.isPinGuardMode);
     const isEp2 = isCardMode || String(episode?.episode_id || '').trim() === '2';
     const isEp3 = isGovGuardMode || String(episode?.episode_id || '').trim() === '3';
+    const isEp4 = isCarrierGuardMode || String(episode?.episode_id || '').trim() === '4';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
     const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
@@ -4001,7 +4289,9 @@ export class NovelEngine {
                   ? PERFECT_CLEAR_AUDIO_EP5
                   : isEp3
                     ? PERFECT_CLEAR_AUDIO_EP3
-                    : isEp2
+                    : isEp4
+                      ? PERFECT_CLEAR_AUDIO_EP4
+                      : isEp2
                       ? PERFECT_CLEAR_AUDIO_EP2
                       : PERFECT_CLEAR_AUDIO;
 
@@ -4020,6 +4310,8 @@ export class NovelEngine {
               ? '🎊 全問正解！カード安心見守りマスター認定！ 🎊'
               : isGovGuardMode
                 ? '🎊 全問正解！市民防犯マイスター認定！ 🎊'
+                : isCarrierGuardMode
+                  ? '🎊 全問正解！通信安心マイスター認定！ 🎊'
               : isVoiceGuardMode
                 ? '🎊 全問正解！本人確認マスター認定！ 🎊'
                 : isInvestGuardMode
@@ -4170,6 +4462,51 @@ export class NovelEngine {
           'p',
           'gov-shield-caption',
           '4つの公式確認スタンプ【海外番号・急かし罠・偽URL・公式確認】が揃い、行政なりすましを見抜く『黄金の公式確認印』が授与されました！'
+        )
+      );
+    } else if (isCarrierGuardMode) {
+      // Stage 1 (Ep 4): 5 Carrier Guard Parts -> Golden Safe-Line Shield
+      stage1 = el('div', 'perfect-stage-card carrier-shield-stage');
+      stage1.id = 'stage-golden-carrier-shield';
+      stage1.appendChild(el('span', 'stage-badge', '📶 第一段：黄金の安心回線シールド 📶'));
+
+      const chamber = el('div', 'carrier-transform-chamber');
+      const cluster = el('div', 'carrier-parts-cluster');
+      const row = el('div', 'carrier-parts-row');
+      const carrierGuardParts = this.state.carrierGuardParts || CARRIER_GUARD_PARTS;
+      const shownCount = Math.max(carrierGuardParts.length, carrierGuardCount || 0);
+      carrierGuardParts.slice(0, shownCount).forEach((label, idx) => {
+        const partTile = el('span', 'cluster-carrier-part', `✓ ${label}`);
+        partTile.style.setProperty('--carrier-part-idx', String(idx));
+        row.appendChild(partTile);
+      });
+      cluster.appendChild(row);
+      cluster.appendChild(
+        el('p', 'cluster-status', '5つの安心回線パーツが黄金の防衛シールドに昇華した…！')
+      );
+      chamber.appendChild(cluster);
+
+      const emblem = el('div', 'carrier-shield-emblem');
+      const rays = el('div', 'carrier-rays');
+      rays.setAttribute('aria-hidden', 'true');
+      emblem.appendChild(rays);
+
+      const sparkleLayer = el('div', 'sparkle-layer');
+      sparkleLayer.setAttribute('aria-hidden', 'true');
+      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
+        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
+      });
+      emblem.appendChild(sparkleLayer);
+      emblem.appendChild(createGoldenCarrierGuardSvg());
+      emblem.appendChild(el('span', 'carrier-badge-tag', '📶 黄金の安心回線シールド 📶'));
+      chamber.appendChild(emblem);
+
+      stage1.appendChild(chamber);
+      stage1.appendChild(
+        el(
+          'p',
+          'carrier-shield-caption',
+          '5つの安心回線パーツ【海外番号・停止急かし・偽URL・リンク拒否・公式確認】が揃い、通信会社なりすましを見抜く『黄金の安心回線シールド』が授与されました！'
         )
       );
     } else if (isVoiceGuardMode) {
@@ -4587,6 +4924,37 @@ export class NovelEngine {
       certBody.appendChild(certInner);
       cert.appendChild(certBody);
       stage2.appendChild(cert);
+    } else if (isCarrierGuardMode) {
+      stage2 = el('div', 'perfect-stage-card carrier-cert-stage');
+      stage2.id = 'stage-carrier-certificate';
+      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：通信安心マイスター認定証'));
+
+      const cert = el('div', 'carrier-certificate');
+      const certBody = el('div', 'carrier-cert-body');
+      const certInner = el('div', 'carrier-cert-inner');
+      certInner.appendChild(el('div', 'cert-crest', '📶'));
+      certInner.appendChild(el('p', 'carrier-cert-kicker', 'スマホのもしも帖 通信安全室'));
+      certInner.appendChild(el('h3', 'carrier-cert-heading', '認 定 証'));
+      certInner.appendChild(el('p', 'carrier-cert-ribbon', '通信安心マイスター（回線停止詐欺対策）'));
+      certInner.appendChild(
+        el(
+          'p',
+          'carrier-cert-text',
+          'あなたは第4話「明日、スマホが止まる？」において、通信会社を名乗る未納通知や「明日正午に回線停止」という急かし・不審なURLに惑わされず、公式キャリアマイページや正規窓口で事実を確認しました。その冷静な判断力を称え、通信安心マイスターとして認定します。'
+        )
+      );
+      if (totalClues > 0 && discoveredCount >= totalClues) {
+        certInner.appendChild(
+          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
+        );
+      }
+      const certFooter = el('div', 'carrier-cert-footer');
+      certFooter.appendChild(el('span', 'carrier-cert-signer', 'スマホのもしも帖 通信安全室'));
+      certFooter.appendChild(el('span', 'carrier-cert-hanko', '通信安心印'));
+      certInner.appendChild(certFooter);
+      certBody.appendChild(certInner);
+      cert.appendChild(certBody);
+      stage2.appendChild(cert);
     } else if (isVoiceGuardMode) {
       stage2 = el('div', 'perfect-stage-card voice-cert-stage');
       stage2.id = 'stage-voice-certificate';
@@ -4858,6 +5226,8 @@ export class NovelEngine {
             ? '🔁 黄金のシールド＆認定証の演出をもういちど見る'
             : isGovGuardMode
               ? '🔁 黄金の確認印＆認定証の演出をもういちど見る'
+              : isCarrierGuardMode
+                ? '🔁 黄金の安心回線シールド＆認定証の演出をもういちど見る'
             : isVoiceGuardMode
               ? '🔁 黄金のボイスガード＆認定証の演出をもういちど見る'
               : isInvestGuardMode
@@ -4893,6 +5263,8 @@ export class NovelEngine {
     const cardCount = Math.min(cardGoal, this.state.earnedCardIds.size);
     const govGuardGoal = (this.state.govGuardParts || GOV_GUARD_PARTS).length;
     const govGuardCount = Math.min(govGuardGoal, this.state.earnedGovGuardIds.size);
+    const carrierGuardGoal = (this.state.carrierGuardParts || CARRIER_GUARD_PARTS).length;
+    const carrierGuardCount = Math.min(carrierGuardGoal, this.state.earnedCarrierGuardIds.size);
     const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
     const dialCount = Math.min(dialGoal, this.state.earnedDialIds.size);
     const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
@@ -4917,6 +5289,8 @@ export class NovelEngine {
       cardGoal: this.state.isCardMode ? cardGoal : 0,
       govGuardCount,
       govGuardGoal: this.state.isGovGuardMode ? govGuardGoal : 0,
+      carrierGuardCount,
+      carrierGuardGoal: this.state.isCarrierGuardMode ? carrierGuardGoal : 0,
       dialCount,
       dialGoal: this.state.isDialMode ? dialGoal : 0,
       shopCount,
@@ -4952,6 +5326,7 @@ export class NovelEngine {
           appleCount,
           cardCount,
           govGuardCount,
+    carrierGuardCount,
           dialCount,
           shopCount,
           voiceGuardCount,
@@ -5010,6 +5385,29 @@ export class NovelEngine {
         )
       );
       card.appendChild(govBox);
+    } else if (this.state.isCarrierGuardMode) {
+      const earnedLabels = (this.state.carrierGuardParts || CARRIER_GUARD_PARTS)
+        .slice(0, carrierGuardCount)
+        .map((l) => `【${l}】`)
+        .join('');
+      const carrierBox = el('div', 'carrier-result-summary');
+      carrierBox.appendChild(
+        el(
+          'p',
+          'carrier-result-count',
+          carrierGuardCount > 0
+            ? `📶 今回集めた安心回線パーツ：${carrierGuardCount} / ${carrierGuardGoal} パーツ（${earnedLabels}）`
+            : `📶 今回集めた安心回線パーツ：0 / ${carrierGuardGoal} パーツ`
+        )
+      );
+      carrierBox.appendChild(
+        el(
+          'p',
+          'carrier-result-hint',
+          '安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】の5つをすべて集めて全問正解すると、『黄金の安心回線シールド』と『通信安心マイスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+        )
+      );
+      card.appendChild(carrierBox);
     } else if (this.state.isVoiceGuardMode) {
       const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
         .slice(0, voiceGuardCount)
@@ -5382,6 +5780,36 @@ export class NovelEngine {
         )
       );
       scoreGrid.appendChild(govMetric);
+    } else if (this.state.isCarrierGuardMode) {
+      const earnedLabels = (this.state.carrierGuardParts || CARRIER_GUARD_PARTS)
+        .slice(0, carrierGuardCount)
+        .join('・');
+      const carrierMetric = el(
+        'div',
+        `score-metric-box ${isPerfectClear ? 'is-carrier-master' : 'is-caution'}`
+      );
+      carrierMetric.appendChild(el('span', 'metric-label', '安心回線パーツ'));
+      carrierMetric.appendChild(
+        el(
+          'strong',
+          'metric-value',
+          isPerfectClear
+            ? '📶 黄金の安心回線シールド'
+            : carrierGuardCount > 0
+              ? `${earnedLabels}（${carrierGuardCount} / ${carrierGuardGoal}）`
+              : `0 / ${carrierGuardGoal} パーツ`
+        )
+      );
+      carrierMetric.appendChild(
+        el(
+          'span',
+          'metric-note',
+          isPerfectClear
+            ? '通信安心マイスター認定証を授与！'
+            : '全問正解で黄金のシールド＆認定証'
+        )
+      );
+      scoreGrid.appendChild(carrierMetric);
     } else if (this.state.isVoiceGuardMode) {
       const earnedLabels = (this.state.voiceGuardParts || VOICE_GUARD_PARTS)
         .slice(0, voiceGuardCount)
