@@ -47,6 +47,12 @@ const PERFECT_CLEAR_AUDIO_EP6 = {
     'あっぱれ！全問正解です！いつつの合言葉パーツがすべて揃い、黄金の合言葉キーと、家族の絆、見守り認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP7 = {
+  audio: './data/scenarios/07/perfect_clear_ep7.wav',
+  speech:
+    'あっぱれ！全問正解です！いつつの見守りガードがすべて揃い、黄金のハートガードと、安心見守り認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP2 = {
   audio: '',
   speech:
@@ -111,6 +117,7 @@ const VOICE_GUARD_PARTS = ['番号確認', '急かし見破り', '口止め拒�
 const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
 const ROMANCE_GUARD_PARTS = ['面識確認', '税関の罠', '送金拒否', '冷静判断', '窓口相談'];
+const EP7_ROMANCE_GUARD_PARTS = ['面識なし', '海外トラブル', '送金と口止め', '冷静ストップ', '第三者相談'];
 const PIN_GUARD_PARTS = ['発信元', 'カード死守', '暗証厳守', '通話遮断', '110確認'];
 
 /**
@@ -209,7 +216,8 @@ export function isSupportGuardEpisode(episode) {
  * @returns {boolean}
  */
 export function isRomanceGuardEpisode(episode) {
-  return String(episode?.episode_id || '').trim() === '14';
+  const id = String(episode?.episode_id || '').trim();
+  return id === '7' || id === '14';
 }
 
 /**
@@ -2412,7 +2420,10 @@ export class NovelEngine {
         earnedSupportGuardIds: new Set(),
         latestSupportGuardGain: false,
         isRomanceGuardMode: romanceGuardMode,
-        romanceGuardParts: ROMANCE_GUARD_PARTS,
+        romanceGuardParts:
+          String(episode?.episode_id || '').trim() === '7'
+            ? EP7_ROMANCE_GUARD_PARTS
+            : ROMANCE_GUARD_PARTS,
         earnedRomanceGuardIds: new Set(),
         latestRomanceGuardGain: false,
         isPinGuardMode: pinGuardMode,
@@ -4565,11 +4576,12 @@ export class NovelEngine {
     const isEp4 = isCarrierGuardMode || String(episode?.episode_id || '').trim() === '4';
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp6 = isFamilyGuardMode || String(episode?.episode_id || '').trim() === '6';
+    const isEp7 = String(episode?.episode_id || '').trim() === '7';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
     const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
     const isEp12 = isInvestGuardMode || String(episode?.episode_id || '').trim() === '12';
     const isEp13 = isSupportGuardMode || String(episode?.episode_id || '').trim() === '13';
-    const isEp14 = isRomanceGuardMode || String(episode?.episode_id || '').trim() === '14';
+    const isEp14 = String(episode?.episode_id || '').trim() === '14';
     const isEp15 = isPinGuardMode || String(episode?.episode_id || '').trim() === '15';
     const clearAudio = isEp15
       ? PERFECT_CLEAR_AUDIO_EP15
@@ -4583,17 +4595,19 @@ export class NovelEngine {
               ? PERFECT_CLEAR_AUDIO_EP11
               : isEp10
                 ? PERFECT_CLEAR_AUDIO_EP10
-                : isEp5
-                  ? PERFECT_CLEAR_AUDIO_EP5
-                  : isEp6
-                    ? PERFECT_CLEAR_AUDIO_EP6
-                    : isEp3
-                    ? PERFECT_CLEAR_AUDIO_EP3
-                    : isEp4
-                      ? PERFECT_CLEAR_AUDIO_EP4
-                      : isEp2
-                      ? PERFECT_CLEAR_AUDIO_EP2
-                      : PERFECT_CLEAR_AUDIO;
+                : isEp7
+                  ? PERFECT_CLEAR_AUDIO_EP7
+                  : isEp5
+                    ? PERFECT_CLEAR_AUDIO_EP5
+                    : isEp6
+                      ? PERFECT_CLEAR_AUDIO_EP6
+                      : isEp3
+                      ? PERFECT_CLEAR_AUDIO_EP3
+                      : isEp4
+                        ? PERFECT_CLEAR_AUDIO_EP4
+                        : isEp2
+                        ? PERFECT_CLEAR_AUDIO_EP2
+                        : PERFECT_CLEAR_AUDIO;
 
     const showcase = el('section', 'perfect-clear-showcase');
     showcase.setAttribute('aria-label', '全問正解の特別表彰');
@@ -5033,7 +5047,7 @@ export class NovelEngine {
         el(
           'p',
           'romance-guard-caption',
-          '5つの見守りガード【面識確認・税関の罠・送金拒否・冷静判断・窓口相談】が揃い、大切な資産と心を守る『黄金のハートガード』が完成しました！'
+          `5つの見守りガード【${romanceGuardParts.join('・')}】が揃い、大切な資産と心を守る『黄金のハートガード』が完成しました！`
         )
       );
     } else if (isPinGuardMode) {
@@ -5437,12 +5451,20 @@ export class NovelEngine {
       certInner.appendChild(el('div', 'cert-crest', '⭐'));
       certInner.appendChild(el('p', 'romance-cert-kicker', 'スマホのもしも帖 相談見守り室'));
       certInner.appendChild(el('h3', 'romance-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'romance-cert-ribbon', '国際ロマンス詐欺見抜き達人'));
+      certInner.appendChild(
+        el(
+          'p',
+          'romance-cert-ribbon',
+          isEp7 ? 'SNSロマンス詐欺見抜き達人' : '国際ロマンス詐欺見抜き達人'
+        )
+      );
       certInner.appendChild(
         el(
           'p',
           'romance-cert-text',
-          'あなたは第14話「二人の未来という罠」において、甘い言葉や「税関手数料の立て替え」という口実に惑わされず、一度も会ったことのない相手への送金を思いとどまり、周囲や#9110・188へ相談しました。その冷静な判断力を称え、安心見守り達人として認定します。'
+          isEp7
+            ? 'あなたは第7話「優しいあの人の秘密」において、SNSでの優しい言葉や「海外トラブルで一時的な金銭支援を」という口実に惑わされず、送金を思いとどまり信頼できる友人や地域包括支援センターなどの第三者へ相談しました。その冷静な判断力を称え、安心見守り達人として認定します。'
+            : 'あなたは第14話「二人の未来という罠」において、甘い言葉や「税関手数料の立て替え」という口実に惑わされず、一度も会ったことのない相手への送金を思いとどまり、周囲や#9110・188へ相談しました。その冷静な判断力を称え、安心見守り達人として認定します。'
         )
       );
       if (totalClues > 0 && discoveredCount >= totalClues) {

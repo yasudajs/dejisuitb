@@ -277,6 +277,10 @@ function renderEpisodesList() {
           src: './data/scenarios/06/tile_summary.jpg',
           alt: '第6話：孫を名乗る緊急メッセージに気づき、落ち着いて立ち止まる上質な背広の男性会社役員のイラスト',
         },
+        7: {
+          src: './data/scenarios/07/tile_summary.jpg',
+          alt: '第7話：SNSで親しくなった相手からの金銭支援の相談に立ち止まって考える眼鏡とグレーのワンピースの女性主人公のイラスト',
+        },
         10: {
           src: './data/scenarios/10/tile_summary.jpg',
           alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
@@ -335,7 +339,7 @@ function renderEpisodesList() {
         const isVoiceGuardEp = ach.rewardMode === 'voiceGuard' || epIdStr === '11';
         const isInvestGuardEp = ach.rewardMode === 'investGuard' || epIdStr === '12';
         const isSupportGuardEp = ach.rewardMode === 'supportGuard' || epIdStr === '13';
-        const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '14';
+        const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '7' || epIdStr === '14';
         const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';
         if (ach.perfect) {
           const achBar = el('div', 'episode-achievement-bar is-perfect');

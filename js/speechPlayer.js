@@ -29,12 +29,14 @@ export function cleanSpeechText(rawText) {
     .replace(/AI/g, 'エーアイ')
     .replace(/お父さん/g, 'おとうさん')
     .replace(/お母さん/g, 'おかあさん')
+    .replace(/君しか/g, 'きみしか')
     .replace(/示談金/g, 'じだんきん')
     .replace(/何が/g, 'なにが')
     .replace(/今日中に/g, 'きょうじゅうに')
     .replace(/午前中着/g, 'ごぜんちゅうちゃく')
     .replace(/〇〇/g, 'まるまる')
     .replace(/SMS/g, 'エスエムエス')
+    .replace(/SNS/g, 'エスエヌエス')
     .replace(/URL/g, 'ユーアールエル')
     .replace(/本日中/g, 'ほんじつじゅう')
     .replace(/急かし/g, 'せかし')
@@ -73,6 +75,7 @@ export function getSpeakerRole(speaker) {
     name.includes('偽の孫') ||
     name.includes('AI音声') ||
     name.includes('偽海外駐在員') ||
+    name.includes('偽の恋人') ||
     name.includes('偽ショップ') ||
     name.includes('詐欺') ||
     name === 'trap'
@@ -87,11 +90,12 @@ export function getSpeakerRole(speaker) {
     name.includes('父') ||
     name.includes('弟') ||
     name.includes('夫') ||
-    name.includes('孫・ユウト')
+    name.includes('孫・ユウト') ||
+    name.includes('相談員')
   ) {
     return 'maleSupport';
   }
-  if (name.includes('娘') || name.includes('姉') || name.includes('家族')) {
+  if (name.includes('娘') || name.includes('姉') || name.includes('家族') || name.includes('友人')) {
     return 'daughter';
   }
   if (name.includes('あなた') || name.includes('私')) {
@@ -204,6 +208,25 @@ const PREGENERATED_SCENE_IDS = new Set([
   'ep6_end_best',
   'ep6_end_recover',
   'ep6_end_learn',
+  'ep7_01',
+  'ep7_02',
+  'ep7_03',
+  'ep7_04',
+  'ep7_05',
+  'ep7_06',
+  'ep7_07',
+  'ep7_08',
+  'ep7_09',
+  'ep7_10',
+  'ep7_scam_1',
+  'ep7_scam_2',
+  'ep7_scam_choice',
+  'ep7_friend_1',
+  'ep7_consult_1',
+  'ep7_consult_2',
+  'ep7_end_best',
+  'ep7_end_recover',
+  'ep7_end_learn',
   'ep10_01',
   'ep10_02',
   'ep10_03',
