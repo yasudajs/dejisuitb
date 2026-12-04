@@ -2784,55 +2784,12 @@ export class NovelEngine {
 
     this.container.innerHTML = '';
 
-    // Episode subheader + progress
-    const header = el('div', 'novel-header card-compact');
-    const titleRow = el('div', 'novel-title-row');
-    titleRow.appendChild(
-      el('span', 'novel-ep-tag', `第${episode.episode_id}話`)
-    );
-    titleRow.appendChild(el('h2', 'novel-ep-name', episode.episode_title));
-    header.appendChild(titleRow);
-
-    const stepNum = this.state.history.length + 1;
-    const remainingSteps =
-      scene.scene_type === 'result'
-        ? 0
-        : computeMaxRemainingSteps(sceneMap, currentSceneId);
-    const totalSteps = stepNum + remainingSteps;
-    const pct =
-      scene.scene_type === 'result'
-        ? 100
-        : Math.min(100, Math.round((stepNum / totalSteps) * 100));
-
-    const progressLabel =
-      scene.scene_type === 'result' ? 'ストーリー完了（100%）' : `すすみ具合 ${pct}%`;
-    const progressMeta = el('div', 'progress-meta');
-    progressMeta.appendChild(el('span', 'progress-label', progressLabel));
-    if (this.state.totalClues > 0) {
-      progressMeta.appendChild(
-        el(
-          'span',
-          'clue-counter-pill',
-          `見つけた怪しい点：${this.state.discoveredClues.size} / ${this.state.totalClues}個`
-        )
-      );
-    }
-    header.appendChild(progressMeta);
-
-    const progressTrack = el('div', 'progress-track');
-    progressTrack.setAttribute('aria-hidden', 'true');
-    const progressFill = el('div', 'progress-fill');
-    progressFill.style.width = `${pct}%`;
-    progressTrack.appendChild(progressFill);
-    header.appendChild(progressTrack);
-
-    // Scene body by scene_type (render main game/result card above progress header)
+    // Scene body by scene_type
     if (scene.scene_type === 'result') {
       if (autoSpeak && !this._isPerfectClear()) {
         this.speechPlayer.speakSceneIfEnabled(scene, { scenarioDir: this.state?.scenarioDir });
       }
       this.renderResultScene(scene, { autoSpeak });
-      this.container.appendChild(header);
       return;
     }
 
@@ -2976,7 +2933,6 @@ export class NovelEngine {
 
     stage.appendChild(footer);
     this.container.appendChild(stage);
-    this.container.appendChild(header);
 
     if (autoSpeak) {
       this.speechPlayer.speakSceneIfEnabled(scene, { scenarioDir: this.state?.scenarioDir });
