@@ -617,11 +617,6 @@ async function initApp() {
   document.getElementById('btn-title-contacts')?.addEventListener('click', () => {
     navigateTo('contacts', true);
   });
-  document.getElementById('btn-title-scroll-down')?.addEventListener('click', () => {
-    document
-      .getElementById('title-safety-section')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
 
   // Initialize views
   novelEngine = new NovelEngine(elements.novelContainer, {
