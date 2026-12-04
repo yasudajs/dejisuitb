@@ -100,18 +100,6 @@ let novelEngine = null;
 let knowledgeDbView = null;
 let contactsView = null;
 
-/**
- * TOP画面: 連絡先ボタンが画面下に隠れているときだけ浮遊スクロール矢印を表示。
- */
-function updateTitleScrollHint() {
-  const view = document.getElementById('view-title');
-  const target = document.getElementById('btn-title-contacts');
-  if (!view || !target || appState.currentView !== 'title') return;
-  const rect = target.getBoundingClientRect();
-  const hidden = rect.bottom > window.innerHeight - 12;
-  view.classList.toggle('has-scroll-float', hidden);
-}
-
 function el(tag, className = '', text = '') {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -165,9 +153,6 @@ function navigateTo(nextView, pushHistory = true) {
   }
 
   window.scrollTo({ top: 0, behavior: nextView === 'title' ? 'auto' : 'smooth' });
-  if (nextView === 'title') {
-    requestAnimationFrame(updateTitleScrollHint);
-  }
 }
 
 /**
@@ -191,15 +176,6 @@ function renderEpisodesList() {
   container.innerHTML = '';
 
   const intro = el('section', 'card episodes-intro');
-  const safetyBanner = el('div', 'safety-assurance-banner');
-  safetyBanner.appendChild(
-    el(
-      'p',
-      'safety-assurance-text',
-      '🛡️ ボタンを押し間違えても、この中の操作でスマートフォンが壊れることは絶対にありません。安心してゆっくりお試しください。'
-    )
-  );
-  intro.appendChild(safetyBanner);
   intro.appendChild(el('h2', 'section-title', 'ストーリー体験（全15話）'));
 
   container.appendChild(intro);
@@ -641,16 +617,11 @@ async function initApp() {
   document.getElementById('btn-title-contacts')?.addEventListener('click', () => {
     navigateTo('contacts', true);
   });
-  const scrollToContacts = () => {
+  document.getElementById('btn-title-scroll-down')?.addEventListener('click', () => {
     document
-      .getElementById('btn-title-contacts')
+      .getElementById('title-safety-section')
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-  document.getElementById('btn-title-scroll-inline')?.addEventListener('click', scrollToContacts);
-  document.getElementById('btn-title-scroll-float')?.addEventListener('click', scrollToContacts);
-  window.addEventListener('scroll', updateTitleScrollHint, { passive: true });
-  window.addEventListener('resize', updateTitleScrollHint);
-  document.querySelector('.title-cover-img')?.addEventListener('load', updateTitleScrollHint);
+  });
 
   // Initialize views
   novelEngine = new NovelEngine(elements.novelContainer, {

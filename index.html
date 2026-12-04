@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>スマホのもしも帖｜IT学習・三現主義支援プラットフォーム（プロトタイプ）</title>
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./images/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body class="is-title-view">
@@ -39,68 +42,69 @@
     <!-- View: Title Cover (TOP画面) -->
     <section id="view-title" class="app-view title-view" aria-label="タイトル画面">
       <div class="title-stage">
-        <button
-          id="btn-title-start"
-          type="button"
-          class="title-cover-btn"
-          aria-label="スマホのもしも帖 詐欺トレ をはじめる（ストーリー一覧へ進む）"
-        >
-          <img
-            src="./images/title-cover.jpg"
-            alt="スマホのもしも帖 スマホを見て驚く和装の女性と背後の偽物警官・怪しいメッセージのイラスト"
-            class="title-cover-img"
-            width="1024"
-            height="571"
-          />
-        </button>
-        <div class="title-actions">
+        <div class="title-fold">
+          <div class="title-hero">
+            <button
+              id="btn-title-start"
+              type="button"
+              class="title-cover-btn"
+              aria-label="スマホのもしも帖をはじめる（ストーリー一覧へ進む）"
+            >
+              <img
+                src="./images/title-cover-tall.jpg"
+                alt="スマホのもしも帖 スマホを見て驚く和装の女性と背後の偽物警官・怪しいメッセージのイラスト"
+                class="title-cover-img"
+                width="640"
+                height="680"
+              />
+            </button>
+          </div>
+          <div class="title-menu">
+            <button
+              id="btn-title-contacts"
+              type="button"
+              class="btn btn-edo-contacts title-tile-btn title-contacts-btn"
+            >
+              <span class="title-tile-icon" aria-hidden="true">☎️</span>
+              <span class="title-tile-label">連絡先リスト</span>
+            </button>
+            <button
+              id="btn-title-start-sub"
+              type="button"
+              class="btn btn-primary title-tile-btn title-start-btn"
+            >
+              <span class="title-tile-icon" aria-hidden="true">▶</span>
+              <span class="title-tile-label">はじめる</span>
+            </button>
+            <button
+              id="btn-title-db"
+              type="button"
+              class="btn btn-amber-outline title-tile-btn title-db-btn"
+            >
+              <span class="title-tile-icon" aria-hidden="true">📚</span>
+              <span class="title-tile-label">知恵袋</span>
+            </button>
+          </div>
           <button
-            id="btn-title-start-sub"
+            id="btn-title-scroll-down"
             type="button"
-            class="btn btn-primary btn-large title-start-btn"
+            class="title-scroll-down-btn"
+            aria-label="下へスクロールして安心のご案内を見る"
           >
-            ▶ はじめる（次へ進む）
-          </button>
-        </div>
-        <div class="title-kb-area">
-          <button
-            id="btn-title-db"
-            type="button"
-            class="btn btn-amber-outline btn-medium title-db-btn"
-          >
-            📚 ナレッジベースを見る（みんなのつまずき・知恵）
-          </button>
-          <button
-            id="btn-title-scroll-inline"
-            type="button"
-            class="title-scroll-cue title-scroll-cue-inline"
-            aria-label="下へスクロールして連絡先リストのボタンを見る"
-          >
-            <svg viewBox="0 0 48 40" width="40" height="34" aria-hidden="true" focusable="false">
-              <path d="M10 8 L24 20 L38 8" />
-              <path d="M10 21 L24 33 L38 21" />
+            <svg viewBox="0 0 48 36" width="32" height="24" aria-hidden="true" focusable="false">
+              <path d="M10 6 L24 18 L38 6" />
+              <path d="M10 18 L24 30 L38 18" />
             </svg>
           </button>
-          <button
-            id="btn-title-contacts"
-            type="button"
-            class="btn btn-edo-contacts btn-medium title-contacts-btn"
-          >
-            ☎️ 詐欺対策・トラブル対応 連絡先リスト
-          </button>
+        </div>
+        <div id="title-safety-section" class="title-safety-section">
+          <div class="safety-assurance-banner">
+            <p class="safety-assurance-text">
+              🛡️ ボタンを押し間違えても、この中の操作でスマートフォンが壊れることは絶対にありません。安心してゆっくりお試しください。
+            </p>
+          </div>
         </div>
       </div>
-      <button
-        id="btn-title-scroll-float"
-        type="button"
-        class="title-scroll-cue title-scroll-float"
-        aria-label="下へスクロールする"
-      >
-        <svg viewBox="0 0 48 40" width="40" height="34" aria-hidden="true" focusable="false">
-          <path d="M10 8 L24 20 L38 8" />
-          <path d="M10 21 L24 33 L38 21" />
-        </svg>
-      </button>
     </section>
 
     <!-- View: Episodes List -->
