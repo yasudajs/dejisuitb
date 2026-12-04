@@ -281,6 +281,10 @@ function renderEpisodesList() {
           src: './data/scenarios/07/tile_summary.jpg',
           alt: '第7話：SNSで親しくなった相手からの金銭支援の相談に立ち止まって考える眼鏡とグレーのワンピースの女性主人公のイラスト',
         },
+        8: {
+          src: './data/scenarios/08/tile_summary.jpg',
+          alt: '第8話：増え続ける資産画面と出金手数料の要求に立ち止まって考える男性主人公のイラスト',
+        },
         9: {
           src: './data/scenarios/09/tile_summary.jpg',
           alt: '第9話：突然表示されたウイルス警告に驚き、画面に触れず立ち止まる女性主人公のイラスト',
@@ -349,7 +353,7 @@ function renderEpisodesList() {
         const isFamilyGuardEp = ach.rewardMode === 'familyGuard' || epIdStr === '6';
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
         const isVoiceGuardEp = ach.rewardMode === 'voiceGuard' || epIdStr === '11';
-        const isInvestGuardEp = ach.rewardMode === 'investGuard' || epIdStr === '12';
+        const isInvestGuardEp = ach.rewardMode === 'investGuard' || epIdStr === '8' || epIdStr === '12';
         const isSupportGuardEp = ach.rewardMode === 'supportGuard' || epIdStr === '13';
         const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '7' || epIdStr === '14';
         const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';

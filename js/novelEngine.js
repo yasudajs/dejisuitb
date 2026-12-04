@@ -53,6 +53,12 @@ const PERFECT_CLEAR_AUDIO_EP7 = {
     'あっぱれ！全問正解です！いつつの見守りガードがすべて揃い、黄金のハートガードと、安心見守り認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP8 = {
+  audio: './data/scenarios/08/perfect_clear_ep8.wav',
+  speech:
+    'あっぱれ！全問正解です！５つの資産ガードがすべて揃い、黄金の資産防衛シールドと、安心資産見守り認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP2 = {
   audio: '',
   speech:
@@ -115,6 +121,7 @@ const CARRIER_GUARD_PARTS = ['海外番号', '停止急かし', '偽URL', 'リ�
 const FAMILY_GUARD_PARTS = ['新アカウント', '親への口止め', '他人名義口座', '返信ストップ', '合言葉確認'];
 const VOICE_GUARD_PARTS = ['番号確認', '急かし見破り', '口止め拒否', '別経路確認', '窓口相談'];
 const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
+const EP8_INVEST_GUARD_PARTS = ['偽アプリ見破り', '先払い拒絶', '個人口座断', '追加送金断', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
 const ROMANCE_GUARD_PARTS = ['面識確認', '税関の罠', '送金拒否', '冷静判断', '窓口相談'];
 const EP7_ROMANCE_GUARD_PARTS = ['面識なし', '海外トラブル', '送金と口止め', '冷静ストップ', '第三者相談'];
@@ -198,7 +205,8 @@ export function isVoiceGuardEpisode(episode) {
  * @returns {boolean}
  */
 export function isInvestGuardEpisode(episode) {
-  return String(episode?.episode_id || '').trim() === '12';
+  const id = String(episode?.episode_id || '').trim();
+  return id === '8' || id === '12';
 }
 
 /**
@@ -2412,7 +2420,10 @@ export class NovelEngine {
         earnedVoiceGuardIds: new Set(),
         latestVoiceGuardGain: false,
         isInvestGuardMode: investGuardMode,
-        investGuardParts: INVEST_GUARD_PARTS,
+        investGuardParts:
+          String(episode?.episode_id || '').trim() === '8'
+            ? EP8_INVEST_GUARD_PARTS
+            : INVEST_GUARD_PARTS,
         earnedInvestGuardIds: new Set(),
         latestInvestGuardGain: false,
         isSupportGuardMode: supportGuardMode,
@@ -4577,9 +4588,10 @@ export class NovelEngine {
     const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
     const isEp6 = isFamilyGuardMode || String(episode?.episode_id || '').trim() === '6';
     const isEp7 = String(episode?.episode_id || '').trim() === '7';
+    const isEp8 = String(episode?.episode_id || '').trim() === '8';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
     const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
-    const isEp12 = isInvestGuardMode || String(episode?.episode_id || '').trim() === '12';
+    const isEp12 = String(episode?.episode_id || '').trim() === '12';
     const isEp13 = isSupportGuardMode || String(episode?.episode_id || '').trim() === '13';
     const isEp14 = String(episode?.episode_id || '').trim() === '14';
     const isEp15 = isPinGuardMode || String(episode?.episode_id || '').trim() === '15';
@@ -4595,8 +4607,10 @@ export class NovelEngine {
               ? PERFECT_CLEAR_AUDIO_EP11
               : isEp10
                 ? PERFECT_CLEAR_AUDIO_EP10
-                : isEp7
-                  ? PERFECT_CLEAR_AUDIO_EP7
+                : isEp8
+                  ? PERFECT_CLEAR_AUDIO_EP8
+                  : isEp7
+                    ? PERFECT_CLEAR_AUDIO_EP7
                   : isEp5
                     ? PERFECT_CLEAR_AUDIO_EP5
                     : isEp6
