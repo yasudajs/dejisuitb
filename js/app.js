@@ -277,9 +277,21 @@ function renderEpisodesList() {
           src: './data/scenarios/06/tile_summary.jpg',
           alt: '第6話：孫を名乗る緊急メッセージに気づき、落ち着いて立ち止まる上質な背広の男性会社役員のイラスト',
         },
+        9: {
+          src: './data/scenarios/09/tile_summary.jpg',
+          alt: '第9話：突然表示されたウイルス警告に驚き、画面に触れず立ち止まる女性主人公のイラスト',
+        },
         10: {
           src: './data/scenarios/10/tile_summary.jpg',
           alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
+        },
+        11: {
+          src: './data/scenarios/11/tile_summary.jpg',
+          alt: '第11話：娘そっくりのAI音声による緊急電話に気づき、別経路で確認する男性主人公のイラスト',
+        },
+        12: {
+          src: './data/scenarios/12/tile_summary.jpg',
+          alt: '第12話：SNSの特別投資話と個人口座への送金要求に気づき、立ち止まる女性主人公のイラスト',
         },
         14: {
           src: './data/scenarios/14/tile_summary.jpg',
