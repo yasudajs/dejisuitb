@@ -6985,7 +6985,7 @@ body.is-title-view .app-main {
   flex-shrink: 0;
 }
 
-.edo-tel-btn.is-urgent .edo-tel-icon {
+.edo-tel-btn:not(.is-secondary) .edo-tel-icon {
   filter: brightness(0) invert(1);
 }
 
