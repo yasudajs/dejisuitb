@@ -721,6 +721,20 @@ body {
   margin-left: auto;
 }
 
+.novel-sms-speech-row {
+  justify-content: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.novel-sms-speech-row .novel-speech-controls {
+  margin-left: 0;
+}
+
+.novel-stage .novel-reward-hud-bottom {
+  margin-top: 1.25rem;
+  margin-bottom: 0;
+}
+
 .btn-speech-toggle.is-on {
   background-color: var(--teal-bg);
   color: var(--teal-dark);

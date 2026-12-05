@@ -2795,123 +2795,58 @@ export class NovelEngine {
 
     const stage = el('section', 'card novel-stage');
 
-    const showAppleHud =
-      this.state.isAppleMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showDialHud =
-      this.state.isDialMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showShopHud =
-      this.state.isShopMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showCardHud =
-      this.state.isCardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showGovGuardHud =
-      this.state.isGovGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showCarrierGuardHud =
-      this.state.isCarrierGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showFamilyGuardHud =
-      this.state.isFamilyGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showVoiceGuardHud =
-      this.state.isVoiceGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showInvestGuardHud =
-      this.state.isInvestGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showSupportGuardHud =
-      this.state.isSupportGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showRomanceGuardHud =
-      this.state.isRomanceGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    const showPinGuardHud =
-      this.state.isPinGuardMode &&
-      (scene.scene_type === 'sms' || scene.scene_type === 'choice');
-    if (showAppleHud) {
-      stage.appendChild(this.renderAppleHud());
-      this.state.latestAppleGain = false;
-    } else if (showCardHud) {
-      stage.appendChild(this.renderCardHud());
-      this.state.latestCardGain = false;
-    } else if (showGovGuardHud) {
-      stage.appendChild(this.renderGovGuardHud());
-      this.state.latestGovGuardGain = false;
-    } else if (showCarrierGuardHud) {
-      stage.appendChild(this.renderCarrierGuardHud());
-      this.state.latestCarrierGuardGain = false;
-    } else if (showFamilyGuardHud) {
-      stage.appendChild(this.renderFamilyGuardHud());
-      this.state.latestFamilyGuardGain = false;
-    } else if (showVoiceGuardHud) {
-      stage.appendChild(this.renderVoiceGuardHud());
-      this.state.latestVoiceGuardGain = false;
-    } else if (showInvestGuardHud) {
-      stage.appendChild(this.renderInvestGuardHud());
-      this.state.latestInvestGuardGain = false;
-    } else if (showSupportGuardHud) {
-      stage.appendChild(this.renderSupportGuardHud());
-      this.state.latestSupportGuardGain = false;
-    } else if (showRomanceGuardHud) {
-      stage.appendChild(this.renderRomanceGuardHud());
-      this.state.latestRomanceGuardGain = false;
-    } else if (showPinGuardHud) {
-      stage.appendChild(this.renderPinGuardHud());
-      this.state.latestPinGuardGain = false;
-    } else if (showDialHud) {
-      stage.appendChild(this.renderDialHud());
-      this.state.latestDialGain = false;
-    } else if (showShopHud) {
-      stage.appendChild(this.renderShopHud());
-      this.state.latestShopGain = false;
-    }
-
-    // Scene illustration (from the episode's own folder)
-    const sceneImageUrl = resolveSceneImage(this.state.scenarioDir, scene.image);
-    if (sceneImageUrl) {
-      stage.appendChild(
-        createSceneImageFigure(
-          sceneImageUrl,
-          `第${episode.episode_id}話「${episode.episode_title}」の場面イラスト`
-        )
-      );
-    }
-
-    // Speaker badge + speech controls
     const speaker = (scene.speaker || '').trim();
+    const showSpeakerBadge = Boolean(speaker && !speaker.includes('案内役'));
     const speechSupported = this.speechPlayer.isSupported();
-    if (speaker || speechSupported) {
-      const speakerRow = el('div', 'novel-speaker-row');
-      if (speaker) {
-        let speakerClass = 'speaker-badge';
-        if (speaker.includes('あなた')) speakerClass += ' speaker-you';
-        else if (speaker.includes('偽警察') || speaker.includes('偽海外駐在員') || speaker.includes('偽ショップ')) speakerClass += ' speaker-impostor';
-        else if (speaker.includes('警察相談') || speaker.includes('#9110') || speaker.includes('消費生活') || speaker.includes('188') || speaker.includes('カード会社')) speakerClass += ' speaker-police';
-        else if (speaker.includes('娘') || speaker.includes('姉') || speaker.includes('家族')) speakerClass += ' speaker-family';
-        else if (speaker.includes('案内')) speakerClass += ' speaker-guide';
-        else speakerClass += ' speaker-narration';
-        speakerRow.appendChild(el('div', speakerClass, speaker));
-      }
 
-      if (speechSupported) {
-        speakerRow.appendChild(this._createSpeechControls(scene));
-      }
-
-      stage.appendChild(speakerRow);
-    }
-
-    // Main novel text
-    const bodyText = el('p', 'novel-text', scene.text);
-    stage.appendChild(bodyText);
-
-    // Special interactive blocks
     if (scene.scene_type === 'sms') {
-      this.renderSmsBlock(stage, scene);
-    } else if (scene.scene_type === 'choice') {
-      this.renderChoiceBlock(stage, scene);
+      this.renderSmsPhoneAndFeedback(stage, scene);
+      stage.appendChild(el('p', 'novel-text', scene.text));
+      if (speechSupported) {
+        const smsSpeechRow = el('div', 'novel-speaker-row novel-sms-speech-row');
+        smsSpeechRow.appendChild(this._createSpeechControls(scene));
+        stage.appendChild(smsSpeechRow);
+      }
+      this.renderSmsHintBlock(stage, scene);
+    } else {
+      // Scene illustration (from the episode's own folder)
+      const sceneImageUrl = resolveSceneImage(this.state.scenarioDir, scene.image);
+      if (sceneImageUrl) {
+        stage.appendChild(
+          createSceneImageFigure(
+            sceneImageUrl,
+            `第${episode.episode_id}話「${episode.episode_title}」の場面イラスト`
+          )
+        );
+      }
+
+      // Speaker badge + speech controls
+      if (showSpeakerBadge || speechSupported) {
+        const speakerRow = el('div', 'novel-speaker-row');
+        if (showSpeakerBadge) {
+          let speakerClass = 'speaker-badge';
+          if (speaker.includes('あなた')) speakerClass += ' speaker-you';
+          else if (speaker.includes('偽警察') || speaker.includes('偽海外駐在員') || speaker.includes('偽ショップ')) speakerClass += ' speaker-impostor';
+          else if (speaker.includes('警察相談') || speaker.includes('#9110') || speaker.includes('消費生活') || speaker.includes('188') || speaker.includes('カード会社')) speakerClass += ' speaker-police';
+          else if (speaker.includes('娘') || speaker.includes('姉') || speaker.includes('家族')) speakerClass += ' speaker-family';
+          else if (speaker.includes('案内')) speakerClass += ' speaker-guide';
+          else speakerClass += ' speaker-narration';
+          speakerRow.appendChild(el('div', speakerClass, speaker));
+        }
+
+        if (speechSupported) {
+          speakerRow.appendChild(this._createSpeechControls(scene));
+        }
+
+        stage.appendChild(speakerRow);
+      }
+
+      // Main novel text
+      stage.appendChild(el('p', 'novel-text', scene.text));
+
+      if (scene.scene_type === 'choice') {
+        this.renderChoiceBlock(stage, scene);
+      }
     }
 
     // Footer controls (Back one scene + Next button when applicable)
@@ -2932,10 +2867,43 @@ export class NovelEngine {
     }
 
     stage.appendChild(footer);
+    this._appendRewardHud(stage, scene);
     this.container.appendChild(stage);
 
     if (autoSpeak) {
       this.speechPlayer.speakSceneIfEnabled(scene, { scenarioDir: this.state?.scenarioDir });
+    }
+  }
+
+  /**
+   * Append the episode's reward progress HUD tile at the bottom of the stage.
+   * @param {HTMLElement} stage
+   * @param {Record<string, string>} scene
+   */
+  _appendRewardHud(stage, scene) {
+    if (scene.scene_type !== 'sms' && scene.scene_type !== 'choice') return;
+    const rewardHudEntries = [
+      ['isAppleMode', 'renderAppleHud', 'latestAppleGain'],
+      ['isCardMode', 'renderCardHud', 'latestCardGain'],
+      ['isGovGuardMode', 'renderGovGuardHud', 'latestGovGuardGain'],
+      ['isCarrierGuardMode', 'renderCarrierGuardHud', 'latestCarrierGuardGain'],
+      ['isFamilyGuardMode', 'renderFamilyGuardHud', 'latestFamilyGuardGain'],
+      ['isVoiceGuardMode', 'renderVoiceGuardHud', 'latestVoiceGuardGain'],
+      ['isInvestGuardMode', 'renderInvestGuardHud', 'latestInvestGuardGain'],
+      ['isSupportGuardMode', 'renderSupportGuardHud', 'latestSupportGuardGain'],
+      ['isRomanceGuardMode', 'renderRomanceGuardHud', 'latestRomanceGuardGain'],
+      ['isPinGuardMode', 'renderPinGuardHud', 'latestPinGuardGain'],
+      ['isDialMode', 'renderDialHud', 'latestDialGain'],
+      ['isShopMode', 'renderShopHud', 'latestShopGain'],
+    ];
+    for (const [modeKey, renderMethod, gainKey] of rewardHudEntries) {
+      if (this.state[modeKey]) {
+        const hud = this[renderMethod]();
+        hud.classList.add('novel-reward-hud-bottom');
+        stage.appendChild(hud);
+        this.state[gainKey] = false;
+        break;
+      }
     }
   }
 
@@ -2979,9 +2947,9 @@ export class NovelEngine {
   }
 
   /**
-   * Render realistic smartphone SMS screen with interactive tappable clues.
+   * Render realistic smartphone SMS screen with interactive tappable clues and feedback card.
    */
-  renderSmsBlock(stage, scene) {
+  renderSmsPhoneAndFeedback(stage, scene) {
     const senderParsed = parseClueTokens(scene.sms_sender, 0);
     const bodyParsed = parseClueTokens(scene.sms_body, senderParsed.nextIndex);
     const sceneClueCount = bodyParsed.nextIndex;
@@ -3169,7 +3137,12 @@ export class NovelEngine {
       feedbackArea.appendChild(fb);
     }
     stage.appendChild(feedbackArea);
+  }
 
+  /**
+   * Render the SMS hint toggle button and expandable hint card.
+   */
+  renderSmsHintBlock(stage, scene) {
     // Hint toggle (matches DB-003 insight: explicit close label)
     if (scene.tip_body) {
       const hintWrap = el('div', 'hint-wrap');
