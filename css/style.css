@@ -6941,6 +6941,7 @@ body.is-title-view .app-main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.35rem;
   width: auto;
   max-width: 100%;
   min-height: 44px;
@@ -6976,6 +6977,16 @@ body.is-title-view .app-main {
   color: var(--edo-ink);
   border-color: #d9a85a;
   box-shadow: 0 3px 8px rgba(74, 40, 22, 0.08);
+}
+
+.edo-tel-icon {
+  font-size: 1em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.edo-tel-btn.is-urgent .edo-tel-icon {
+  filter: brightness(0) invert(1);
 }
 
 .edo-tel-num {

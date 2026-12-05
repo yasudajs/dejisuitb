@@ -158,7 +158,7 @@ export class ContactsView {
       el(
         'p',
         'edo-lead',
-        '「あれ？あやしいぞ」と思ったら、ひとりで悩まず、まずご相談を。番号のボタンをタップすると、発信前の確認画面が開きます。'
+        '「あれ？あやしいぞ」と思ったら、ひとりで悩まず、まずご相談を。番号のボタンをタップすると、確認後、そのまま電話がかかります。'
       )
     );
     headBody.appendChild(headText);
@@ -238,6 +238,9 @@ export class ContactsView {
       btn.type = 'button';
       btn.className = `edo-tel-btn ${p.secondary ? 'is-secondary' : ''} ${c.urgent ? 'is-urgent' : ''}`;
       btn.setAttribute('aria-label', `${c.name} ${p.label} の発信確認を開く`);
+      const icon = el('span', 'edo-tel-icon', '📞');
+      icon.setAttribute('aria-hidden', 'true');
+      btn.appendChild(icon);
       btn.appendChild(el('span', 'edo-tel-num', p.label));
       btn.addEventListener('click', () => this.openDialConfirm(c, p, btn));
       phones.appendChild(btn);
