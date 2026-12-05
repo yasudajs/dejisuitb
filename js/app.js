@@ -277,6 +277,10 @@ function renderEpisodesList() {
           src: './data/scenarios/12/tile_summary.jpg',
           alt: '第12話：SNSの特別投資話と個人口座への送金要求に気づき、立ち止まる女性主人公のイラスト',
         },
+        13: {
+          src: './data/scenarios/13/tile_summary.jpg',
+          alt: '第13話：パソコンの偽ウイルス警告と電子マネー購入の指示に気づき、立ち止まる女性主人公のイラスト',
+        },
         14: {
           src: './data/scenarios/14/tile_summary.jpg',
           alt: '第14話：海外駐在員を名乗る相手からの送金要求に気づき、立ち止まって考える女性主人公のイラスト',
