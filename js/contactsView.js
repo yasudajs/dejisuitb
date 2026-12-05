@@ -1,6 +1,6 @@
 /**
  * 詐欺対策・トラブル対応 連絡先リスト View（江戸調・お助け連絡帖）
- * 電話番号はすべて <a href="tel:..."> ボタン。
+ * 電話番号ボタンをタップすると確認ダイアログを開き、確認後に <a href="tel:..."> で発信する。
  */
 
 const CATEGORIES = [
@@ -133,10 +133,16 @@ export class ContactsView {
     this.container = container;
     this.callbacks = callbacks;
     this.selected = 'ALL';
+    this.activeModal = null;
+    this.lastTriggerEl = null;
+    this.handleKeyDown = (event) => {
+      if (event.key === 'Escape') this.closeDialConfirm();
+    };
     this.render();
   }
 
   render() {
+    this.closeDialConfirm(false);
     this.container.innerHTML = '';
     this.container.classList.add('edo-contacts-view');
 
@@ -152,7 +158,7 @@ export class ContactsView {
       el(
         'p',
         'edo-lead',
-        '「あれ？あやしいぞ」と思ったら、ひとりで悩まず、まずご相談を。番号のボタンをタップすると、そのまま電話がかかります。'
+        '「あれ？あやしいぞ」と思ったら、ひとりで悩まず、まずご相談を。番号のボタンをタップすると、発信前の確認画面が開きます。'
       )
     );
     headBody.appendChild(headText);
@@ -228,22 +234,83 @@ export class ContactsView {
 
     const phones = el('div', 'edo-phones');
     c.phones.forEach((p) => {
-      const a = document.createElement('a');
-      a.className = `edo-tel-btn ${p.secondary ? 'is-secondary' : ''} ${c.urgent ? 'is-urgent' : ''}`;
-      a.href = p.href;
-      a.setAttribute('aria-label', `${c.name} ${p.label} に電話をかける`);
-      const main = el('span', 'edo-tel-main');
-      main.appendChild(el('span', 'edo-tel-sub', p.secondary ? p.sub : `📞 ${p.sub}`));
-      main.appendChild(el('span', 'edo-tel-num', p.label));
-      a.appendChild(main);
-      const cta = el('span', 'edo-tel-cta', '発信 ▶');
-      cta.setAttribute('aria-hidden', 'true');
-      a.appendChild(cta);
-      phones.appendChild(a);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `edo-tel-btn ${p.secondary ? 'is-secondary' : ''} ${c.urgent ? 'is-urgent' : ''}`;
+      btn.setAttribute('aria-label', `${c.name} ${p.label} の発信確認を開く`);
+      btn.appendChild(el('span', 'edo-tel-num', p.label));
+      btn.addEventListener('click', () => this.openDialConfirm(c, p, btn));
+      phones.appendChild(btn);
     });
     card.appendChild(phones);
 
     if (c.note) card.appendChild(el('p', 'edo-card-note', c.note));
     return card;
+  }
+
+  openDialConfirm(contact, phone, triggerEl) {
+    this.closeDialConfirm(false);
+    this.lastTriggerEl = triggerEl || null;
+
+    const backdrop = el('div', 'edo-dial-modal-backdrop');
+    const modal = el('div', 'edo-dial-modal');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'edo-dial-modal-title');
+    modal.setAttribute('aria-describedby', 'edo-dial-modal-desc');
+
+    const title = el('p', 'edo-dial-modal-name', contact.name);
+    title.id = 'edo-dial-modal-title';
+    modal.appendChild(title);
+
+    if (phone.secondary && phone.sub) {
+      modal.appendChild(el('p', 'edo-dial-modal-sub', phone.sub));
+    }
+
+    modal.appendChild(el('p', 'edo-dial-modal-number', phone.label));
+
+    const desc = el('p', 'edo-dial-modal-desc', 'この番号にダイヤルしますか？');
+    desc.id = 'edo-dial-modal-desc';
+    modal.appendChild(desc);
+
+    const actions = el('div', 'edo-dial-modal-actions');
+
+    const confirmLink = el(
+      'a',
+      `edo-dial-confirm-btn ${contact.urgent ? 'is-urgent' : ''}`,
+      'ダイヤルする'
+    );
+    confirmLink.href = phone.href;
+    confirmLink.addEventListener('click', () => this.closeDialConfirm(false));
+
+    const cancelBtn = el('button', 'edo-dial-cancel-btn', 'キャンセル');
+    cancelBtn.type = 'button';
+    cancelBtn.addEventListener('click', () => this.closeDialConfirm(true));
+
+    actions.appendChild(confirmLink);
+    actions.appendChild(cancelBtn);
+    modal.appendChild(actions);
+
+    backdrop.appendChild(modal);
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) this.closeDialConfirm(true);
+    });
+
+    this.container.appendChild(backdrop);
+    this.activeModal = backdrop;
+    document.addEventListener('keydown', this.handleKeyDown);
+    cancelBtn.focus();
+  }
+
+  closeDialConfirm(restoreFocus = true) {
+    document.removeEventListener('keydown', this.handleKeyDown);
+    if (this.activeModal) {
+      this.activeModal.remove();
+      this.activeModal = null;
+    }
+    if (restoreFocus && this.lastTriggerEl?.isConnected) {
+      this.lastTriggerEl.focus();
+    }
+    this.lastTriggerEl = null;
   }
 }
