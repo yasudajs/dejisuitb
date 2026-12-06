@@ -387,21 +387,12 @@ export function getSpeakerVoiceProfile(speaker, { hasDistinctVoices = true } = {
 
 /**
  * Determine playback speed multiplier for a scenario scene.
- * Episode 3 narration scenes play at 2x speed while dialogue/guide scenes stay at 1x.
  * @param {Record<string, string>|null|undefined} scene
  * @param {string} [scenarioDir]
  * @returns {number}
  */
 export function getScenePlaybackRate(scene, scenarioDir = '') {
-  const sceneId = (scene?.scene_id || '').trim();
-  const rawDir = (scenarioDir || '').trim().replace(/\\/g, '/');
-  const isEpisode3 = /^ep3_/i.test(sceneId) || /(?:^|\/)03\/?$/.test(rawDir);
-
-  const sceneType = (scene?.scene_type || '').trim().toLowerCase();
-  const speaker = (scene?.speaker || '').trim();
-  const isNarration = sceneType === 'narration' || speaker === 'ナレーション';
-
-  return isEpisode3 && isNarration ? 2 : 1;
+  return 1;
 }
 
 /**
