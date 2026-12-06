@@ -1,5 +1,5 @@
 scene_id,scene_type,speaker,text,image,sms_sender,sms_time,sms_body,choice1_label,choice1_next,choice1_score,choice2_label,choice2_next,choice2_score,choice3_label,choice3_next,choice3_score,next_scene_id,tip_title,tip_body
-ep4_01,narration,ナレーション,穏やかな昼下がり。ブルーのワンピースを着てお茶を飲みながらひと息ついていると、スマートフォンの画面に見慣れない番号から着信がありました。,ep4_01_relax.jpg,,,,,,,,,,,,,ep4_02,,
+ep4_01,narration,ナレーション,穏やかな昼下がり。お茶を飲みながらひと息ついていると、スマートフォンの画面に見慣れない番号から着信がありました。,ep4_01_relax.jpg,,,,,,,,,,,,,ep4_02,,
 ep4_02,dialogue,偽通信会社,"「もしもし、こちら〇〇モバイル料金管理センターのヤマダと申します。お客様のご利用料金29,800円が未納となっており、明日の正午を過ぎますと携帯電話の回線を強制停止いたします」",ep4_02_shock.jpg,,,,,,,,,,,,,ep4_03,,
 ep4_03,dialogue,あなた,「えっ！？明日スマホが止まるんですか！？毎月の引き落としはちゃんと設定しているはずなのに……！」,ep4_02_shock.jpg,,,,,,,,,,,,,ep4_04,,
 ep4_04,dialogue,偽通信会社,「システム上の手続きが間に合っておりません。今すぐお送りするSMSの専用URLから本日中にお支払いいただければ、回線停止はすぐに解除できますので至急お手続きください！」,ep4_02_shock.jpg,,,,,,,,,,,,,ep4_05,,
