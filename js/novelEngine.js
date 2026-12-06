@@ -60,7 +60,7 @@ const PERFECT_CLEAR_AUDIO_EP8 = {
 };
 
 const PERFECT_CLEAR_AUDIO_EP2 = {
-  audio: '',
+  audio: './data/scenarios/02/perfect_clear_ep2.wav',
   speech:
     'あっぱれ！全問正解です！５つの防衛パーツがすべて揃い、黄金のカード防衛シールドと、カード安心見守り認定証が授与されました！',
 };

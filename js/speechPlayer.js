@@ -40,6 +40,7 @@ export function cleanSpeechText(rawText) {
     .replace(/URL/g, 'ユーアールエル')
     .replace(/本日中/g, 'ほんじつじゅう')
     .replace(/急かし/g, 'せかし')
+    .replace(/裏面/g, 'うらめん')
     .replace(/偽サイト/g, 'にせサイト')
     .replace(/3つ/g, 'みっつ')
     .replace(/[5５]つ/g, 'いつつ')
@@ -133,6 +134,24 @@ const PREGENERATED_SCENE_IDS = new Set([
   'ep1_end_best',
   'ep1_end_recover',
   'ep1_end_learn',
+  'ep2_01',
+  'ep2_02',
+  'ep2_03',
+  'ep2_04',
+  'ep2_05',
+  'ep2_06',
+  'ep2_07',
+  'ep2_08',
+  'ep2_family_1',
+  'ep2_09',
+  'ep2_card_1',
+  'ep2_card_2',
+  'ep2_scam_1',
+  'ep2_scam_2',
+  'ep2_scam_choice',
+  'ep2_end_best',
+  'ep2_end_recover',
+  'ep2_end_learn',
   'ep3_01',
   'ep3_02',
   'ep3_03',
