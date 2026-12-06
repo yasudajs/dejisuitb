@@ -77,6 +77,12 @@ const PERFECT_CLEAR_AUDIO_EP4 = {
     'あっぱれ！全問正解です！５つの安心回線パーツがすべて揃い、黄金の安心回線シールドと、通信安心マイスター認定証が授与されました！',
 };
 
+const PERFECT_CLEAR_AUDIO_EP9 = {
+  audio: '',
+  speech:
+    'あっぱれ！全問正解です！５つのサポートガードがすべて揃い、黄金のサポートシールドと、安心サポート防衛認定証が授与されました！',
+};
+
 const PERFECT_CLEAR_AUDIO_EP10 = {
   audio: './data/scenarios/10/perfect_clear_ep10.wav',
   speech:
@@ -123,6 +129,7 @@ const VOICE_GUARD_PARTS = ['番号確認', '急かし見破り', '口止め拒�
 const INVEST_GUARD_PARTS = ['広告見破り', '特別枠拒否', '個人口座断', '送金中止', '窓口相談'];
 const EP8_INVEST_GUARD_PARTS = ['偽アプリ見破り', '先払い拒絶', '個人口座断', '追加送金断', '窓口相談'];
 const SUPPORT_GUARD_PARTS = ['警告見破り', '遠隔拒否', '電子マネー断', '通話遮断', '窓口相談'];
+const EP9_SUPPORT_GUARD_PARTS = ['警告見破り', '音に動じず', '×・OK拒否', '画面終了', '再起動・相談'];
 const ROMANCE_GUARD_PARTS = ['面識確認', '税関の罠', '送金拒否', '冷静判断', '窓口相談'];
 const EP7_ROMANCE_GUARD_PARTS = ['面識なし', '海外トラブル', '送金と口止め', '冷静ストップ', '第三者相談'];
 const PIN_GUARD_PARTS = ['発信元', 'カード死守', '暗証厳守', '通話遮断', '110確認'];
@@ -215,7 +222,8 @@ export function isInvestGuardEpisode(episode) {
  * @returns {boolean}
  */
 export function isSupportGuardEpisode(episode) {
-  return String(episode?.episode_id || '').trim() === '13';
+  const id = String(episode?.episode_id || '').trim();
+  return id === '9' || id === '13';
 }
 
 /**
@@ -2427,7 +2435,10 @@ export class NovelEngine {
         earnedInvestGuardIds: new Set(),
         latestInvestGuardGain: false,
         isSupportGuardMode: supportGuardMode,
-        supportGuardParts: SUPPORT_GUARD_PARTS,
+        supportGuardParts:
+          String(episode?.episode_id || '').trim() === '9'
+            ? EP9_SUPPORT_GUARD_PARTS
+            : SUPPORT_GUARD_PARTS,
         earnedSupportGuardIds: new Set(),
         latestSupportGuardGain: false,
         isRomanceGuardMode: romanceGuardMode,
@@ -2953,14 +2964,22 @@ export class NovelEngine {
     const senderParsed = parseClueTokens(scene.sms_sender, 0);
     const bodyParsed = parseClueTokens(scene.sms_body, senderParsed.nextIndex);
     const sceneClueCount = bodyParsed.nextIndex;
+    const isFakeWarningMode = String(this.state.episode?.episode_id || '').trim() === '9';
 
-    const phone = el('div', 'sms-phone-frame');
+    const phone = el(
+      'div',
+      isFakeWarningMode ? 'sms-phone-frame is-fake-warning' : 'sms-phone-frame'
+    );
     const phoneTop = el('div', 'sms-phone-topbar');
     phoneTop.appendChild(
       el(
         'span',
         'sms-app-title',
-        this.state.isShopMode ? '🛒 通販サイト（購入確認画面）' : '💬 メッセージ（SMS）'
+        isFakeWarningMode
+          ? '🌐 調べもの画面（ブラウザ）'
+          : this.state.isShopMode
+            ? '🛒 通販サイト（購入確認画面）'
+            : '💬 メッセージ（SMS）'
       )
     );
     phoneTop.appendChild(el('span', 'sms-time', scene.sms_time || ''));
@@ -2969,17 +2988,34 @@ export class NovelEngine {
     // Sender row
     const senderBar = el('div', 'sms-sender-bar');
     senderBar.appendChild(
-      el('span', 'sms-sender-label', this.state.isShopMode ? 'サイトURL：' : '送り主：')
+      el(
+        'span',
+        'sms-sender-label',
+        isFakeWarningMode || this.state.isShopMode ? 'サイトURL：' : '送り主：'
+      )
     );
     const senderContent = el('span', 'sms-sender-value');
     this.appendSegments(senderContent, senderParsed.segments, scene.scene_id);
     senderBar.appendChild(senderContent);
     phone.appendChild(senderBar);
 
-    // Message bubble
-    const bubble = el('div', 'sms-bubble');
-    this.appendSegments(bubble, bodyParsed.segments, scene.scene_id);
-    phone.appendChild(bubble);
+    if (isFakeWarningMode) {
+      const dialog = el('div', 'fake-warning-dialog');
+      const dialogHeader = el('div', 'fake-warning-dialog-header');
+      dialogHeader.appendChild(el('span', '', '🚨 緊急ウイルス警告'));
+      dialogHeader.appendChild(el('span', 'fake-warning-sound-pill', '🔊 警告音'));
+      dialog.appendChild(dialogHeader);
+
+      const dialogBody = el('div', 'fake-warning-dialog-body');
+      this.appendSegments(dialogBody, bodyParsed.segments, scene.scene_id);
+      dialog.appendChild(dialogBody);
+      phone.appendChild(dialog);
+    } else {
+      // Message bubble
+      const bubble = el('div', 'sms-bubble');
+      this.appendSegments(bubble, bodyParsed.segments, scene.scene_id);
+      phone.appendChild(bubble);
+    }
 
     const helperNote = el(
       'p',
@@ -4518,10 +4554,11 @@ export class NovelEngine {
     const isEp6 = isFamilyGuardMode || String(episode?.episode_id || '').trim() === '6';
     const isEp7 = String(episode?.episode_id || '').trim() === '7';
     const isEp8 = String(episode?.episode_id || '').trim() === '8';
+    const isEp9 = String(episode?.episode_id || '').trim() === '9';
     const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
     const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
     const isEp12 = String(episode?.episode_id || '').trim() === '12';
-    const isEp13 = isSupportGuardMode || String(episode?.episode_id || '').trim() === '13';
+    const isEp13 = String(episode?.episode_id || '').trim() === '13';
     const isEp14 = String(episode?.episode_id || '').trim() === '14';
     const isEp15 = isPinGuardMode || String(episode?.episode_id || '').trim() === '15';
     const clearAudio = isEp15
@@ -4536,8 +4573,10 @@ export class NovelEngine {
               ? PERFECT_CLEAR_AUDIO_EP11
               : isEp10
                 ? PERFECT_CLEAR_AUDIO_EP10
-                : isEp8
-                  ? PERFECT_CLEAR_AUDIO_EP8
+                : isEp9
+                  ? PERFECT_CLEAR_AUDIO_EP9
+                  : isEp8
+                    ? PERFECT_CLEAR_AUDIO_EP8
                   : isEp7
                     ? PERFECT_CLEAR_AUDIO_EP7
                   : isEp5
@@ -4945,7 +4984,9 @@ export class NovelEngine {
         el(
           'p',
           'support-guard-caption',
-          '5つのサポートガード【警告見破り・遠隔拒否・電子マネー断・通話遮断・窓口相談】が揃い、大切なパソコンとお金を守る『黄金のサポートシールド』が完成しました！'
+          isEp9
+            ? '5つのサポートガード【警告見破り・音に動じず・×・OK拒否・画面終了・再起動・相談】が揃い、大切なスマホとお金を守る『黄金のサポートシールド』が完成しました！'
+            : '5つのサポートガード【警告見破り・遠隔拒否・電子マネー断・通話遮断・窓口相談】が揃い、大切なパソコンとお金を守る『黄金のサポートシールド』が完成しました！'
         )
       );
     } else if (isRomanceGuardMode) {
@@ -5368,7 +5409,9 @@ export class NovelEngine {
         el(
           'p',
           'support-cert-text',
-          'あなたは第13話「画面の警告と救世主」において、突然の偽警告や「遠隔操作・コンビニで電子マネー購入」という口実に惑わされず、すぐ電話を切って#9110・188・IPAへ相談しました。その冷静な判断力を称え、安心サポート防衛達人として認定します。'
+          isEp9
+            ? 'あなたは第9話「突然鳴り出した警告音」において、突然の大音量や「ウイルス感染・3分で消去」という偽警告に惑わされず、画面内の「×」や「OK」を押さずに調べもの画面（ブラウザ）を閉じるか端末を再起動し、#9110・IPAへ相談しました。その冷静な判断力を称え、安心サポート防衛達人として認定します。'
+            : 'あなたは第13話「画面の警告と救世主」において、突然の偽警告や「遠隔操作・コンビニで電子マネー購入」という口実に惑わされず、すぐ電話を切って#9110・188・IPAへ相談しました。その冷静な判断力を称え、安心サポート防衛達人として認定します。'
         )
       );
       if (totalClues > 0 && discoveredCount >= totalClues) {

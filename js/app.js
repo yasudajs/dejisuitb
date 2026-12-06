@@ -334,7 +334,7 @@ function renderEpisodesList() {
         const isShopEp = ach.rewardMode === 'shop188' || epIdStr === '10';
         const isVoiceGuardEp = ach.rewardMode === 'voiceGuard' || epIdStr === '11';
         const isInvestGuardEp = ach.rewardMode === 'investGuard' || epIdStr === '8' || epIdStr === '12';
-        const isSupportGuardEp = ach.rewardMode === 'supportGuard' || epIdStr === '13';
+        const isSupportGuardEp = ach.rewardMode === 'supportGuard' || epIdStr === '9' || epIdStr === '13';
         const isRomanceGuardEp = ach.rewardMode === 'romanceGuard' || epIdStr === '7' || epIdStr === '14';
         const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';
         if (ach.perfect) {
