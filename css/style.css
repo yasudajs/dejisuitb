@@ -6672,6 +6672,10 @@ body.is-title-view .app-main {
     width: auto;
     min-width: 220px;
   }
+
+  .novel-footer .btn-primary {
+    margin-left: auto;
+  }
 }
 
 
