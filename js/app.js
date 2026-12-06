@@ -628,7 +628,18 @@ async function initApp() {
     onNavigateDb: () => navigateTo('db'),
     onEpisodeComplete: (summary) => saveEpisodeAchievement(summary),
   });
-  knowledgeDbView = new KnowledgeDbView(elements.dbContainer);
+  knowledgeDbView = new KnowledgeDbView(elements.dbContainer, {
+    onOpenEpisode: (episodeId) => {
+      const ep = appState.episodes.find(
+        (e) => String(e.episode_id || '').trim() === String(episodeId).trim()
+      );
+      if (ep) {
+        appState.lastEpisodeId = String(ep.episode_id || '').trim();
+        navigateTo('novel', true);
+        novelEngine.startEpisode(ep);
+      }
+    },
+  });
   contactsView = new ContactsView(elements.contactsContainer, {
     onNavigateTitle: goToTitle,
   });
@@ -645,6 +656,7 @@ async function initApp() {
     appState.knowledgeRecords = knowledgeRecords;
 
     renderEpisodesList();
+    knowledgeDbView.setEpisodes(episodes);
     knowledgeDbView.setRecords(knowledgeRecords);
 
     if (elements.loadStatus) {
