@@ -114,7 +114,7 @@ const PERFECT_CLEAR_AUDIO_EP10 = {
 };
 
 const PERFECT_CLEAR_AUDIO_EP11 = {
-  audio: '',
+  audio: './data/scenarios/11/perfect_clear_ep11.wav',
   speech:
     'あっぱれ！全問正解です！５つの声確認ガードがすべて揃い、黄金のボイスガードと、本人確認マスター認定証が授与されました！',
 };
