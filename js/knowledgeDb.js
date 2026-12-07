@@ -59,7 +59,28 @@ export class KnowledgeDbView {
     this.records = [];
     this.episodesById = new Map();
     this.selectedCategory = 'ALL';
+    this.selectedEpisodeId = '';
     this.searchKeyword = '';
+  }
+
+  /**
+   * Filter knowledge DB records to those related to a specific episode.
+   * @param {string|number} episodeId
+   */
+  filterByEpisode(episodeId) {
+    this.selectedEpisodeId = String(episodeId || '').trim();
+    this.selectedCategory = 'ALL';
+    this.searchKeyword = '';
+    this.render();
+  }
+
+  /**
+   * Clear any active episode filter.
+   */
+  clearEpisodeFilter() {
+    if (!this.selectedEpisodeId) return;
+    this.selectedEpisodeId = '';
+    this.render();
   }
 
   /**
@@ -91,6 +112,15 @@ export class KnowledgeDbView {
   getFilteredRecords() {
     const kw = this.searchKeyword.trim().toLowerCase();
     return this.records.filter((rec) => {
+      if (this.selectedEpisodeId) {
+        const relatedIds = String(rec.related_episodes || '')
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!relatedIds.includes(this.selectedEpisodeId)) {
+          return false;
+        }
+      }
       if (
         this.selectedCategory !== 'ALL' &&
         String(rec.category_id || '').trim() !== this.selectedCategory
@@ -127,6 +157,30 @@ export class KnowledgeDbView {
       )
     );
     this.container.appendChild(intro);
+
+    // Active episode-filter banner (when navigated from a story)
+    if (this.selectedEpisodeId) {
+      const ep = this.episodesById.get(this.selectedEpisodeId);
+      const epBanner = el('section', 'card info-panel info-panel-teal db-episode-banner');
+      const epLabel = ep?.episode_title
+        ? `第${this.selectedEpisodeId}話「${ep.episode_title}」に関連する知恵袋`
+        : `第${this.selectedEpisodeId}話に関連する知恵袋`;
+      epBanner.appendChild(el('h3', 'panel-heading', `📌 ${epLabel}`));
+      const showAllBtn = el('button', 'btn btn-outline btn-small', 'すべての知恵袋を見る');
+      showAllBtn.type = 'button';
+      showAllBtn.addEventListener('click', () => {
+        this.selectedEpisodeId = '';
+        this.render();
+      });
+      epBanner.appendChild(showAllBtn);
+      this.container.appendChild(epBanner);
+    }
+
+    // Results list container (placed at top when filtering by episode)
+    const cardsContainer = el('div', 'chiebukuro-list');
+    if (this.selectedEpisodeId) {
+      this.container.appendChild(cardsContainer);
+    }
 
     // 4-Category Selector Grid
     const catSection = el('section', 'card db-summary-card');
@@ -193,6 +247,7 @@ export class KnowledgeDbView {
     allPill.type = 'button';
     allPill.addEventListener('click', () => {
       this.selectedCategory = 'ALL';
+      this.selectedEpisodeId = '';
       this.render();
     });
     pillRow.appendChild(allPill);
@@ -236,12 +291,14 @@ export class KnowledgeDbView {
 
     if (
       this.selectedCategory !== 'ALL' ||
+      this.selectedEpisodeId !== '' ||
       this.searchKeyword.trim() !== ''
     ) {
       const resetBtn = el('button', 'btn btn-outline btn-small', '条件をリセット');
       resetBtn.type = 'button';
       resetBtn.addEventListener('click', () => {
         this.selectedCategory = 'ALL';
+        this.selectedEpisodeId = '';
         this.searchKeyword = '';
         this.render();
       });
@@ -251,9 +308,10 @@ export class KnowledgeDbView {
     filterSection.appendChild(statusBar);
     this.container.appendChild(filterSection);
 
-    // Results list container
-    const cardsContainer = el('div', 'chiebukuro-list');
-    this.container.appendChild(cardsContainer);
+    // Results list container (normal order when not filtering by episode)
+    if (!this.selectedEpisodeId) {
+      this.container.appendChild(cardsContainer);
+    }
 
     this.renderCardsOnly(cardsContainer, resultCountEl);
   }

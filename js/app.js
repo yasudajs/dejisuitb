@@ -339,92 +339,9 @@ function renderEpisodesList() {
         const isPinGuardEp = ach.rewardMode === 'pinGuard' || epIdStr === '15';
         if (ach.perfect) {
           const achBar = el('div', 'episode-achievement-bar is-perfect');
-          if (isCardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-card', '🛡️ 黄金の防衛シールド')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-card-cert', '💳 カード見守り認定証')
-            );
-          } else if (isGovGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-gov', '🏛️ 黄金の公式確認印')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-gov-cert', '🏅 市民防犯認定証')
-            );
-          } else if (isCarrierGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-carrier', '📶 黄金の安心回線シールド')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-carrier-cert', '🏅 通信安心マイスター認定証')
-            );
-          } else if (isFamilyGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-family', '🔑 黄金の合言葉キー')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-family-cert', '🏅 家族の絆認定証')
-            );
-          } else if (isVoiceGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-voice', '🎙️ 黄金のボイスガード')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-voice-cert', '🏅 本人確認マスター認定証')
-            );
-          } else if (isInvestGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-invest', '🛡️ 黄金の資産防衛シールド')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-invest-cert', '🏅 資産見守り認定証')
-            );
-          } else if (isSupportGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-support', '🛡️ 黄金のサポートシールド')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-support-cert', '🏅 サポート防衛認定証')
-            );
-          } else if (isRomanceGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-romance', '💖 黄金のハートガード')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-romance-cert', '🏅 安心見守り認定証')
-            );
-          } else if (isPinGuardEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-pin', '🔐 黄金の暗証ガード')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-pin-cert', '🛡️ 防犯マスター認定証')
-            );
-          } else if (isShopEp) {
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-shop', '🔍 目利き達人')
-            );
-            achBar.appendChild(
-              el('span', 'achievement-pill achievement-pill-shop-cert', '🏆 188認定証')
-            );
-          } else {
-            achBar.appendChild(
-              el(
-                'span',
-                `achievement-pill ${isDialEp ? 'achievement-pill-dial' : 'achievement-pill-gold'}`,
-                isDialEp ? '📞 #9110 開通！' : '✨🍎 黄金のリンゴ'
-              )
-            );
-            achBar.appendChild(
-              el(
-                'span',
-                `achievement-pill ${isDialEp ? 'achievement-pill-certificate' : 'achievement-pill-scroll'}`,
-                isDialEp ? '🏅 署長感謝状' : '📜 免許皆伝'
-              )
-            );
-          }
+          achBar.appendChild(
+            el('span', 'achievement-pill achievement-pill-gold', '🎊 全問正解です！')
+          );
           card.appendChild(achBar);
         } else {
           const levelMeta =
@@ -616,6 +533,7 @@ async function initApp() {
   document.getElementById('btn-title-start')?.addEventListener('click', startFromTitle);
   document.getElementById('btn-title-start-sub')?.addEventListener('click', startFromTitle);
   document.getElementById('btn-title-db')?.addEventListener('click', () => {
+    knowledgeDbView?.clearEpisodeFilter();
     navigateTo('db', true);
   });
   document.getElementById('btn-title-contacts')?.addEventListener('click', () => {
@@ -625,7 +543,14 @@ async function initApp() {
   // Initialize views
   novelEngine = new NovelEngine(elements.novelContainer, {
     onNavigateEpisodes: () => navigateTo('episodes'),
-    onNavigateDb: () => navigateTo('db'),
+    onNavigateDb: (episodeId) => {
+      if (episodeId) {
+        knowledgeDbView?.filterByEpisode(episodeId);
+      } else {
+        knowledgeDbView?.clearEpisodeFilter();
+      }
+      navigateTo('db', true);
+    },
     onEpisodeComplete: (summary) => saveEpisodeAchievement(summary),
   });
   knowledgeDbView = new KnowledgeDbView(elements.dbContainer, {

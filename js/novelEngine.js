@@ -7,18 +7,42 @@ const PRAISE_PHRASES = [
     sub: '見事な対応です！',
     speech: 'あっぱれ！',
     audio: './data/public/sounds/appare.wav',
+    audios: ['./data/public/sounds/appare.wav', './data/public/sounds/appare_saki.wav'],
   },
   {
     display: 'お見事！',
     sub: 'すばらしい判断です！',
     speech: 'お見事！',
     audio: './data/public/sounds/omigoto.wav',
+    audios: ['./data/public/sounds/omigoto.wav', './data/public/sounds/omigoto_kohaku.wav'],
   },
   {
     display: 'ご名答！',
     sub: 'よく見抜きましたね！',
     speech: 'ご名答！',
     audio: './data/public/sounds/gomeitou.wav',
+    audios: ['./data/public/sounds/gomeitou.wav', './data/public/sounds/gomeitou_saki.wav'],
+  },
+];
+
+const SMS_PRAISE_PHRASES = [
+  {
+    display: 'あっぱれ！',
+    speech: 'あっぱれ！',
+    audio: './data/public/sounds/appare.wav',
+    audios: ['./data/public/sounds/appare.wav', './data/public/sounds/appare_saki.wav'],
+  },
+  {
+    display: 'お見事！',
+    speech: 'お見事！',
+    audio: './data/public/sounds/omigoto.wav',
+    audios: ['./data/public/sounds/omigoto.wav', './data/public/sounds/omigoto_kohaku.wav'],
+  },
+  {
+    display: 'ご名答！',
+    speech: 'ご名答！',
+    audio: './data/public/sounds/gomeitou.wav',
+    audios: ['./data/public/sounds/gomeitou.wav', './data/public/sounds/gomeitou_saki.wav'],
   },
 ];
 
@@ -2203,6 +2227,20 @@ export class NovelEngine {
   }
 
   /**
+   * Pick an audio URL for a praise/trap entry, alternating between voices when multiple exist.
+   * @param {{ audio?: string, audios?: string[] }|null|undefined} entry
+   * @returns {string}
+   */
+  _pickAudioUrl(entry) {
+    if (Array.isArray(entry?.audios) && entry.audios.length > 0) {
+      const idx = (this._praiseVoiceCursor || 0) % entry.audios.length;
+      this._praiseVoiceCursor = (this._praiseVoiceCursor || 0) + 1;
+      return entry.audios[idx];
+    }
+    return entry?.audio || '';
+  }
+
+  /**
    * Check whether the current episode clear qualifies as a zero-mistake full-score clear.
    * @returns {boolean}
    */
@@ -2811,8 +2849,9 @@ export class NovelEngine {
     const speechSupported = this.speechPlayer.isSupported();
 
     if (scene.scene_type === 'sms') {
-      this.renderSmsPhoneAndFeedback(stage, scene);
+      this.renderSmsPhone(stage, scene);
       stage.appendChild(el('p', 'novel-text', scene.text));
+      this.renderSmsFeedback(stage, scene);
       if (speechSupported) {
         const smsSpeechRow = el('div', 'novel-speaker-row novel-sms-speech-row');
         smsSpeechRow.appendChild(this._createSpeechControls(scene));
@@ -2958,9 +2997,9 @@ export class NovelEngine {
   }
 
   /**
-   * Render realistic smartphone SMS screen with interactive tappable clues and feedback card.
+   * Render realistic smartphone SMS screen with interactive tappable clues.
    */
-  renderSmsPhoneAndFeedback(stage, scene) {
+  renderSmsPhone(stage, scene) {
     const senderParsed = parseClueTokens(scene.sms_sender, 0);
     const bodyParsed = parseClueTokens(scene.sms_body, senderParsed.nextIndex);
     const sceneClueCount = bodyParsed.nextIndex;
@@ -3025,140 +3064,23 @@ export class NovelEngine {
     phone.appendChild(helperNote);
 
     stage.appendChild(phone);
+  }
 
+  /**
+   * Render clue discovery feedback card below the question text.
+   */
+  renderSmsFeedback(stage, scene) {
     // Clue discovery feedback card
     const feedbackArea = el('div', 'clue-feedback-area');
     if (this.state.activeClueFeedback) {
       const fb = el('div', 'info-panel info-panel-teal clue-feedback-card');
-      const calloutPrefix = this.state.activeClueFeedback.callout
-        ? `${this.state.activeClueFeedback.callout} `
-        : '';
       fb.appendChild(
         el(
           'h3',
           'panel-heading',
-          `🔍 ${calloutPrefix}見つけました！「${this.state.activeClueFeedback.text}」`
+          this.state.activeClueFeedback.callout || '正解！'
         )
       );
-      if (this.state.activeClueFeedback.gainedApple) {
-        fb.appendChild(
-          el(
-            'div',
-            'clue-apple-badge',
-            `🍎 りんごを1つゲット！（現在 ${this.state.earnedAppleIds.size} / ${this.state.appleGoal} 個）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedDial) {
-        const dialGoal = (this.state.dialParts || DIAL_9110_PARTS).length;
-        const dialChar = this.state.activeClueFeedback.gainedDialChar || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-dial-badge',
-            `📞 数字パーツ「${dialChar}」をゲット！（現在 ${this.state.earnedDialIds.size} / ${dialGoal} パーツ）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedCard) {
-        const cardGoal = (this.state.cardParts || CARD_SHIELD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedCardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-card-badge',
-            `🛡️ 防衛パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedCardIds.size} / ${cardGoal} パーツ）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedGovGuard) {
-        const govGoal = (this.state.govGuardParts || GOV_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedGovGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-gov-badge',
-            `🏛️ 公式確認スタンプ【${partLabel}】を獲得！（現在 ${this.state.earnedGovGuardIds.size} / ${govGoal} 印）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedCarrierGuard) {
-        const carrierGoal = (this.state.carrierGuardParts || CARRIER_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedCarrierGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-carrier-badge',
-            `📶 安心回線パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedCarrierGuardIds.size} / ${carrierGoal} パーツ）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedFamilyGuard) {
-        const familyGoal = (this.state.familyGuardParts || FAMILY_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedFamilyGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-family-badge',
-            `🔑 合言葉パーツ【${partLabel}】を獲得！（現在 ${this.state.earnedFamilyGuardIds.size} / ${familyGoal} パーツ）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedShop) {
-        const shopGoal = (this.state.shopStamps || SHOP_CHECK_STAMPS).length;
-        const stampLabel = this.state.activeClueFeedback.gainedShopStamp || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-shop-badge',
-            `🔍 チェック印【${stampLabel}】を獲得！（現在 ${this.state.earnedShopIds.size} / ${shopGoal} 印）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedVoiceGuard) {
-        const voiceGuardGoal = (this.state.voiceGuardParts || VOICE_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedVoiceGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-voice-badge',
-            `🎙️ 声確認ガード【${partLabel}】を獲得！（現在 ${this.state.earnedVoiceGuardIds.size} / ${voiceGuardGoal} ガード）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedInvestGuard) {
-        const investGuardGoal = (this.state.investGuardParts || INVEST_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedInvestGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-invest-badge',
-            `🛡️ 資産ガード【${partLabel}】を獲得！（現在 ${this.state.earnedInvestGuardIds.size} / ${investGuardGoal} ガード）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedSupportGuard) {
-        const supportGuardGoal = (this.state.supportGuardParts || SUPPORT_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedSupportGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-support-badge',
-            `🛡️ サポートガード【${partLabel}】を獲得！（現在 ${this.state.earnedSupportGuardIds.size} / ${supportGuardGoal} ガード）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedRomanceGuard) {
-        const romanceGuardGoal = (this.state.romanceGuardParts || ROMANCE_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedRomanceGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-romance-badge',
-            `💖 見守りガード【${partLabel}】を獲得！（現在 ${this.state.earnedRomanceGuardIds.size} / ${romanceGuardGoal} ガード）`
-          )
-        );
-      } else if (this.state.activeClueFeedback.gainedPinGuard) {
-        const pinGuardGoal = (this.state.pinGuardParts || PIN_GUARD_PARTS).length;
-        const partLabel = this.state.activeClueFeedback.gainedPinGuardPart || '';
-        fb.appendChild(
-          el(
-            'div',
-            'clue-pin-badge',
-            `🔐 防犯ガード【${partLabel}】を獲得！（現在 ${this.state.earnedPinGuardIds.size} / ${pinGuardGoal} ガード）`
-          )
-        );
-      }
       fb.appendChild(el('p', 'panel-body', this.state.activeClueFeedback.explanation));
       feedbackArea.appendChild(fb);
     } else if (this.state.discoveredClues.size > 0) {
@@ -3442,7 +3364,7 @@ export class NovelEngine {
           }
 
           const praiseEntry =
-            PRAISE_PHRASES[this._smsPraiseCursor % PRAISE_PHRASES.length];
+            SMS_PRAISE_PHRASES[this._smsPraiseCursor % SMS_PRAISE_PHRASES.length];
           this._smsPraiseCursor += 1;
 
           this.state.activeClueFeedback = {
@@ -3475,7 +3397,7 @@ export class NovelEngine {
           };
           this.renderCurrentScene();
 
-          this.speechPlayer.playAudioFile(praiseEntry.audio, {
+          this.speechPlayer.playAudioFile(this._pickAudioUrl(praiseEntry), {
             fallbackText: praiseEntry.speech,
             fallbackSpeaker: '称賛',
           });
@@ -3515,13 +3437,6 @@ export class NovelEngine {
       slots.appendChild(slot);
     }
     hud.appendChild(slots);
-    hud.appendChild(
-      el(
-        'p',
-        'apple-hud-note',
-        '1つ正解するたびにリンゴを1つゲット！全問正解で黄金のリンゴ＆免許皆伝の巻物が授与されます。'
-      )
-    );
 
     return hud;
   }
@@ -3573,13 +3488,6 @@ export class NovelEngine {
     hud.appendChild(
       el('p', 'dial-hud-preview', `現在のダイヤル：${assembled}`)
     );
-    hud.appendChild(
-      el(
-        'p',
-        'dial-hud-note',
-        '1問正解するごとに数字パーツ「#」「9」「1」「1」「0」を1つ獲得！全問正解で『警察相談専用電話（#9110）』が開通します。'
-      )
-    );
 
     return hud;
   }
@@ -3625,14 +3533,6 @@ export class NovelEngine {
     });
     hud.appendChild(slots);
 
-    hud.appendChild(
-      el(
-        'p',
-        'shop-hud-note',
-        '1問正解するごとにチェック印【価格】【表記】【支払】【会社】【相談】を獲得！全問正解で『黄金の目利きルーペ』＆『消費生活センター188公認 認定証』が授与されます。'
-      )
-    );
-
     return hud;
   }
 
@@ -3676,14 +3576,6 @@ export class NovelEngine {
       slots.appendChild(slot);
     });
     hud.appendChild(slots);
-
-    hud.appendChild(
-      el(
-        'p',
-        'card-hud-note',
-        '1問正解するごとに防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】を獲得！全問正解で『黄金のカード防衛シールド』＆『カード安心見守り認定証』が授与されます。'
-      )
-    );
 
     return hud;
   }
@@ -3729,14 +3621,6 @@ export class NovelEngine {
     });
     hud.appendChild(slots);
 
-    hud.appendChild(
-      el(
-        'p',
-        'gov-hud-note',
-        '1問正解するごとに公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】を獲得！全問正解で『黄金の公式確認印』＆『市民防犯マイスター認定証』が授与されます。'
-      )
-    );
-
     return hud;
   }
 
@@ -3780,14 +3664,6 @@ export class NovelEngine {
       slots.appendChild(slot);
     });
     hud.appendChild(slots);
-
-    hud.appendChild(
-      el(
-        'p',
-        'carrier-hud-note',
-        '1問正解するごとに安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】を獲得！全問正解で『黄金の安心回線シールド』＆『通信安心マイスター認定証』が授与されます。'
-      )
-    );
 
     return hud;
   }
@@ -3833,14 +3709,6 @@ export class NovelEngine {
     });
     hud.appendChild(slots);
 
-    hud.appendChild(
-      el(
-        'p',
-        'family-hud-note',
-        '1問正解するごとに合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】を獲得！全問正解で『黄金の合言葉キー』＆『家族の絆・見守り認定証』が授与されます。'
-      )
-    );
-
     return hud;
   }
 
@@ -3884,14 +3752,6 @@ export class NovelEngine {
       slots.appendChild(slot);
     });
     hud.appendChild(slots);
-
-    hud.appendChild(
-      el(
-        'p',
-        'voice-hud-note',
-        '1問正解するごとに声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】を獲得！全問正解で『黄金のボイスガード』＆『本人確認マスター認定証』が授与されます。'
-      )
-    );
 
     return hud;
   }
@@ -3937,14 +3797,6 @@ export class NovelEngine {
     });
     hud.appendChild(slots);
 
-    hud.appendChild(
-      el(
-        'p',
-        'invest-hud-note',
-        '1問正解するごとに資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】を獲得！全問正解で『黄金の資産防衛シールド』＆『安心資産見守り認定証』が授与されます。'
-      )
-    );
-
     return hud;
   }
 
@@ -3988,14 +3840,6 @@ export class NovelEngine {
       slots.appendChild(slot);
     });
     hud.appendChild(slots);
-
-    hud.appendChild(
-      el(
-        'p',
-        'support-hud-note',
-        '1問正解するごとにサポートガード【警告見破り】【遠隔拒否】【電子マネー断】【通話遮断】【窓口相談】を獲得！全問正解で『黄金のサポートシールド』＆『安心サポート防衛認定証』が授与されます。'
-      )
-    );
 
     return hud;
   }
@@ -4041,14 +3885,6 @@ export class NovelEngine {
     });
     hud.appendChild(slots);
 
-    hud.appendChild(
-      el(
-        'p',
-        'romance-hud-note',
-        '1問正解するごとに見守りガード【面識確認】【税関の罠】【送金拒否】【冷静判断】【窓口相談】を獲得！全問正解で『黄金のハートガード』＆『安心見守り認定証』が授与されます。'
-      )
-    );
-
     return hud;
   }
 
@@ -4092,14 +3928,6 @@ export class NovelEngine {
       slots.appendChild(slot);
     });
     hud.appendChild(slots);
-
-    hud.appendChild(
-      el(
-        'p',
-        'pin-hud-note',
-        '1問正解するごとに防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】を獲得！全問正解で『黄金の暗証ガード』＆『防犯マスター認定証』が授与されます。'
-      )
-    );
 
     return hud;
   }
@@ -4371,7 +4199,7 @@ export class NovelEngine {
 
     this.renderChoiceCalloutOverlay();
 
-    this.speechPlayer.playAudioFile(phrase.audio, {
+    this.speechPlayer.playAudioFile(this._pickAudioUrl(phrase), {
       fallbackText: phrase.speech,
       fallbackSpeaker: isCorrect ? '称賛' : '罠',
     });
@@ -4514,1126 +4342,21 @@ export class NovelEngine {
   }
 
   /**
-   * Build the two-stage Perfect Clear showcase (Golden Apple or #9110 Dial Opening + Master Scroll).
-   * @param {{ episode: Record<string, string>, appleCount: number, dialCount: number, discoveredCount: number, totalClues: number, autoSpeak: boolean }} opts
+  /**
+   * Build the Perfect Clear banner.
+   * @param {{ autoSpeak: boolean }} opts
    * @returns {HTMLElement}
    */
-  _createPerfectClearShowcase({
-    episode,
-    appleCount,
-    cardCount,
-    govGuardCount,
-    carrierGuardCount,
-    familyGuardCount,
-    dialCount,
-    shopCount,
-    voiceGuardCount,
-    investGuardCount,
-    supportGuardCount,
-    romanceGuardCount,
-    pinGuardCount,
-    discoveredCount,
-    totalClues,
-    autoSpeak,
-  }) {
-    const isCardMode = Boolean(this.state.isCardMode);
-    const isGovGuardMode = Boolean(this.state.isGovGuardMode);
-    const isCarrierGuardMode = Boolean(this.state.isCarrierGuardMode);
-    const isFamilyGuardMode = Boolean(this.state.isFamilyGuardMode);
-    const isDialMode = Boolean(this.state.isDialMode);
-    const isShopMode = Boolean(this.state.isShopMode);
-    const isVoiceGuardMode = Boolean(this.state.isVoiceGuardMode);
-    const isInvestGuardMode = Boolean(this.state.isInvestGuardMode);
-    const isSupportGuardMode = Boolean(this.state.isSupportGuardMode);
-    const isRomanceGuardMode = Boolean(this.state.isRomanceGuardMode);
-    const isPinGuardMode = Boolean(this.state.isPinGuardMode);
-    const isEp2 = isCardMode || String(episode?.episode_id || '').trim() === '2';
-    const isEp3 = isGovGuardMode || String(episode?.episode_id || '').trim() === '3';
-    const isEp4 = isCarrierGuardMode || String(episode?.episode_id || '').trim() === '4';
-    const isEp5 = isDialMode || String(episode?.episode_id || '').trim() === '5';
-    const isEp6 = isFamilyGuardMode || String(episode?.episode_id || '').trim() === '6';
-    const isEp7 = String(episode?.episode_id || '').trim() === '7';
-    const isEp8 = String(episode?.episode_id || '').trim() === '8';
-    const isEp9 = String(episode?.episode_id || '').trim() === '9';
-    const isEp10 = isShopMode || String(episode?.episode_id || '').trim() === '10';
-    const isEp11 = isVoiceGuardMode || String(episode?.episode_id || '').trim() === '11';
-    const isEp12 = String(episode?.episode_id || '').trim() === '12';
-    const isEp13 = String(episode?.episode_id || '').trim() === '13';
-    const isEp14 = String(episode?.episode_id || '').trim() === '14';
-    const isEp15 = isPinGuardMode || String(episode?.episode_id || '').trim() === '15';
-    const clearAudio = isEp15
-      ? PERFECT_CLEAR_AUDIO_EP15
-      : isEp14
-        ? PERFECT_CLEAR_AUDIO_EP14
-        : isEp13
-          ? PERFECT_CLEAR_AUDIO_EP13
-          : isEp12
-            ? PERFECT_CLEAR_AUDIO_EP12
-            : isEp11
-              ? PERFECT_CLEAR_AUDIO_EP11
-              : isEp10
-                ? PERFECT_CLEAR_AUDIO_EP10
-                : isEp9
-                  ? PERFECT_CLEAR_AUDIO_EP9
-                  : isEp8
-                    ? PERFECT_CLEAR_AUDIO_EP8
-                  : isEp7
-                    ? PERFECT_CLEAR_AUDIO_EP7
-                  : isEp5
-                    ? PERFECT_CLEAR_AUDIO_EP5
-                    : isEp6
-                      ? PERFECT_CLEAR_AUDIO_EP6
-                      : isEp3
-                      ? PERFECT_CLEAR_AUDIO_EP3
-                      : isEp4
-                        ? PERFECT_CLEAR_AUDIO_EP4
-                        : isEp2
-                        ? PERFECT_CLEAR_AUDIO_EP2
-                        : PERFECT_CLEAR_AUDIO;
-
+  _createPerfectClearShowcase({ autoSpeak }) {
     const showcase = el('section', 'perfect-clear-showcase');
-    showcase.setAttribute('aria-label', '全問正解の特別表彰');
-
-    showcase.appendChild(
-      el(
-        'div',
-        'perfect-clear-header',
-        isDialMode
-          ? '🎊 全問正解！警察相談専用電話（#9110）開通！ 🎊'
-          : isShopMode
-            ? '🎊 全問正解！お買い物目利きマスター認定！ 🎊'
-            : isCardMode
-              ? '🎊 全問正解！カード安心見守りマスター認定！ 🎊'
-              : isGovGuardMode
-                ? '🎊 全問正解！市民防犯マイスター認定！ 🎊'
-                : isCarrierGuardMode
-                  ? '🎊 全問正解！通信安心マイスター認定！ 🎊'
-              : isFamilyGuardMode
-                ? '🎊 全問正解！家族の絆・見守りマスター認定！ 🎊'
-              : isVoiceGuardMode
-                ? '🎊 全問正解！本人確認マスター認定！ 🎊'
-                : isInvestGuardMode
-                ? '🎊 全問正解！資産防衛マスター認定！ 🎊'
-                : isSupportGuardMode
-                ? '🎊 全問正解！サポート詐欺防衛マスター認定！ 🎊'
-                : isRomanceGuardMode
-                  ? '🎊 全問正解！ロマンス詐欺見守りマスター認定！ 🎊'
-                  : isPinGuardMode
-                    ? '🎊 全問正解！暗証・カード防衛マスター認定！ 🎊'
-                    : '🎊 全問正解！パーフェクトクリア！ 🎊'
-      )
-    );
-
-    const stagesGrid = el('div', 'perfect-clear-stages');
-
-    let stage1;
-    if (isDialMode) {
-      // Stage 1 (Ep 5): Collected digits -> #9110 Police Consultation Line Connected
-      stage1 = el('div', 'perfect-stage-card dial-connect-stage');
-      stage1.id = 'stage-dial-9110';
-      stage1.appendChild(el('span', 'stage-badge', '📞 第一段：警察相談専用電話（#9110）開通 📞'));
-
-      const chamber = el('div', 'dial-transform-chamber');
-      const cluster = el('div', 'dial-parts-cluster');
-      const row = el('div', 'dial-parts-row');
-      const dialParts = this.state.dialParts || DIAL_9110_PARTS;
-      const shownCount = Math.max(dialParts.length, dialCount || 0);
-      dialParts.slice(0, shownCount).forEach((digit, idx) => {
-        const keyTile = el('span', 'cluster-dial-key', digit);
-        keyTile.style.setProperty('--dial-idx', String(idx));
-        row.appendChild(keyTile);
+    showcase.setAttribute('aria-label', '全問正解');
+    showcase.appendChild(el('div', 'perfect-clear-header', '🎊 全問正解です！ 🎊'));
+    if (autoSpeak && this.speechPlayer.enabled) {
+      this.speechPlayer.playAudioFile('./data/public/sounds/perfect_clear.wav', {
+        fallbackText: '全問正解です！',
+        fallbackSpeaker: '称賛',
       });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '集めた数字パーツがつながり始めた…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'dial-connected-emblem');
-      const rays = el('div', 'dial-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createDial9110ConnectedSvg());
-      emblem.appendChild(el('span', 'dial-badge-tag', '📞 #9110 開通！（警察相談専用電話）'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'dial-connect-caption',
-          '5つの数字パーツ「#」「9」「1」「1」「0」が揃い、『警察相談専用電話（#9110）』が開通しました！'
-        )
-      );
-    } else if (isCardMode) {
-      // Stage 1 (Ep 2): 5 Card Shield Parts -> Golden Card Shield
-      stage1 = el('div', 'perfect-stage-card card-shield-stage');
-      stage1.id = 'stage-golden-card-shield';
-      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金のカード防衛シールド 🛡️'));
-
-      const chamber = el('div', 'card-transform-chamber');
-      const cluster = el('div', 'card-parts-cluster');
-      const row = el('div', 'card-parts-row');
-      const cardParts = this.state.cardParts || CARD_SHIELD_PARTS;
-      const shownCount = Math.max(cardParts.length, cardCount || 0);
-      cardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-card-part', `✓ ${label}`);
-        partTile.style.setProperty('--card-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つの防衛パーツが黄金の盾に組み上がった…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'card-shield-emblem');
-      const rays = el('div', 'card-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenCardShieldSvg());
-      emblem.appendChild(el('span', 'card-badge-tag', '🛡️ 黄金のカード防衛シールド 🛡️'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'card-shield-caption',
-          '5つの防衛パーツ【発信元・急かし・URL・裏面確認・窓口電話】が揃い、大切なカードを守る『黄金のカード防衛シールド』が完成しました！'
-        )
-      );
-    } else if (isGovGuardMode) {
-      // Stage 1 (Ep 3): 4 Official Confirmation Stamps -> Golden Official Confirmation Seal
-      stage1 = el('div', 'perfect-stage-card gov-shield-stage');
-      stage1.id = 'stage-golden-gov-seal';
-      stage1.appendChild(el('span', 'stage-badge', '🏛️ 第一段：黄金の公式確認印 🏛️'));
-
-      const chamber = el('div', 'gov-transform-chamber');
-      const cluster = el('div', 'gov-parts-cluster');
-      const row = el('div', 'gov-parts-row');
-      const govGuardParts = this.state.govGuardParts || GOV_GUARD_PARTS;
-      const shownCount = Math.max(govGuardParts.length, govGuardCount || 0);
-      govGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-gov-part', `✓ ${label}`);
-        partTile.style.setProperty('--gov-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '4つの公式確認スタンプが黄金の公印に昇華した…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'gov-shield-emblem');
-      const rays = el('div', 'gov-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenGovGuardSvg());
-      emblem.appendChild(el('span', 'gov-badge-tag', '🏛️ 黄金の公式確認印 🏛️'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'gov-shield-caption',
-          '4つの公式確認スタンプ【海外番号・急かし罠・偽URL・公式確認】が揃い、行政なりすましを見抜く『黄金の公式確認印』が授与されました！'
-        )
-      );
-    } else if (isCarrierGuardMode) {
-      // Stage 1 (Ep 4): 5 Carrier Guard Parts -> Golden Safe-Line Shield
-      stage1 = el('div', 'perfect-stage-card carrier-shield-stage');
-      stage1.id = 'stage-golden-carrier-shield';
-      stage1.appendChild(el('span', 'stage-badge', '📶 第一段：黄金の安心回線シールド 📶'));
-
-      const chamber = el('div', 'carrier-transform-chamber');
-      const cluster = el('div', 'carrier-parts-cluster');
-      const row = el('div', 'carrier-parts-row');
-      const carrierGuardParts = this.state.carrierGuardParts || CARRIER_GUARD_PARTS;
-      const shownCount = Math.max(carrierGuardParts.length, carrierGuardCount || 0);
-      carrierGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-carrier-part', `✓ ${label}`);
-        partTile.style.setProperty('--carrier-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つの安心回線パーツが黄金の防衛シールドに昇華した…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'carrier-shield-emblem');
-      const rays = el('div', 'carrier-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenCarrierGuardSvg());
-      emblem.appendChild(el('span', 'carrier-badge-tag', '📶 黄金の安心回線シールド 📶'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'carrier-shield-caption',
-          '5つの安心回線パーツ【海外番号・停止急かし・偽URL・リンク拒否・公式確認】が揃い、通信会社なりすましを見抜く『黄金の安心回線シールド』が授与されました！'
-        )
-      );
-    } else if (isFamilyGuardMode) {
-      // Stage 1 (Ep 6): 5 Family Guard Parts -> Golden Family Password Key
-      stage1 = el('div', 'perfect-stage-card family-shield-stage');
-      stage1.id = 'stage-golden-family-shield';
-      stage1.appendChild(el('span', 'stage-badge', '🔑 第一段：黄金の合言葉キー 🔑'));
-
-      const chamber = el('div', 'family-transform-chamber');
-      const cluster = el('div', 'family-parts-cluster');
-      const row = el('div', 'family-parts-row');
-      const familyGuardParts = this.state.familyGuardParts || FAMILY_GUARD_PARTS;
-      const shownCount = Math.max(familyGuardParts.length, familyGuardCount || 0);
-      familyGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-family-part', `✓ ${label}`);
-        partTile.style.setProperty('--family-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つの合言葉パーツが黄金の合言葉キーに昇華した…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'family-shield-emblem');
-      const rays = el('div', 'family-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenFamilyGuardSvg());
-      emblem.appendChild(el('span', 'family-badge-tag', '🔑 黄金の合言葉キー 🔑'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'family-shield-caption',
-          '5つの合言葉パーツ【新アカウント・親への口止め・他人名義口座・返信ストップ・合言葉確認】が揃い、家族なりすましを見抜く『黄金の合言葉キー』が授与されました！'
-        )
-      );
-    } else if (isVoiceGuardMode) {
-      // Stage 1 (Ep 11): 5 Voice Guard Parts -> Golden Voice Guard
-      stage1 = el('div', 'perfect-stage-card voice-guard-stage');
-      stage1.id = 'stage-golden-voice-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🎙️ 第一段：黄金のボイスガード 🎙️'));
-
-      const chamber = el('div', 'voice-transform-chamber');
-      const cluster = el('div', 'voice-parts-cluster');
-      const row = el('div', 'voice-parts-row');
-      const voiceGuardParts = this.state.voiceGuardParts || VOICE_GUARD_PARTS;
-      const shownCount = Math.max(voiceGuardParts.length, voiceGuardCount || 0);
-      voiceGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-voice-part', `✓ ${label}`);
-        partTile.style.setProperty('--voice-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つの声確認ガードが黄金の盾に組み上がった…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'voice-guard-emblem');
-      const rays = el('div', 'voice-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenVoiceGuardSvg());
-      emblem.appendChild(el('span', 'voice-badge-tag', '🎙️ 黄金のボイスガード 🎙️'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'voice-guard-caption',
-          '5つの声確認ガード【番号確認・急かし見破り・口止め拒否・別経路確認・窓口相談】が揃い、大切な家族と預金を守る『黄金のボイスガード』が完成しました！'
-        )
-      );
-    } else if (isInvestGuardMode) {
-      // Stage 1 (Ep 12): 5 Invest Guard Parts -> Golden Invest Shield
-      stage1 = el('div', 'perfect-stage-card invest-guard-stage');
-      stage1.id = 'stage-golden-invest-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金の資産防衛シールド 🛡️'));
-
-      const chamber = el('div', 'invest-transform-chamber');
-      const cluster = el('div', 'invest-parts-cluster');
-      const row = el('div', 'invest-parts-row');
-      const investGuardParts = this.state.investGuardParts || INVEST_GUARD_PARTS;
-      const shownCount = Math.max(investGuardParts.length, investGuardCount || 0);
-      investGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-invest-part', `✓ ${label}`);
-        partTile.style.setProperty('--invest-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つの資産ガードが黄金の盾に組み上がった…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'invest-guard-emblem');
-      const rays = el('div', 'invest-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenInvestGuardSvg());
-      emblem.appendChild(el('span', 'invest-badge-tag', '🛡️ 黄金の資産防衛シールド 🛡️'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'invest-guard-caption',
-          '5つの資産ガード【広告見破り・特別枠拒否・個人口座断・送金中止・窓口相談】が揃い、大切な老後の資金を守る『黄金の資産防衛シールド』が完成しました！'
-        )
-      );
-    } else if (isSupportGuardMode) {
-      // Stage 1 (Ep 13): 5 Support Guard Parts -> Golden Support Shield
-      stage1 = el('div', 'perfect-stage-card support-guard-stage');
-      stage1.id = 'stage-golden-support-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金のサポートシールド 🛡️'));
-
-      const chamber = el('div', 'support-transform-chamber');
-      const cluster = el('div', 'support-parts-cluster');
-      const row = el('div', 'support-parts-row');
-      const supportGuardParts = this.state.supportGuardParts || SUPPORT_GUARD_PARTS;
-      const shownCount = Math.max(supportGuardParts.length, supportGuardCount || 0);
-      supportGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-support-part', `✓ ${label}`);
-        partTile.style.setProperty('--support-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つのサポートガードが黄金の盾に組み上がった…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'support-guard-emblem');
-      const rays = el('div', 'support-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenSupportGuardSvg());
-      emblem.appendChild(el('span', 'support-badge-tag', '🛡️ 黄金のサポートシールド 🛡️'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'support-guard-caption',
-          isEp9
-            ? '5つのサポートガード【警告見破り・音に動じず・×・OK拒否・画面終了・再起動・相談】が揃い、大切なスマホとお金を守る『黄金のサポートシールド』が完成しました！'
-            : '5つのサポートガード【警告見破り・遠隔拒否・電子マネー断・通話遮断・窓口相談】が揃い、大切なパソコンとお金を守る『黄金のサポートシールド』が完成しました！'
-        )
-      );
-    } else if (isRomanceGuardMode) {
-      // Stage 1 (Ep 14): 5 Romance Guard Parts -> Golden Heart Guard
-      stage1 = el('div', 'perfect-stage-card romance-guard-stage');
-      stage1.id = 'stage-golden-romance-guard';
-      stage1.appendChild(el('span', 'stage-badge', '💖 第一段：黄金のハートガード 💖'));
-
-      const chamber = el('div', 'romance-transform-chamber');
-      const cluster = el('div', 'romance-parts-cluster');
-      const row = el('div', 'romance-parts-row');
-      const romanceGuardParts = this.state.romanceGuardParts || ROMANCE_GUARD_PARTS;
-      const shownCount = Math.max(romanceGuardParts.length, romanceGuardCount || 0);
-      romanceGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-romance-part', `✓ ${label}`);
-        partTile.style.setProperty('--romance-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つの見守りガードが黄金のハートに組み上がった…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'romance-guard-emblem');
-      const rays = el('div', 'romance-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenHeartGuardSvg());
-      emblem.appendChild(el('span', 'romance-badge-tag', '💖 黄金のハートガード 💖'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'romance-guard-caption',
-          `5つの見守りガード【${romanceGuardParts.join('・')}】が揃い、大切な資産と心を守る『黄金のハートガード』が完成しました！`
-        )
-      );
-    } else if (isPinGuardMode) {
-      // Stage 1 (Ep 15): 5 PIN Guard Parts -> Golden PIN Guard
-      stage1 = el('div', 'perfect-stage-card pin-guard-stage');
-      stage1.id = 'stage-golden-pin-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🔐 第一段：黄金の暗証ガード 🔐'));
-
-      const chamber = el('div', 'pin-transform-chamber');
-      const cluster = el('div', 'pin-parts-cluster');
-      const row = el('div', 'pin-parts-row');
-      const pinGuardParts = this.state.pinGuardParts || PIN_GUARD_PARTS;
-      const shownCount = Math.max(pinGuardParts.length, pinGuardCount || 0);
-      pinGuardParts.slice(0, shownCount).forEach((label, idx) => {
-        const partTile = el('span', 'cluster-pin-part', `✓ ${label}`);
-        partTile.style.setProperty('--pin-part-idx', String(idx));
-        row.appendChild(partTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つの防犯ガードが黄金の鍵に組み上がった…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'pin-guard-emblem');
-      const rays = el('div', 'pin-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenPinGuardSvg());
-      emblem.appendChild(el('span', 'pin-badge-tag', '🔐 黄金の暗証ガード 🔐'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'pin-guard-caption',
-          '5つの防犯ガード【発信元・カード死守・暗証厳守・通話遮断・110確認】が揃い、大切なカードと暗証番号を守る『黄金の暗証ガード』が完成しました！'
-        )
-      );
-    } else if (isShopMode) {
-      // Stage 1 (Ep 10): 5 Shop Check Stamps -> Golden Loupe
-      stage1 = el('div', 'perfect-stage-card shop-loupe-stage');
-      stage1.id = 'stage-golden-loupe';
-      stage1.appendChild(el('span', 'stage-badge', '🔍 第一段：黄金の目利きルーペ 🔍'));
-
-      const chamber = el('div', 'shop-transform-chamber');
-      const cluster = el('div', 'shop-stamps-cluster');
-      const row = el('div', 'shop-stamps-row');
-      const shopStamps = this.state.shopStamps || SHOP_CHECK_STAMPS;
-      const shownCount = Math.max(shopStamps.length, shopCount || 0);
-      shopStamps.slice(0, shownCount).forEach((label, idx) => {
-        const stampTile = el('span', 'cluster-shop-stamp', `✓ ${label}`);
-        stampTile.style.setProperty('--stamp-idx', String(idx));
-        row.appendChild(stampTile);
-      });
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '5つのチェック印が黄金に輝きだした…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'shop-loupe-emblem');
-      const rays = el('div', 'shop-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenLoupeSvg());
-      emblem.appendChild(el('span', 'shop-badge-tag', '✨ 黄金の目利きルーペ ✨'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'shop-loupe-caption',
-          '5つのチェック印【価格・表記・支払・会社・相談】が揃い、偽通販サイトを見抜く『黄金の目利きルーペ』が誕生しました！'
-        )
-      );
-    } else {
-      // Stage 1: Red Apples -> Glittering Golden Apple
-      stage1 = el('div', 'perfect-stage-card golden-apple-stage');
-      stage1.id = 'stage-golden-apple';
-      stage1.appendChild(el('span', 'stage-badge', '✨ 第一段：黄金のリンゴ ✨'));
-
-      const chamber = el('div', 'apple-transform-chamber');
-
-      const cluster = el('div', 'red-apples-cluster');
-      const row = el('div', 'red-apples-row');
-      const displayApples = Math.max(1, appleCount);
-      for (let i = 0; i < displayApples; i++) {
-        const appleIcon = el('span', 'cluster-apple', '🍎');
-        appleIcon.style.setProperty('--apple-idx', String(i));
-        row.appendChild(appleIcon);
-      }
-      cluster.appendChild(row);
-      cluster.appendChild(
-        el('p', 'cluster-status', '集めたリンゴがキラキラと輝きだした…！')
-      );
-      chamber.appendChild(cluster);
-
-      const emblem = el('div', 'golden-apple-emblem');
-      const rays = el('div', 'golden-rays');
-      rays.setAttribute('aria-hidden', 'true');
-      emblem.appendChild(rays);
-
-      const sparkleLayer = el('div', 'sparkle-layer');
-      sparkleLayer.setAttribute('aria-hidden', 'true');
-      ['✨', '★', '✨', '✦', '✨'].forEach((symbol, idx) => {
-        sparkleLayer.appendChild(el('span', `sparkle sp-${idx + 1}`, symbol));
-      });
-      emblem.appendChild(sparkleLayer);
-      emblem.appendChild(createGoldenAppleSvg());
-      emblem.appendChild(el('span', 'golden-badge-tag', '✨ 黄金のリンゴ ✨'));
-      chamber.appendChild(emblem);
-
-      stage1.appendChild(chamber);
-      stage1.appendChild(
-        el(
-          'p',
-          'golden-apple-caption',
-          this.state.isAppleMode
-            ? `集めた ${displayApples} 個のリンゴが、まばゆく輝く『黄金のリンゴ』に変化しました！`
-            : '全問正解の証『黄金のリンゴ』が誕生しました！'
-        )
-      );
     }
-    stagesGrid.appendChild(stage1);
-
-    // Stage 2: Police Chief Certificate (Ep 5) / Shop 188 Certificate (Ep 10) / Scroll of Mastery (Ep 1 / others)
-    let stage2;
-    if (isDialMode) {
-      stage2 = el('div', 'perfect-stage-card certificate-stage');
-      stage2.id = 'stage-police-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：警察署長からの感謝状'));
-
-      const cert = el('div', 'police-certificate');
-      const certBody = el('div', 'cert-body');
-      const certInner = el('div', 'cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'cert-kicker', 'スマホのもしも帖 警察署'));
-      certInner.appendChild(el('h3', 'cert-heading', '感 謝 状'));
-      certInner.appendChild(el('p', 'cert-ribbon', '詐欺被害防止功労・#9110開通'));
-      certInner.appendChild(
-        el(
-          'p',
-          'cert-text',
-          'あなたは第5話「あなたに逮捕状が出ています」において、ニセ警察官の手口を冷静に見抜き、全問正解で警察相談専用電話（#9110）を開通させました。その見事な判断力と防犯意識を高く称え、ここに感謝の意を表します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'cert-footer');
-      certFooter.appendChild(el('span', 'cert-signer', 'スマホのもしも帖 警察署長'));
-      certFooter.appendChild(el('span', 'cert-hanko', '署長之印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isCardMode) {
-      stage2 = el('div', 'perfect-stage-card card-cert-stage');
-      stage2.id = 'stage-card-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '💳 第二段：カード安心見守り認定証'));
-
-      const cert = el('div', 'card-certificate');
-      const certBody = el('div', 'card-cert-body');
-      const certInner = el('div', 'card-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'card-cert-kicker', 'スマホのもしも帖 カード安全相談室'));
-      certInner.appendChild(el('h3', 'card-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'card-cert-ribbon', 'カードなりすまし見抜き達人'));
-      certInner.appendChild(
-        el(
-          'p',
-          'card-cert-text',
-          'あなたは第2話「あなたのカードが使われました」において、緊急を装う高額決済の知らせに惑わされず、SMSのリンクを開かずにカード裏面の公式窓口へ直接確認しました。その確かな防犯力を称え、カード安心見守り達人として認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'card-cert-footer');
-      certFooter.appendChild(el('span', 'card-cert-signer', 'スマホのもしも帖 カード安全室'));
-      certFooter.appendChild(el('span', 'card-cert-hanko', '見守り印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isGovGuardMode) {
-      stage2 = el('div', 'perfect-stage-card gov-cert-stage');
-      stage2.id = 'stage-gov-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：市民防犯マイスター認定証'));
-
-      const cert = el('div', 'gov-certificate');
-      const certBody = el('div', 'gov-cert-body');
-      const certInner = el('div', 'gov-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '🏛️'));
-      certInner.appendChild(el('p', 'gov-cert-kicker', 'スマホのもしも帖 市民安全課'));
-      certInner.appendChild(el('h3', 'gov-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'gov-cert-ribbon', '市民防犯マイスター（給付金詐欺対策）'));
-      certInner.appendChild(
-        el(
-          'p',
-          'gov-cert-text',
-          'あなたは第3話「消えた給付金の案内」において、市役所を名乗る給付金SMSの急かしや不審なURLに惑わされず、公式ホームページや代表電話で事実を確認しました。その冷静な判断力を称え、市民防犯マイスターとして認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'gov-cert-footer');
-      certFooter.appendChild(el('span', 'gov-cert-signer', 'スマホのもしも帖 市民安全課'));
-      certFooter.appendChild(el('span', 'gov-cert-hanko', '市安全印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isCarrierGuardMode) {
-      stage2 = el('div', 'perfect-stage-card carrier-cert-stage');
-      stage2.id = 'stage-carrier-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：通信安心マイスター認定証'));
-
-      const cert = el('div', 'carrier-certificate');
-      const certBody = el('div', 'carrier-cert-body');
-      const certInner = el('div', 'carrier-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '📶'));
-      certInner.appendChild(el('p', 'carrier-cert-kicker', 'スマホのもしも帖 通信安全室'));
-      certInner.appendChild(el('h3', 'carrier-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'carrier-cert-ribbon', '通信安心マイスター（回線停止詐欺対策）'));
-      certInner.appendChild(
-        el(
-          'p',
-          'carrier-cert-text',
-          'あなたは第4話「明日、スマホが止まる？」において、通信会社を名乗る未納通知や「明日正午に回線停止」という急かし・不審なURLに惑わされず、公式キャリアマイページや正規窓口で事実を確認しました。その冷静な判断力を称え、通信安心マイスターとして認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'carrier-cert-footer');
-      certFooter.appendChild(el('span', 'carrier-cert-signer', 'スマホのもしも帖 通信安全室'));
-      certFooter.appendChild(el('span', 'carrier-cert-hanko', '通信安心印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isFamilyGuardMode) {
-      stage2 = el('div', 'perfect-stage-card family-cert-stage');
-      stage2.id = 'stage-family-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：家族の絆・見守り認定証'));
-
-      const cert = el('div', 'family-certificate');
-      const certBody = el('div', 'family-cert-body');
-      const certInner = el('div', 'family-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '🔑'));
-      certInner.appendChild(el('p', 'family-cert-kicker', 'スマホのもしも帖 家族安全室'));
-      certInner.appendChild(el('h3', 'family-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'family-cert-ribbon', '家族の絆・見守りマスター（なりすまし対策）'));
-      certInner.appendChild(
-        el(
-          'p',
-          'family-cert-text',
-          'あなたは第6話「孫からの緊急メッセージ」において、孫を名乗る新アカウントからの「携帯が水没した・親には内緒で急ぎ振り込んで」という誘いに惑わされず、従来の電話番号と家族の合言葉で事実を確認しました。その冷静な判断力を称え、家族の絆・見守りマスターとして認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'family-cert-footer');
-      certFooter.appendChild(el('span', 'family-cert-signer', 'スマホのもしも帖 家族安全室'));
-      certFooter.appendChild(el('span', 'family-cert-hanko', '絆'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isVoiceGuardMode) {
-      stage2 = el('div', 'perfect-stage-card voice-cert-stage');
-      stage2.id = 'stage-voice-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：本人確認マスター認定証'));
-
-      const cert = el('div', 'voice-certificate');
-      const certBody = el('div', 'voice-cert-body');
-      const certInner = el('div', 'voice-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'voice-cert-kicker', 'スマホのもしも帖 本人確認安全室'));
-      certInner.appendChild(el('h3', 'voice-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'voice-cert-ribbon', 'AI音声詐欺見抜き達人'));
-      certInner.appendChild(
-        el(
-          'p',
-          'voice-cert-text',
-          'あなたは第11話「私の耳が嘘をつくはずない」において、娘そっくりの声や「事故の示談金・誰にも言うな」という急かしに惑わされず、一度電話を切って別の連絡経路と#9110へ確認しました。その冷静な判断力を称え、本人確認マスターとして認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'voice-cert-footer');
-      certFooter.appendChild(el('span', 'voice-cert-signer', 'スマホのもしも帖 本人確認安全室'));
-      certFooter.appendChild(el('span', 'voice-cert-hanko', '確認印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isInvestGuardMode) {
-      stage2 = el('div', 'perfect-stage-card invest-cert-stage');
-      stage2.id = 'stage-invest-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：安心資産見守り認定証'));
-
-      const cert = el('div', 'invest-certificate');
-      const certBody = el('div', 'invest-cert-body');
-      const certInner = el('div', 'invest-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'invest-cert-kicker', 'スマホのもしも帖 資産安全室'));
-      certInner.appendChild(el('h3', 'invest-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'invest-cert-ribbon', '投資詐欺見抜き達人'));
-      certInner.appendChild(
-        el(
-          'p',
-          'invest-cert-text',
-          'あなたは第12話「選ばれた私だけの特別枠」において、著名人広告や「あなただけの非公開特別枠・元本保証」という言葉に惑わされず、個人名義口座への送金を止めて#9110・188・金融庁へ相談しました。その冷静な判断力を称え、安心資産見守り達人として認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'invest-cert-footer');
-      certFooter.appendChild(el('span', 'invest-cert-signer', 'スマホのもしも帖 資産安全室'));
-      certFooter.appendChild(el('span', 'invest-cert-hanko', '防衛印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isSupportGuardMode) {
-      stage2 = el('div', 'perfect-stage-card support-cert-stage');
-      stage2.id = 'stage-support-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：安心サポート防衛認定証'));
-
-      const cert = el('div', 'support-certificate');
-      const certBody = el('div', 'support-cert-body');
-      const certInner = el('div', 'support-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'support-cert-kicker', 'スマホのもしも帖 サポート安全室'));
-      certInner.appendChild(el('h3', 'support-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'support-cert-ribbon', 'サポート詐欺見抜き達人'));
-      certInner.appendChild(
-        el(
-          'p',
-          'support-cert-text',
-          isEp9
-            ? 'あなたは第9話「突然鳴り出した警告音」において、突然の大音量や「ウイルス感染・3分で消去」という偽警告に惑わされず、画面内の「×」や「OK」を押さずに調べもの画面（ブラウザ）を閉じるか端末を再起動し、#9110・IPAへ相談しました。その冷静な判断力を称え、安心サポート防衛達人として認定します。'
-            : 'あなたは第13話「画面の警告と救世主」において、突然の偽警告や「遠隔操作・コンビニで電子マネー購入」という口実に惑わされず、すぐ電話を切って#9110・188・IPAへ相談しました。その冷静な判断力を称え、安心サポート防衛達人として認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'support-cert-footer');
-      certFooter.appendChild(el('span', 'support-cert-signer', 'スマホのもしも帖 サポート安全室'));
-      certFooter.appendChild(el('span', 'support-cert-hanko', '防衛印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isRomanceGuardMode) {
-      stage2 = el('div', 'perfect-stage-card romance-cert-stage');
-      stage2.id = 'stage-romance-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏅 第二段：安心見守り認定証'));
-
-      const cert = el('div', 'romance-certificate');
-      const certBody = el('div', 'romance-cert-body');
-      const certInner = el('div', 'romance-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'romance-cert-kicker', 'スマホのもしも帖 相談見守り室'));
-      certInner.appendChild(el('h3', 'romance-cert-heading', '認 定 証'));
-      certInner.appendChild(
-        el(
-          'p',
-          'romance-cert-ribbon',
-          isEp7 ? 'SNSロマンス詐欺見抜き達人' : '国際ロマンス詐欺見抜き達人'
-        )
-      );
-      certInner.appendChild(
-        el(
-          'p',
-          'romance-cert-text',
-          isEp7
-            ? 'あなたは第7話「優しいあの人の秘密」において、SNSでの優しい言葉や「海外トラブルで一時的な金銭支援を」という口実に惑わされず、送金を思いとどまり信頼できる友人や地域包括支援センターなどの第三者へ相談しました。その冷静な判断力を称え、安心見守り達人として認定します。'
-            : 'あなたは第14話「二人の未来という罠」において、甘い言葉や「税関手数料の立て替え」という口実に惑わされず、一度も会ったことのない相手への送金を思いとどまり、周囲や#9110・188へ相談しました。その冷静な判断力を称え、安心見守り達人として認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'romance-cert-footer');
-      certFooter.appendChild(el('span', 'romance-cert-signer', 'スマホのもしも帖 相談見守り室'));
-      certFooter.appendChild(el('span', 'romance-cert-hanko', '見守印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isPinGuardMode) {
-      stage2 = el('div', 'perfect-stage-card pin-cert-stage');
-      stage2.id = 'stage-pin-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🛡️ 第二段：防犯マスター認定証'));
-
-      const cert = el('div', 'pin-certificate');
-      const certBody = el('div', 'pin-cert-body');
-      const certInner = el('div', 'pin-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'pin-cert-kicker', 'スマホのもしも帖 防犯対策室'));
-      certInner.appendChild(el('h3', 'pin-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'pin-cert-ribbon', '暗証・カード死守達人'));
-      certInner.appendChild(
-        el(
-          'p',
-          'pin-cert-text',
-          'あなたは第15話「偽りの正義と暗証番号」において、警察官を名乗る「口座保護」の口実に惑わされず、キャッシュカードも暗証番号も渡さずに通話を切り、110番・#9110へ確認しました。その確かな防犯力を称え、防犯マスターとして認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'pin-cert-footer');
-      certFooter.appendChild(el('span', 'pin-cert-signer', 'スマホのもしも帖 防犯対策室'));
-      certFooter.appendChild(el('span', 'pin-cert-hanko', '防犯印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isShopMode) {
-      stage2 = el('div', 'perfect-stage-card shop-cert-stage');
-      stage2.id = 'stage-shop-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🏆 第二段：お買い物目利き認定証（188）'));
-
-      const cert = el('div', 'shop-certificate');
-      const certBody = el('div', 'shop-cert-body');
-      const certInner = el('div', 'shop-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⭐'));
-      certInner.appendChild(el('p', 'shop-cert-kicker', 'スマホのもしも帖 消費生活相談室（188）'));
-      certInner.appendChild(el('h3', 'shop-cert-heading', '認 定 証'));
-      certInner.appendChild(el('p', 'shop-cert-ribbon', '偽通販サイト見抜き達人'));
-      certInner.appendChild(
-        el(
-          'p',
-          'shop-cert-text',
-          'あなたは第10話「半額セールの落とし穴」において、破格の50%OFFや個人名義振込の罠に惑わされず、特定商取引法表記の確認と188への相談を実践しました。その確かな目利き力を称え、お買い物目利き達人として認定します。'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'shop-cert-footer');
-      certFooter.appendChild(el('span', 'shop-cert-signer', 'スマホのもしも帖 相談室（188）'));
-      certFooter.appendChild(el('span', 'shop-cert-hanko', '目利き印'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else {
-      stage2 = el('div', 'perfect-stage-card scroll-stage');
-      stage2.id = 'stage-master-scroll';
-      stage2.appendChild(el('span', 'stage-badge', '📜 第二段：免許皆伝の巻物（称号）'));
-
-      const scroll = el('div', 'master-scroll');
-      const createRoller = (pos) => {
-        const roller = el('div', `scroll-roller scroll-roller-${pos}`);
-        roller.appendChild(el('span', 'roller-cap'));
-        roller.appendChild(el('span', 'roller-rod'));
-        roller.appendChild(el('span', 'roller-cap'));
-        return roller;
-      };
-      scroll.appendChild(createRoller('top'));
-
-      const scrollBody = el('div', 'scroll-body');
-      const scrollInner = el('div', 'scroll-inner');
-      scrollInner.appendChild(el('div', 'scroll-hanko', '皆伝'));
-      scrollInner.appendChild(el('p', 'scroll-kicker', '称号授与'));
-      scrollInner.appendChild(el('h3', 'scroll-heading', '免許皆伝'));
-      scrollInner.appendChild(
-        el(
-          'p',
-          'scroll-title-ribbon',
-          this.state.isAppleMode
-            ? '「詐欺見抜き師・壱の巻」'
-            : isEp5
-              ? '「ニセ警官見抜き師・#9110開通」'
-              : `「スマホ見守り達人・第${episode.episode_id}巻」`
-        )
-      );
-      scrollInner.appendChild(
-        el(
-          'p',
-          'scroll-inscription',
-          `第${episode.episode_id}話「${episode.episode_title}」全問正解の証として、この巻物を授与する。`
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        scrollInner.appendChild(
-          el('div', 'scroll-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      scrollBody.appendChild(scrollInner);
-      scroll.appendChild(scrollBody);
-      scroll.appendChild(createRoller('bottom'));
-      stage2.appendChild(scroll);
-    }
-
-    stagesGrid.appendChild(stage2);
-    showcase.appendChild(stagesGrid);
-
-    const runPerfectSequence = (playAudio) => {
-      this.clearEffectTimers();
-      stage1.classList.remove('is-transformed');
-      stage2.classList.remove('is-unfurled');
-      void showcase.offsetWidth;
-
-      if (playAudio && this.speechPlayer.enabled) {
-        this.speechPlayer.playAudioFile(clearAudio.audio, {
-          fallbackText: clearAudio.speech,
-          fallbackSpeaker: '称賛',
-        });
-      }
-
-      const t1 = setTimeout(() => {
-        stage1.classList.add('is-transformed');
-      }, 850);
-      const t2 = setTimeout(() => {
-        stage2.classList.add('is-unfurled');
-      }, 1050);
-      this._effectTimers.push(t1, t2);
-    };
-
-    const replayBtn = el(
-      'button',
-      'btn btn-secondary btn-medium perfect-replay-btn',
-      isDialMode
-        ? '🔁 #9110開通＆感謝状の演出をもういちど見る'
-        : isShopMode
-          ? '🔁 黄金のルーペ＆認定証の演出をもういちど見る'
-          : isCardMode
-            ? '🔁 黄金のシールド＆認定証の演出をもういちど見る'
-            : isGovGuardMode
-              ? '🔁 黄金の確認印＆認定証の演出をもういちど見る'
-              : isCarrierGuardMode
-                ? '🔁 黄金の安心回線シールド＆認定証の演出をもういちど見る'
-            : isFamilyGuardMode
-              ? '🔁 黄金の合言葉キー＆認定証の演出をもういちど見る'
-            : isVoiceGuardMode
-              ? '🔁 黄金のボイスガード＆認定証の演出をもういちど見る'
-              : isInvestGuardMode
-              ? '🔁 黄金の資産防衛シールド＆認定証の演出をもういちど見る'
-              : isSupportGuardMode
-              ? '🔁 黄金のサポートシールド＆認定証の演出をもういちど見る'
-              : isRomanceGuardMode
-                ? '🔁 黄金のハートガード＆認定証の演出をもういちど見る'
-                : isPinGuardMode
-                  ? '🔁 黄金の暗証ガード＆認定証の演出をもういちど見る'
-                  : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
-    );
-    replayBtn.id = 'btn-replay-perfect-fx';
-    replayBtn.type = 'button';
-    replayBtn.addEventListener('click', () => runPerfectSequence(true));
-    showcase.appendChild(replayBtn);
-
-    runPerfectSequence(autoSpeak);
     return showcase;
   }
 
@@ -5751,7 +4474,7 @@ export class NovelEngine {
         el(
           'p',
           'card-result-hint',
-          '防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】の5つをすべて集めて全問正解すると、『黄金のカード防衛シールド』と『カード安心見守り認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(cardBox);
@@ -5774,7 +4497,7 @@ export class NovelEngine {
         el(
           'p',
           'gov-result-hint',
-          '公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】の4つをすべて集めて全問正解すると、『黄金の公式確認印』と『市民防犯マイスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(govBox);
@@ -5797,7 +4520,7 @@ export class NovelEngine {
         el(
           'p',
           'carrier-result-hint',
-          '安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】の5つをすべて集めて全問正解すると、『黄金の安心回線シールド』と『通信安心マイスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(carrierBox);
@@ -5820,7 +4543,7 @@ export class NovelEngine {
         el(
           'p',
           'family-result-hint',
-          '合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】の5つをすべて集めて全問正解すると、『黄金の合言葉キー』と『家族の絆・見守り認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(familyBox);
@@ -5843,7 +4566,7 @@ export class NovelEngine {
         el(
           'p',
           'voice-result-hint',
-          '声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のボイスガード』と『本人確認マスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(voiceBox);
@@ -5866,7 +4589,7 @@ export class NovelEngine {
         el(
           'p',
           'invest-result-hint',
-          '資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】の5つをすべて集めて全問正解すると、『黄金の資産防衛シールド』と『安心資産見守り認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(investBox);
@@ -5889,7 +4612,7 @@ export class NovelEngine {
         el(
           'p',
           'support-result-hint',
-          'サポートガード【警告見破り】【遠隔拒否】【電子マネー断】【通話遮断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のサポートシールド』と『安心サポート防衛認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(supportBox);
@@ -5912,7 +4635,7 @@ export class NovelEngine {
         el(
           'p',
           'romance-result-hint',
-          '見守りガード【面識確認】【税関の罠】【送金拒否】【冷静判断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のハートガード』と『安心見守り認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(romanceBox);
@@ -5935,7 +4658,7 @@ export class NovelEngine {
         el(
           'p',
           'pin-result-hint',
-          '防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】の5つをすべて集めて全問正解すると、『黄金の暗証ガード』と『防犯マスター認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(pinBox);
@@ -5952,7 +4675,7 @@ export class NovelEngine {
         el(
           'p',
           'apple-result-hint',
-          'リンゴを全部集めて全問正解すると、集めたリンゴがキラキラと『黄金のリンゴ』に変化して『免許皆伝の巻物（称号）』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(appleBox);
@@ -5974,7 +4697,7 @@ export class NovelEngine {
         el(
           'p',
           'dial-result-hint',
-          '数字パーツ「#」「9」「1」「1」「0」の5つをすべて集めて全問正解すると、『警察相談専用電話（#9110）』が開通して『警察署長からの感謝状』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(dialBox);
@@ -5997,7 +4720,7 @@ export class NovelEngine {
         el(
           'p',
           'shop-result-hint',
-          'チェック印【価格】【表記】【支払】【会社】【相談】の5つをすべて集めて全問正解すると、『黄金の目利きルーペ』と『消費生活センター（188）公認 お買い物目利き認定証』が授与されます！ぜひもう一度挑戦してみましょう。'
+          '全問正解を目指して、ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(shopBox);
@@ -6070,9 +4793,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? `${Math.max(1, appleCount)}個が黄金に昇華・免許皆伝！`
-            : '全問正解で黄金のリンゴに変化'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(appleMetric);
@@ -6100,9 +4821,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '警察相談専用電話が開通・署長感謝状！'
-            : '全問正解で #9110 が開通'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(dialMetric);
@@ -6130,9 +4849,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '188公認・お買い物目利き認定証を授与！'
-            : '全問正解で黄金のルーペ＆188認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(shopMetric);
@@ -6160,9 +4877,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? 'カード安心見守り認定証を授与！'
-            : '全問正解で黄金のシールド＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(cardMetric);
@@ -6190,9 +4905,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '市民防犯マイスター認定証を授与！'
-            : '全問正解で黄金の確認印＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(govMetric);
@@ -6220,9 +4933,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '通信安心マイスター認定証を授与！'
-            : '全問正解で黄金のシールド＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(carrierMetric);
@@ -6250,9 +4961,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '家族の絆・見守り認定証を授与！'
-            : '全問正解で黄金のキー＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(familyMetric);
@@ -6280,9 +4989,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '本人確認マスター認定証を授与！'
-            : '全問正解で黄金のボイスガード＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(voiceMetric);
@@ -6310,9 +5017,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '安心資産見守り認定証を授与！'
-            : '全問正解で黄金の資産防衛シールド＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(investMetric);
@@ -6340,9 +5045,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '安心サポート防衛認定証を授与！'
-            : '全問正解で黄金のサポートシールド＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(supportMetric);
@@ -6370,9 +5073,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '安心見守り認定証を授与！'
-            : '全問正解で黄金のハートガード＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(romanceMetric);
@@ -6400,9 +5101,7 @@ export class NovelEngine {
         el(
           'span',
           'metric-note',
-          isPerfectClear
-            ? '防犯マスター認定証を授与！'
-            : '全問正解で黄金の暗証ガード＆認定証'
+          isPerfectClear ? '全問正解です！' : '全問正解を目指しましょう'
         )
       );
       scoreGrid.appendChild(pinMetric);
@@ -6449,9 +5148,11 @@ export class NovelEngine {
     listBtn.type = 'button';
     listBtn.addEventListener('click', () => this.callbacks.onNavigateEpisodes());
 
-    const dbBtn = el('button', 'btn btn-outline btn-large', '💬 みんなのつまずきDBを見る');
+    const dbBtn = el('button', 'btn btn-outline btn-large', '📚 知恵袋');
     dbBtn.type = 'button';
-    dbBtn.addEventListener('click', () => this.callbacks.onNavigateDb());
+    dbBtn.addEventListener('click', () =>
+      this.callbacks.onNavigateDb(String(episode.episode_id || '').trim())
+    );
 
     actions.appendChild(retryBtn);
     actions.appendChild(listBtn);
