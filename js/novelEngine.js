@@ -120,7 +120,7 @@ const PERFECT_CLEAR_AUDIO_EP11 = {
 };
 
 const PERFECT_CLEAR_AUDIO_EP12 = {
-  audio: '',
+  audio: './data/scenarios/12/perfect_clear_ep12.wav',
   speech:
     'あっぱれ！全問正解です！５つの資産ガードがすべて揃い、黄金の資産防衛シールドと、安心資産見守り認定証が授与されました！',
 };
