@@ -4744,17 +4744,6 @@ export class NovelEngine {
 
     card.appendChild(el('p', 'novel-text', scene.text));
 
-    // Separate psychological safety declaration so red danger warning never implies real harm happened
-    const safeBox = el('div', 'safety-assurance-banner');
-    safeBox.appendChild(
-      el(
-        'p',
-        'safety-assurance-text',
-        '🛡️ ここは練習用の安全な画面ですので、実際にお金が請求されたりスマートフォンが壊れたりすることは絶対にありません！'
-      )
-    );
-    card.appendChild(safeBox);
-
     // Score summary grid
     const scoreGrid = el('div', 'result-score-grid');
     if (totalClues > 0) {
