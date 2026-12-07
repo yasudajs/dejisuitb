@@ -3002,7 +3002,6 @@ export class NovelEngine {
   renderSmsPhone(stage, scene) {
     const senderParsed = parseClueTokens(scene.sms_sender, 0);
     const bodyParsed = parseClueTokens(scene.sms_body, senderParsed.nextIndex);
-    const sceneClueCount = bodyParsed.nextIndex;
     const isFakeWarningMode = String(this.state.episode?.episode_id || '').trim() === '9';
 
     const phone = el(
@@ -3055,13 +3054,6 @@ export class NovelEngine {
       this.appendSegments(bubble, bodyParsed.segments, scene.scene_id);
       phone.appendChild(bubble);
     }
-
-    const helperNote = el(
-      'p',
-      'sms-tap-guide',
-      `👆 点線で囲われた「怪しそうな部分」を指でタップしてみてください（この画面に ${sceneClueCount} 個のチェックポイントがあります）`
-    );
-    phone.appendChild(helperNote);
 
     stage.appendChild(phone);
   }
