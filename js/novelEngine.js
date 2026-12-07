@@ -102,7 +102,7 @@ const PERFECT_CLEAR_AUDIO_EP4 = {
 };
 
 const PERFECT_CLEAR_AUDIO_EP9 = {
-  audio: '',
+  audio: './data/scenarios/09/perfect_clear_ep9.wav',
   speech:
     'あっぱれ！全問正解です！５つのサポートガードがすべて揃い、黄金のサポートシールドと、安心サポート防衛認定証が授与されました！',
 };
