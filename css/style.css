@@ -1777,9 +1777,9 @@ body.is-title-view .app-main {
 
 .title-menu {
   width: 100%;
-  max-width: 460px;
+  max-width: 580px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 0.65rem;
 }
@@ -1824,9 +1824,37 @@ body.is-title-view .app-main {
   box-shadow: var(--shadow-sm);
 }
 
+.btn-hiyari-tile,
+.title-hiyari-btn {
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fff2f7 0%, #fddbe8 100%);
+  border: 2px solid #eba0bd;
+  color: #7f1d45;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-hiyari-tile:hover,
+.title-hiyari-btn:hover {
+  background: linear-gradient(180deg, #ffe8f1 0%, #fbc8dc 100%);
+}
+
+.title-tile-svg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.title-tile-svg-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .title-safety-section {
   width: 100%;
-  max-width: 460px;
+  max-width: 580px;
   padding: 0.5rem 0 2rem;
 }
 
@@ -7539,32 +7567,37 @@ body.is-title-view .app-main {
   .title-menu {
     flex: 0 0 auto;
     width: 100%;
-    max-width: 420px;
-    gap: 0.45rem;
-    padding: 0.25rem 0.65rem 0;
+    max-width: 440px;
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem 0;
   }
 
   .title-tile-btn {
-    padding: 0.45rem 0.25rem;
-    gap: 0.3rem;
-    border-radius: 14px;
+    padding: 0.4rem 0.2rem;
+    gap: 0.25rem;
+    border-radius: 16px;
   }
 
   .title-tile-icon {
-    font-size: 1.5rem;
+    font-size: 1.45rem;
+  }
+
+  .title-tile-svg-icon {
+    width: 32px;
+    height: 32px;
   }
 
   .title-tile-label {
-    font-size: 0.8rem;
+    font-size: 0.74rem;
   }
 
   .title-start-btn .title-tile-label {
-    font-size: 0.9rem;
+    font-size: 0.84rem;
   }
 
   .title-safety-section {
-    max-width: 420px;
-    padding: 0.5rem 0.65rem 1.75rem;
+    max-width: 440px;
+    padding: 0.5rem 0.5rem 1.75rem;
   }
 
   .chiebukuro-cat-grid {
@@ -7611,5 +7644,1134 @@ body.is-title-view .app-main {
 @media (prefers-reduced-motion: reduce) {
   .edo-lantern {
     animation: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   みんなのひやり帖 (Warm, Gentle, Rounded UI + Growth & Immunity Garden)
+   ========================================================================== */
+
+.hiyari-view {
+  color: #3b2f2a;
+}
+
+.hiyari-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.hiyari-reassurance {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, #eef7ee 0%, #f6fbf2 100%);
+  border: 2px solid #bfe0c1;
+  border-radius: 22px;
+  box-shadow: 0 4px 14px rgba(76, 133, 88, 0.08);
+}
+
+.hiyari-reassurance-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hiyari-reassurance-text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #2c4a34;
+}
+
+.hiyari-hero-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #fff9f2 0%, #fef0e2 100%);
+  border: 2px solid #f2cfb0;
+  border-radius: 24px;
+  box-shadow: 0 6px 20px rgba(180, 95, 50, 0.08);
+}
+
+.hiyari-hero-copy {
+  flex: 1 1 auto;
+}
+
+.hiyari-kicker {
+  display: inline-block;
+  padding: 0.25rem 0.85rem;
+  background: #fff3e6;
+  border: 1.5px solid #f0c29a;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #a94c24;
+  margin-bottom: 0.5rem;
+}
+
+.hiyari-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  color: #4a2a1d;
+}
+
+.hiyari-subhead {
+  margin: 0 0 0.5rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #4c8558;
+}
+
+.hiyari-lede {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #5c4a42;
+}
+
+.hiyari-hero-art {
+  flex-shrink: 0;
+}
+
+.hiyari-hero-img {
+  width: 176px;
+  height: 176px;
+  border-radius: 24px;
+  object-fit: cover;
+  object-position: center top;
+  border: 3px solid #f2cfb0;
+  box-shadow: 0 6px 16px rgba(140, 75, 45, 0.14);
+  display: block;
+}
+
+.hiyari-head-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex: 1 1 280px;
+}
+
+.hiyari-section-illust {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2.5px solid #f0cfb0;
+  box-shadow: 0 3px 10px rgba(120, 75, 45, 0.12);
+  display: block;
+}
+
+.hiyari-card {
+  background: #fffaf3;
+  border: 2px solid #ead4be;
+  border-radius: 24px;
+  padding: 1.35rem;
+  box-shadow: 0 4px 16px rgba(120, 75, 45, 0.06);
+}
+
+.hiyari-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px dashed #ead4be;
+}
+
+.hiyari-mini-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #b45d35;
+  margin-bottom: 0.15rem;
+}
+
+.hiyari-section-title {
+  margin: 0;
+  font-size: 1.32rem;
+  color: #422b22;
+}
+
+.hiyari-note-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  background: #fff1e2;
+  border: 1.5px solid #eec5a2;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #8b4522;
+}
+
+/* Growth & Immunity Garden */
+.hiyari-growth-card {
+  background: linear-gradient(180deg, #fffcf6 0%, #fff6ea 100%);
+}
+
+.hiyari-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  background: #d96b43;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.hiyari-rank-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1.1rem;
+  background: #ffffff;
+  border: 2px solid #f0dac4;
+  border-radius: 20px;
+  margin-bottom: 1.1rem;
+}
+
+.hiyari-rank-svg {
+  flex-shrink: 0;
+}
+
+.hiyari-rank-info {
+  flex: 1 1 auto;
+}
+
+.hiyari-rank-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #4a2a1d;
+  margin-bottom: 0.25rem;
+}
+
+.hiyari-rank-desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: #5c4a42;
+}
+
+.hiyari-rank-progress-track {
+  width: 100%;
+  height: 14px;
+  background: #f5e6d8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hiyari-rank-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b 0%, #d96b43 100%);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.hiyari-rank-progress-text {
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+  color: #7c5643;
+}
+
+.hiyari-meters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.1rem;
+}
+
+.hiyari-meter-row {
+  background: #ffffff;
+  border: 1.5px solid #edd8c3;
+  border-radius: 18px;
+  padding: 0.85rem 1rem;
+}
+
+.hiyari-meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.hiyari-meter-pct {
+  color: #4c8558;
+  font-weight: 800;
+}
+
+.hiyari-meter-track {
+  height: 12px;
+  background: #f3eae0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.hiyari-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #82c07a 0%, #4c8558 100%);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.hiyari-meter-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #6d5a50;
+}
+
+.hiyari-mini-practice-btn {
+  padding: 0.25rem 0.7rem;
+  background: #fff2e4;
+  border: 1.5px solid #eab992;
+  border-radius: 999px;
+  color: #8b3f1d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hiyari-mini-practice-btn:hover {
+  background: #ffe3c8;
+}
+
+.hiyari-cycle-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem;
+  background: #fff5e9;
+  border: 1.5px solid #f0d7be;
+  border-radius: 20px;
+}
+
+.hiyari-cycle-item {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.2rem;
+  padding: 0.5rem;
+}
+
+.hiyari-cycle-item strong {
+  font-size: 0.95rem;
+  color: #4a2a1d;
+}
+
+.hiyari-cycle-item span {
+  font-size: 0.82rem;
+  color: #6d5a50;
+}
+
+.hiyari-cycle-arrow {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #d96b43;
+}
+
+/* Quick Jump Grid */
+.hiyari-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.hiyari-quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 74px;
+  padding: 0.95rem 1.15rem;
+  background: #fffaf3;
+  border: 2px solid #ead4be;
+  border-radius: 22px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.hiyari-quick-btn:hover {
+  background: #fff1e2;
+  transform: translateY(-1px);
+}
+
+.hiyari-quick-btn.is-primary {
+  background: linear-gradient(135deg, #fff3e6 0%, #ffe6d1 100%);
+  border-color: #e8a77d;
+}
+
+.hiyari-quick-icon {
+  font-size: 1.7rem;
+  flex-shrink: 0;
+}
+
+.hiyari-quick-copy {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.hiyari-quick-copy strong {
+  font-size: 1.02rem;
+  color: #4a2a1d;
+}
+
+.hiyari-quick-copy span {
+  font-size: 0.85rem;
+  color: #6d5a50;
+}
+
+.hiyari-quick-arrow {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #b45d35;
+}
+
+/* 3-Step Form */
+.hiyari-step-block {
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1.5px dashed #ead4be;
+}
+
+.hiyari-step-block:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0;
+}
+
+.hiyari-step-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  color: #4a2a1d;
+}
+
+.hiyari-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #d96b43;
+  color: #ffffff;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.hiyari-step-help {
+  margin: 0 0 0.85rem;
+  font-size: 0.94rem;
+  color: #6d5a50;
+}
+
+.hiyari-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.hiyari-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-height: 86px;
+  padding: 0.9rem 1rem;
+  background: #ffffff;
+  border: 2px solid #ead4be;
+  border-radius: 18px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hiyari-choice-card:hover {
+  background: #fff4e8;
+}
+
+.hiyari-choice-card[aria-pressed="true"] {
+  background: #d96b43;
+  border-color: #c2552f;
+  color: #ffffff;
+}
+
+.hiyari-choice-top {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.hiyari-choice-sub {
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #6d5a50;
+}
+
+.hiyari-choice-card[aria-pressed="true"] .hiyari-choice-sub {
+  color: #fff3ea;
+}
+
+.hiyari-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.hiyari-feeling-chip {
+  min-height: 50px;
+  padding: 0.5rem 1rem;
+  background: #ffffff;
+  border: 2px solid #ead4be;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #3b2f2a;
+  cursor: pointer;
+}
+
+.hiyari-feeling-chip:hover {
+  background: #fff4e8;
+}
+
+.hiyari-feeling-chip[aria-pressed="true"] {
+  background: #4c8558;
+  border-color: #3d6e47;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.hiyari-voice-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  background: #fff3e6;
+  border: 2px solid #f0caa6;
+  border-radius: 18px;
+  margin-bottom: 0.85rem;
+}
+
+.hiyari-voice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hiyari-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 52px;
+  padding: 0.55rem 1.2rem;
+  background: #d96b43;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hiyari-voice-btn.is-listening {
+  background: #b43c1b;
+}
+
+.hiyari-voice-status {
+  flex: 1 1 220px;
+  font-size: 0.9rem;
+  color: #5c4a42;
+}
+
+.hiyari-snippet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.hiyari-snippet-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #6d5a50;
+}
+
+.hiyari-snippet-btn {
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  background: #ffffff;
+  border: 1.5px solid #e4c6a8;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  color: #4a2a1d;
+  cursor: pointer;
+}
+
+.hiyari-snippet-btn:hover {
+  background: #fff2e4;
+}
+
+.hiyari-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.hiyari-field-label {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: #4a2a1d;
+}
+
+.hiyari-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 0.9rem 1rem;
+  background: #ffffff;
+  border: 2px solid #e4c6a8;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #3b2f2a;
+  resize: vertical;
+}
+
+.hiyari-meta-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.hiyari-select {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.5rem 0.9rem;
+  background: #ffffff;
+  border: 2px solid #e4c6a8;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  color: #3b2f2a;
+}
+
+.hiyari-privacy-box {
+  padding: 0.9rem 1rem;
+  background: #fff7e2;
+  border: 1.5px solid #efd291;
+  border-radius: 18px;
+}
+
+.hiyari-privacy-title {
+  font-weight: 800;
+  color: #8a5610;
+  margin-bottom: 0.25rem;
+}
+
+.hiyari-privacy-desc {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: #5c4a42;
+}
+
+.hiyari-masked-preview {
+  padding: 0.65rem 0.85rem;
+  background: #ffffff;
+  border: 1.5px solid #eed9b0;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.hiyari-warn-text {
+  color: #b45309;
+}
+
+.hiyari-ok-text {
+  color: #2e7d4f;
+}
+
+.hiyari-form-error {
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.85rem;
+  background: #fdecec;
+  border: 1.5px solid #f2b4b4;
+  border-radius: 16px;
+  color: #9b2626;
+  font-weight: 700;
+}
+
+.hiyari-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.hiyari-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 56px;
+  padding: 0.75rem 1.65rem;
+  background: linear-gradient(135deg, #e0744a 0%, #c8562e 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-size: 1.06rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(200, 86, 46, 0.25);
+}
+
+.hiyari-submit-btn:hover {
+  filter: brightness(1.04);
+}
+
+.hiyari-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 50px;
+  padding: 0.55rem 1.2rem;
+  background: #ffffff;
+  color: #4a2a1d;
+  border: 2px solid #e4c6a8;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hiyari-btn-soft:hover {
+  background: #fff2e4;
+}
+
+.hiyari-btn-warm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 50px;
+  padding: 0.55rem 1.25rem;
+  background: #4c8558;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Praise Panel */
+.hiyari-praise-panel {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  background: linear-gradient(135deg, #eef7ee 0%, #f8fcf5 100%);
+  border: 2px solid #a9d6ad;
+  border-radius: 22px;
+}
+
+.hiyari-praise-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.65rem;
+}
+
+.hiyari-praise-badge {
+  display: inline-block;
+  padding: 0.25rem 0.8rem;
+  background: #3d8b58;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.hiyari-praise-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #264a30;
+}
+
+.hiyari-praise-msg {
+  margin: 0 0 0.75rem;
+  font-size: 0.96rem;
+}
+
+.hiyari-sprout-note {
+  padding: 0.75rem 1rem;
+  background: #ffffff;
+  border: 1.5px solid #bfe0c1;
+  border-radius: 16px;
+  margin-bottom: 0.9rem;
+  font-size: 0.94rem;
+}
+
+.hiyari-praise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* KPI & Feed */
+.hiyari-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.hiyari-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.95rem 1.05rem;
+  background: #ffffff;
+  border: 1.5px solid #edd8c3;
+  border-radius: 20px;
+}
+
+.hiyari-kpi-icon {
+  font-size: 1.35rem;
+}
+
+.hiyari-kpi-label {
+  font-size: 0.84rem;
+  color: #6d5a50;
+}
+
+.hiyari-kpi-value {
+  font-size: 1.45rem;
+  color: #4a2a1d;
+}
+
+.hiyari-kpi-note {
+  font-size: 0.82rem;
+  color: #4c8558;
+  font-weight: 700;
+}
+
+.hiyari-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.hiyari-filter-btn {
+  min-height: 46px;
+  padding: 0.4rem 1rem;
+  background: #ffffff;
+  border: 1.5px solid #e4c6a8;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #4a2a1d;
+  cursor: pointer;
+}
+
+.hiyari-filter-btn[aria-pressed="true"] {
+  background: #d96b43;
+  border-color: #c2552f;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.hiyari-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.hiyari-post-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.15rem;
+  background: #ffffff;
+  border: 2px solid #edd8c3;
+  border-radius: 22px;
+}
+
+.hiyari-post-card.is-user-post {
+  border-color: #e89973;
+  background: #fffcf8;
+}
+
+.hiyari-post-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hiyari-post-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem 0.7rem;
+  background: #fff3e6;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #9e4722;
+}
+
+.hiyari-post-user-badge {
+  padding: 0.2rem 0.65rem;
+  background: #d96b43;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.hiyari-post-date {
+  font-size: 0.82rem;
+  color: #7c675b;
+}
+
+.hiyari-post-author {
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  color: #6d5a50;
+}
+
+.hiyari-post-body {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.hiyari-post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hiyari-mini-tag {
+  padding: 0.18rem 0.6rem;
+  background: #f7efe6;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #5c4a42;
+}
+
+.hiyari-reply-box {
+  padding: 0.75rem 0.9rem;
+  background: #eef7ee;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  color: #2c4a34;
+}
+
+.hiyari-reply-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 800;
+  color: #3d754a;
+  margin-bottom: 0.35rem;
+}
+
+.hiyari-guide-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid #86c596;
+  flex-shrink: 0;
+  display: block;
+}
+
+.hiyari-post-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1.5px dashed #edd8c3;
+}
+
+.hiyari-empathy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 50px;
+  width: 100%;
+  padding: 0.45rem 0.9rem;
+  background: #fff6ec;
+  border: 2px solid #ecc6a2;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #7c3416;
+  cursor: pointer;
+}
+
+.hiyari-empathy-btn[aria-pressed="true"] {
+  background: #d96b43;
+  border-color: #c2552f;
+  color: #ffffff;
+}
+
+.hiyari-related-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.hiyari-guide-btn {
+  flex: 1 1 120px;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  background: #ffffff;
+  border: 1.5px solid #e4c6a8;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4a2a1d;
+  cursor: pointer;
+}
+
+.hiyari-guide-btn:hover {
+  background: #fff2e4;
+}
+
+.hiyari-empty-card {
+  grid-column: 1 / -1;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 1.5px solid #edd8c3;
+  border-radius: 20px;
+  text-align: center;
+}
+
+/* Promise & Otasuke */
+.hiyari-promise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.hiyari-promise-item {
+  padding: 1rem;
+  background: #ffffff;
+  border: 1.5px solid #edd8c3;
+  border-radius: 20px;
+}
+
+.hiyari-promise-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.hiyari-promise-item h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  color: #4a2a1d;
+}
+
+.hiyari-promise-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #5c4a42;
+}
+
+.hiyari-otasuke-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1rem 1.2rem;
+  background: #fff1e2;
+  border: 2px solid #eec5a2;
+  border-radius: 20px;
+}
+
+.hiyari-otasuke-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex: 1 1 260px;
+}
+
+.hiyari-otasuke-illust {
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2.5px solid #eec5a2;
+  display: block;
+}
+
+.hiyari-otasuke-banner p {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+  color: #5c4a42;
+}
+
+@media (max-width: 640px) {
+  .hiyari-hero-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hiyari-hero-img {
+    width: 156px;
+    height: 156px;
+  }
+  .hiyari-section-illust {
+    width: 64px;
+    height: 64px;
+  }
+  .hiyari-rank-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hiyari-quick-grid {
+    grid-template-columns: 1fr;
+  }
+  .hiyari-cycle-arrow {
+    display: none;
   }
 }

@@ -153,7 +153,7 @@ export class ContactsView {
     headBody.appendChild(el('span', 'edo-lantern', '🏮'));
     const headText = el('div', 'edo-head-text');
     headText.appendChild(el('p', 'edo-kicker', '〜 困ったときの お助け連絡帖 〜'));
-    headText.appendChild(el('h2', 'edo-title', '詐欺対策・トラブル対応 連絡先リスト'));
+    headText.appendChild(el('h2', 'edo-title', '詐欺対策・トラブル対応 お助け連絡帖'));
     headText.appendChild(
       el(
         'p',

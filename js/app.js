@@ -2,6 +2,7 @@ import { loadCSV } from './csvParser.js';
 import { NovelEngine } from './novelEngine.js';
 import { KnowledgeDbView } from './knowledgeDb.js';
 import { ContactsView } from './contactsView.js';
+import { HiyariView } from './hiyariView.js';
 
 const PROGRESS_STORAGE_KEY = 'moshimo_episode_achievements_v1';
 
@@ -93,12 +94,14 @@ function saveEpisodeAchievement(summary) {
     // Ignore storage quota or private browsing errors
   }
   renderEpisodesList();
+  hiyariView?.refresh();
 }
 
 const elements = {};
 let novelEngine = null;
 let knowledgeDbView = null;
 let contactsView = null;
+let hiyariView = null;
 
 function el(tag, className = '', text = '') {
   const node = document.createElement(tag);
@@ -514,6 +517,7 @@ async function initApp() {
   elements.novelContainer = document.getElementById('view-novel');
   elements.dbContainer = document.getElementById('view-db');
   elements.contactsContainer = document.getElementById('view-contacts');
+  elements.hiyariContainer = document.getElementById('view-hiyari');
   elements.loadStatus = document.getElementById('app-load-status');
 
   const goToTitle = () => {
@@ -538,6 +542,10 @@ async function initApp() {
   });
   document.getElementById('btn-title-contacts')?.addEventListener('click', () => {
     navigateTo('contacts', true);
+  });
+  document.getElementById('btn-title-hiyari')?.addEventListener('click', () => {
+    hiyariView?.refresh();
+    navigateTo('hiyari', true);
   });
 
   // Initialize views
@@ -567,6 +575,30 @@ async function initApp() {
   });
   contactsView = new ContactsView(elements.contactsContainer, {
     onNavigateTitle: goToTitle,
+  });
+  hiyariView = new HiyariView(elements.hiyariContainer, {
+    onOpenEpisode: (episodeId) => {
+      const ep = appState.episodes.find(
+        (e) => String(e.episode_id || '').trim() === String(episodeId).trim()
+      );
+      if (ep) {
+        appState.lastEpisodeId = String(ep.episode_id || '').trim();
+        navigateTo('novel', true);
+        novelEngine.startEpisode(ep);
+      }
+    },
+    onOpenDb: (episodeId) => {
+      if (episodeId) {
+        knowledgeDbView?.filterByEpisode(episodeId);
+      } else {
+        knowledgeDbView?.clearEpisodeFilter();
+      }
+      navigateTo('db', true);
+    },
+    onOpenContacts: () => {
+      navigateTo('contacts', true);
+    },
+    getAchievements: () => appState.achievements,
   });
 
   navigateTo('title', false);
