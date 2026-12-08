@@ -1782,60 +1782,84 @@ body.is-title-view .app-main {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 0.65rem;
+  padding-top: 0.75rem;
 }
 
-.title-tile-btn {
+.title-menu .title-tile-btn {
+  --senja-accent: #241914;
+  position: relative;
+  overflow: visible;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  aspect-ratio: auto;
+  box-shadow: 0 5px 14px rgba(42, 27, 16, 0.2);
+}
+
+.title-menu .title-contacts-btn {
+  --senja-accent: #1d4e89;
+}
+
+.title-menu .title-start-btn {
+  --senja-accent: #c83e2b;
+}
+
+.title-menu .title-db-btn {
+  --senja-accent: #1e6b50;
+}
+
+.title-menu .title-hiyari-btn {
+  --senja-accent: #6f388c;
+}
+
+.title-menu .title-tile-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(42, 27, 16, 0.28);
+}
+
+.title-menu .title-tile-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 3px 8px rgba(42, 27, 16, 0.22);
+}
+
+.senjafuda-img {
+  display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  padding: 0.65rem 0.45rem;
-  display: flex;
-  flex-direction: column;
+  height: auto;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.senjafuda-icon-badge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  border-radius: var(--radius-lg);
-  text-align: center;
-  line-height: 1.3;
-}
-
-.title-tile-icon {
-  font-size: 1.9rem;
+  background: #fdf8ec;
+  border: 2.5px solid var(--senja-accent, #241914);
+  box-shadow: 0 3px 8px rgba(42, 27, 16, 0.22);
+  font-size: 1.25rem;
   line-height: 1;
 }
 
-.title-tile-label {
-  font-size: 0.95rem;
-  font-weight: 800;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+.senjafuda-icon-play {
+  color: #c83e2b;
+  padding-left: 3px;
+  font-size: 1.15rem;
 }
 
-.title-start-btn {
-  border-radius: var(--radius-lg);
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.24);
-}
-
-.title-start-btn .title-tile-label {
-  font-size: 1.08rem;
-}
-
-.title-db-btn {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-hiyari-tile,
-.title-hiyari-btn {
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fff2f7 0%, #fddbe8 100%);
-  border: 2px solid #eba0bd;
-  color: #7f1d45;
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-hiyari-tile:hover,
-.title-hiyari-btn:hover {
-  background: linear-gradient(180deg, #ffe8f1 0%, #fbc8dc 100%);
+.senjafuda-icon-svg svg {
+  width: 26px;
+  height: 26px;
+  display: block;
 }
 
 .title-tile-svg-icon {
@@ -7032,8 +7056,7 @@ body.is-title-view .app-main {
    TOP画面：連絡先ボタン
    ========================================================================== */
 
-.btn-edo-contacts,
-.title-contacts-btn {
+.btn-edo-contacts {
   width: 100%;
   min-height: 56px;
   border-radius: var(--radius-lg);
@@ -7569,30 +7592,31 @@ body.is-title-view .app-main {
     width: 100%;
     max-width: 440px;
     gap: 0.35rem;
-    padding: 0.25rem 0.5rem 0;
+    padding: 0.75rem 0.5rem 0;
   }
 
-  .title-tile-btn {
-    padding: 0.4rem 0.2rem;
-    gap: 0.25rem;
-    border-radius: 16px;
+  .title-menu .title-tile-btn {
+    padding: 0;
+    border: none;
+    border-radius: 3px;
   }
 
-  .title-tile-icon {
-    font-size: 1.45rem;
-  }
-
-  .title-tile-svg-icon {
+  .senjafuda-icon-badge {
     width: 32px;
     height: 32px;
+    top: -11px;
+    font-size: 1rem;
+    border-width: 2px;
   }
 
-  .title-tile-label {
-    font-size: 0.74rem;
+  .senjafuda-icon-play {
+    font-size: 0.92rem;
+    padding-left: 2px;
   }
 
-  .title-start-btn .title-tile-label {
-    font-size: 0.84rem;
+  .senjafuda-icon-svg svg {
+    width: 21px;
+    height: 21px;
   }
 
   .title-safety-section {
@@ -7664,24 +7688,18 @@ body.is-title-view .app-main {
 
 .hiyari-reassurance {
   display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  padding: 1rem 1.25rem;
+  align-items: center;
+  padding: 0.5rem 0.85rem;
   background: linear-gradient(135deg, #eef7ee 0%, #f6fbf2 100%);
-  border: 2px solid #bfe0c1;
-  border-radius: 22px;
-  box-shadow: 0 4px 14px rgba(76, 133, 88, 0.08);
-}
-
-.hiyari-reassurance-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
+  border: 1.5px solid #bfe0c1;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(76, 133, 88, 0.06);
 }
 
 .hiyari-reassurance-text {
   margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.65;
+  font-size: 0.78rem;
+  line-height: 1.45;
   color: #2c4a34;
 }
 

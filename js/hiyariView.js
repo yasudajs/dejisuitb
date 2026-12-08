@@ -477,12 +477,6 @@ export class HiyariView {
     wrap.innerHTML = `
       <!-- 1. 安心バナー -->
       <section class="hiyari-reassurance" aria-label="安心のご案内">
-        <span class="hiyari-reassurance-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
-            <path d="M24 5L40 12V23C40 33 33 40 24 43C15 40 8 33 8 23V12L24 5Z" fill="#E2F4E6" stroke="#3D8B58" stroke-width="2.5"/>
-            <path d="M18 24L22.5 28.5L31 19.5" stroke="#2D6A44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
         <p class="hiyari-reassurance-text">
           <strong>ボタンを押しまちがえても、スマートフォンが壊れることは絶対にありません。</strong>
           「ひやり」とした体験や小さな失敗こそ、あなたとみんなを守る大切な知恵になります。
@@ -506,7 +500,7 @@ export class HiyariView {
           <img
             class="hiyari-hero-img"
             src="./images/hiyari/char_young_woman.jpg"
-            alt="やさしい笑顔の若い女性のキャラクターイラスト"
+            alt="耳に手を当ててやさしく話を聞く若い女性のキャラクターイラスト"
           />
         </div>
       </section>
