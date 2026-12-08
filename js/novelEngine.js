@@ -132,7 +132,7 @@ const PERFECT_CLEAR_AUDIO_EP13 = {
 };
 
 const PERFECT_CLEAR_AUDIO_EP14 = {
-  audio: '',
+  audio: './data/scenarios/14/perfect_clear_ep14.wav',
   speech:
     'あっぱれ！全問正解です！５つの見守りガードがすべて揃い、黄金のハートガードと、安心見守り認定証が授与されました！',
 };
