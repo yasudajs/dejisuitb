@@ -265,12 +265,15 @@ function renderTocView() {
   container.innerHTML = '';
 
   const intro = el('section', 'card toc-intro');
-  intro.appendChild(el('h2', 'section-title', 'ストーリー目次（全15話）'));
+  const title = el('h2', 'toc-intro-title');
+  title.appendChild(el('span', 'toc-intro-heading', 'ストーリー目次'));
+  title.appendChild(el('span', 'toc-intro-count', '全15話'));
+  intro.appendChild(title);
   intro.appendChild(
     el(
       'p',
-      'lead-text toc-lead-text',
-      '全15話の中から、気になるお話を1つ選んで体験してみましょう。'
+      'toc-lead-text',
+      '気になるお話を1つ選んで体験してみましょう。'
     )
   );
   container.appendChild(intro);
