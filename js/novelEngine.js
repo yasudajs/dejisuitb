@@ -2508,9 +2508,13 @@ export class NovelEngine {
         )
       );
       errBox.appendChild(el('p', 'muted-note', err.message));
-      const backBtn = el('button', 'btn btn-primary btn-large', 'お話一覧へもどる');
+      const backBtn = el('button', 'btn btn-primary btn-large', '📑 目次へもどる');
       backBtn.type = 'button';
-      backBtn.addEventListener('click', () => this.callbacks.onNavigateEpisodes());
+      backBtn.addEventListener('click', () =>
+        this.callbacks.onNavigateToc
+          ? this.callbacks.onNavigateToc()
+          : this.callbacks.onNavigateEpisodes()
+      );
       errBox.appendChild(backBtn);
       this.container.appendChild(errBox);
     }
@@ -2570,9 +2574,13 @@ export class NovelEngine {
     tryDummyBtn.type = 'button';
     tryDummyBtn.addEventListener('click', () => this.startEpisode(episode, true));
 
-    const backListBtn = el('button', 'btn btn-primary btn-large', 'お話一覧へもどる');
+    const backListBtn = el('button', 'btn btn-primary btn-large', '📑 目次へもどる');
     backListBtn.type = 'button';
-    backListBtn.addEventListener('click', () => this.callbacks.onNavigateEpisodes());
+    backListBtn.addEventListener('click', () =>
+      this.callbacks.onNavigateToc
+        ? this.callbacks.onNavigateToc()
+        : this.callbacks.onNavigateEpisodes()
+    );
 
     actions.appendChild(tryDummyBtn);
     actions.appendChild(backListBtn);
@@ -6348,9 +6356,13 @@ export class NovelEngine {
       this.startEpisode(episode, episode.status === 'dummy')
     );
 
-    const listBtn = el('button', 'btn btn-primary btn-large', '📖 お話一覧へもどる');
+    const listBtn = el('button', 'btn btn-primary btn-large', '📑 目次へもどる');
     listBtn.type = 'button';
-    listBtn.addEventListener('click', () => this.callbacks.onNavigateEpisodes());
+    listBtn.addEventListener('click', () =>
+      this.callbacks.onNavigateToc
+        ? this.callbacks.onNavigateToc()
+        : this.callbacks.onNavigateEpisodes()
+    );
 
     const dbBtn = el('button', 'btn btn-outline btn-large', '📚 知恵袋');
     dbBtn.type = 'button';
@@ -6364,5 +6376,11 @@ export class NovelEngine {
     card.appendChild(actions);
 
     this.container.appendChild(card);
+
+    if (typeof this.callbacks.onMountPostStoryTiles === 'function') {
+      const postTilesSection = el('div', 'post-story-tiles-section');
+      this.container.appendChild(postTilesSection);
+      this.callbacks.onMountPostStoryTiles(postTilesSection, episode);
+    }
   }
 }

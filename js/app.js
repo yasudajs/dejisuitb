@@ -29,6 +29,82 @@ const ACHIEVEMENT_BADGE_BY_LEVEL = {
   },
 };
 
+const SERIES_GROUPS = [
+  {
+    prefix: 'A',
+    heading: 'シリーズA：日常防御・スマホ謎解きシナリオ（第1〜10話）',
+    desc: 'SMSや通知画面から違和感を見抜く日常の練習です。',
+  },
+  {
+    prefix: 'B',
+    heading: 'シリーズB：心理的盲点・通話介入シナリオ（第11〜15話）',
+    desc: '家族への思いやりや不安につけ込む手口に備えます。',
+  },
+];
+
+const TILE_MEDIA_BY_EPISODE = {
+  1: {
+    src: './data/scenarios/01/tile_summary.jpg',
+    alt: '第1話：不在通知SMSと宅配荷物・リンゴについて考える女性主人公のイラスト',
+  },
+  2: {
+    src: './data/scenarios/02/tile_summary.jpg',
+    alt: '第2話：カード会社を装う通知を見て立ち止まって考える男性主人公のイラスト',
+  },
+  3: {
+    src: './data/scenarios/03/tile_summary.jpg',
+    alt: '第3話：市役所を装う給付金案内の通知を見て立ち止まって考える男性主人公のイラスト',
+  },
+  4: {
+    src: './data/scenarios/04/tile_summary.jpg',
+    alt: '第4話：通信会社を装う未納・回線停止通知を見て立ち止まって考える青いワンピースの若い女性主人公のイラスト',
+  },
+  5: {
+    src: './data/scenarios/05/tile_summary.jpg',
+    alt: '第5話：偽警察官のビデオ通話を見て驚く女性主人公のイラスト',
+  },
+  6: {
+    src: './data/scenarios/06/tile_summary.jpg',
+    alt: '第6話：孫を名乗る緊急メッセージに気づき、落ち着いて立ち止まる上質な背広の男性会社役員のイラスト',
+  },
+  7: {
+    src: './data/scenarios/07/tile_summary.jpg',
+    alt: '第7話：SNSで親しくなった相手からの金銭支援の相談に立ち止まって考える眼鏡とグレーのワンピースの女性主人公のイラスト',
+  },
+  8: {
+    src: './data/scenarios/08/tile_summary.jpg',
+    alt: '第8話：増え続ける資産画面と出金手数料の要求に立ち止まって考える男性主人公のイラスト',
+  },
+  9: {
+    src: './data/scenarios/09/tile_summary.jpg',
+    alt: '第9話：突然表示されたウイルス警告に驚き、画面に触れず立ち止まる女性主人公のイラスト',
+  },
+  10: {
+    src: './data/scenarios/10/tile_summary.jpg',
+    alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
+  },
+  11: {
+    src: './data/scenarios/11/tile_summary.jpg',
+    alt: '第11話：娘そっくりのAI音声による緊急電話に気づき、別経路で確認する男性主人公のイラスト',
+  },
+  12: {
+    src: './data/scenarios/12/tile_summary.jpg',
+    alt: '第12話：SNSの特別投資話と個人口座への送金要求に気づき、立ち止まる女性主人公のイラスト',
+  },
+  13: {
+    src: './data/scenarios/13/tile_summary.jpg',
+    alt: '第13話：パソコンの偽ウイルス警告と電子マネー購入の指示に気づき、立ち止まる女性主人公のイラスト',
+  },
+  14: {
+    src: './data/scenarios/14/tile_summary.jpg',
+    alt: '第14話：海外駐在員を名乗る相手からの送金要求に気づき、立ち止まって考える女性主人公のイラスト',
+  },
+  15: {
+    src: './data/scenarios/15/tile_summary.jpg',
+    alt: '第15話：警察官を名乗る不審な電話に気づき、キャッシュカードを守って立ち止まる女性主人公のイラスト',
+  },
+};
+
 const appState = {
   episodes: [],
   knowledgeRecords: [],
@@ -93,6 +169,7 @@ function saveEpisodeAchievement(summary) {
   } catch {
     // Ignore storage quota or private browsing errors
   }
+  renderTocView();
   renderEpisodesList();
   hiyariView?.refresh();
 }
@@ -110,9 +187,17 @@ function el(tag, className = '', text = '') {
   return node;
 }
 
+function startEpisodeByRecord(ep) {
+  if (!ep) return;
+  const episodeIdStr = String(ep.episode_id || '').trim();
+  appState.lastEpisodeId = episodeIdStr;
+  navigateTo('novel', appState.currentView !== 'novel');
+  novelEngine.startEpisode(ep);
+}
+
 /**
  * Switch active view and record navigation history.
- * @param {'title'|'episodes'|'novel'|'db'|'contacts'} nextView
+ * @param {'title'|'toc'|'episodes'|'novel'|'db'|'contacts'|'hiyari'} nextView
  * @param {boolean} pushHistory
  */
 function navigateTo(nextView, pushHistory = true) {
@@ -143,8 +228,9 @@ function navigateTo(nextView, pushHistory = true) {
     elements.globalBackBtn.setAttribute('aria-disabled', String(!canGoBack));
   }
 
-  if (prevView === 'novel' && nextView === 'episodes' && appState.lastEpisodeId) {
-    const targetCard = elements.episodesContainer?.querySelector(
+  if (prevView === 'novel' && (nextView === 'episodes' || nextView === 'toc') && appState.lastEpisodeId) {
+    const scopeContainer = nextView === 'toc' ? elements.tocContainer : elements.episodesContainer;
+    const targetCard = scopeContainer?.querySelector(
       `[data-episode-id="${appState.lastEpisodeId}"]`
     );
     if (targetCard) {
@@ -171,32 +257,125 @@ function handleGlobalBack() {
 }
 
 /**
- * Render Episode List grouped by Series A and Series B.
+ * Render Table of Contents (15 one-line episode buttons).
  */
-function renderEpisodesList() {
-  const container = elements.episodesContainer;
+function renderTocView() {
+  const container = elements.tocContainer;
   if (!container) return;
   container.innerHTML = '';
 
-  const intro = el('section', 'card episodes-intro');
-  intro.appendChild(el('h2', 'section-title', 'ストーリー体験（全15話）'));
+  const intro = el('section', 'card toc-intro');
+  intro.appendChild(el('h2', 'section-title', 'ストーリー目次（全15話）'));
+  intro.appendChild(
+    el(
+      'p',
+      'lead-text toc-lead-text',
+      '全15話の中から、気になるお話を1つ選んで体験してみましょう。'
+    )
+  );
+  container.appendChild(intro);
+
+  SERIES_GROUPS.forEach((group) => {
+    const groupEpisodes = appState.episodes.filter((ep) =>
+      (ep.series || '').startsWith(group.prefix)
+    );
+    if (!groupEpisodes.length) return;
+
+    const section = el('section', 'series-section toc-series-section');
+    const headingBox = el('div', 'series-heading-box');
+    headingBox.appendChild(el('h3', 'series-heading', group.heading));
+    headingBox.appendChild(el('p', 'series-desc', group.desc));
+    section.appendChild(headingBox);
+
+    const list = el('div', 'toc-list');
+    groupEpisodes.forEach((ep) => {
+      const isPlayable = ep.status === 'playable';
+      const episodeIdStr = String(ep.episode_id || '').trim();
+      const rowBtn = el(
+        'button',
+        `btn toc-row-btn ${isPlayable ? 'is-playable' : 'is-dummy'}`
+      );
+      rowBtn.type = 'button';
+      rowBtn.dataset.episodeId = episodeIdStr;
+
+      const tileMedia = TILE_MEDIA_BY_EPISODE[episodeIdStr];
+      if (tileMedia) {
+        const thumb = document.createElement('img');
+        thumb.className = 'toc-row-thumb';
+        thumb.src = tileMedia.src;
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        thumb.addEventListener('error', () => {
+          thumb.hidden = true;
+        });
+        rowBtn.appendChild(thumb);
+      }
+
+      rowBtn.appendChild(el('span', 'toc-row-num', `第${episodeIdStr}話`));
+      rowBtn.appendChild(el('span', 'toc-row-title', ep.episode_title || ''));
+
+      const meta = el('span', 'toc-row-meta');
+      const ach = appState.achievements[episodeIdStr];
+      if (ach && ach.cleared) {
+        let statusIcon = '📖';
+        let statusLabel = '体験済み';
+        if (ach.perfect) {
+          statusIcon = '👑';
+          statusLabel = 'パーフェクト達成';
+        } else if (ach.bestLevel === 'good') {
+          statusIcon = '✅';
+          statusLabel = '安全クリア';
+        }
+        const statusBadge = el('span', 'toc-row-status', statusIcon);
+        statusBadge.title = statusLabel;
+        statusBadge.setAttribute('aria-label', statusLabel);
+        meta.appendChild(statusBadge);
+      }
+      meta.appendChild(el('span', 'toc-row-arrow', '▶'));
+      rowBtn.appendChild(meta);
+
+      rowBtn.addEventListener('click', () => startEpisodeByRecord(ep));
+      list.appendChild(rowBtn);
+    });
+
+    section.appendChild(list);
+    container.appendChild(section);
+  });
+}
+
+/**
+ * Render Episode List grouped by Series A and Series B into a target container.
+ * @param {HTMLElement | null} container
+ * @param {{ isPostStory?: boolean }} [options]
+ */
+function renderEpisodesTilesInto(container, { isPostStory = false } = {}) {
+  if (!container) return;
+  container.innerHTML = '';
+
+  const intro = el(
+    'section',
+    `card episodes-intro${isPostStory ? ' post-story-episodes-intro' : ''}`
+  );
+  if (isPostStory) {
+    const introHeader = el('div', 'post-story-intro-header');
+    const introText = el('div', 'post-story-intro-text');
+    introText.appendChild(el('h2', 'section-title', '別のお話も体験してみよう（全15話）'));
+    introText.appendChild(
+      el(
+        'p',
+        'muted-note post-story-intro-note',
+        '下のタイルから次のお話を選べます。'
+      )
+    );
+    introHeader.appendChild(introText);
+    intro.appendChild(introHeader);
+  } else {
+    intro.appendChild(el('h2', 'section-title', 'ストーリー体験（全15話）'));
+  }
 
   container.appendChild(intro);
 
-  const seriesGroups = [
-    {
-      prefix: 'A',
-      heading: 'シリーズA：日常防御・スマホ謎解きシナリオ（第1〜10話）',
-      desc: 'SMSや通知画面から違和感を見抜く日常の練習です。',
-    },
-    {
-      prefix: 'B',
-      heading: 'シリーズB：心理的盲点・通話介入シナリオ（第11〜15話）',
-      desc: '家族への思いやりや不安につけ込む手口に備えます。',
-    },
-  ];
-
-  seriesGroups.forEach((group) => {
+  SERIES_GROUPS.forEach((group) => {
     const groupEpisodes = appState.episodes.filter((ep) =>
       (ep.series || '').startsWith(group.prefix)
     );
@@ -231,69 +410,7 @@ function renderEpisodesList() {
       card.appendChild(topRow);
 
       card.appendChild(el('h4', 'episode-card-title', ep.episode_title));
-      const tileMediaByEpisode = {
-        1: {
-          src: './data/scenarios/01/tile_summary.jpg',
-          alt: '第1話：不在通知SMSと宅配荷物・リンゴについて考える女性主人公のイラスト',
-        },
-        2: {
-          src: './data/scenarios/02/tile_summary.jpg',
-          alt: '第2話：カード会社を装う通知を見て立ち止まって考える男性主人公のイラスト',
-        },
-        3: {
-          src: './data/scenarios/03/tile_summary.jpg',
-          alt: '第3話：市役所を装う給付金案内の通知を見て立ち止まって考える男性主人公のイラスト',
-        },
-        4: {
-          src: './data/scenarios/04/tile_summary.jpg',
-          alt: '第4話：通信会社を装う未納・回線停止通知を見て立ち止まって考える青いワンピースの若い女性主人公のイラスト',
-        },
-        5: {
-          src: './data/scenarios/05/tile_summary.jpg',
-          alt: '第5話：偽警察官のビデオ通話を見て驚く女性主人公のイラスト',
-        },
-        6: {
-          src: './data/scenarios/06/tile_summary.jpg',
-          alt: '第6話：孫を名乗る緊急メッセージに気づき、落ち着いて立ち止まる上質な背広の男性会社役員のイラスト',
-        },
-        7: {
-          src: './data/scenarios/07/tile_summary.jpg',
-          alt: '第7話：SNSで親しくなった相手からの金銭支援の相談に立ち止まって考える眼鏡とグレーのワンピースの女性主人公のイラスト',
-        },
-        8: {
-          src: './data/scenarios/08/tile_summary.jpg',
-          alt: '第8話：増え続ける資産画面と出金手数料の要求に立ち止まって考える男性主人公のイラスト',
-        },
-        9: {
-          src: './data/scenarios/09/tile_summary.jpg',
-          alt: '第9話：突然表示されたウイルス警告に驚き、画面に触れず立ち止まる女性主人公のイラスト',
-        },
-        10: {
-          src: './data/scenarios/10/tile_summary.jpg',
-          alt: '第10話：半額セールの偽通販サイトに気づいて立ち止まる若い男性主人公のイラスト',
-        },
-        11: {
-          src: './data/scenarios/11/tile_summary.jpg',
-          alt: '第11話：娘そっくりのAI音声による緊急電話に気づき、別経路で確認する男性主人公のイラスト',
-        },
-        12: {
-          src: './data/scenarios/12/tile_summary.jpg',
-          alt: '第12話：SNSの特別投資話と個人口座への送金要求に気づき、立ち止まる女性主人公のイラスト',
-        },
-        13: {
-          src: './data/scenarios/13/tile_summary.jpg',
-          alt: '第13話：パソコンの偽ウイルス警告と電子マネー購入の指示に気づき、立ち止まる女性主人公のイラスト',
-        },
-        14: {
-          src: './data/scenarios/14/tile_summary.jpg',
-          alt: '第14話：海外駐在員を名乗る相手からの送金要求に気づき、立ち止まって考える女性主人公のイラスト',
-        },
-        15: {
-          src: './data/scenarios/15/tile_summary.jpg',
-          alt: '第15話：警察官を名乗る不審な電話に気づき、キャッシュカードを守って立ち止まる女性主人公のイラスト',
-        },
-      };
-      const tileMedia = tileMediaByEpisode[String(ep.episode_id || '').trim()];
+      const tileMedia = TILE_MEDIA_BY_EPISODE[episodeIdStr];
       if (tileMedia) {
         const fig = el('figure', 'episode-card-summary-figure');
         const img = document.createElement('img');
@@ -319,11 +436,7 @@ function renderEpisodesList() {
         isPlayable ? `▶ 第${ep.episode_id}話を体験する` : '概要を見る（準備中）'
       );
       btn.type = 'button';
-      btn.addEventListener('click', () => {
-        appState.lastEpisodeId = episodeIdStr;
-        navigateTo('novel');
-        novelEngine.startEpisode(ep);
-      });
+      btn.addEventListener('click', () => startEpisodeByRecord(ep));
       card.appendChild(btn);
 
       const ach = appState.achievements[String(ep.episode_id || '').trim()];
@@ -591,11 +704,19 @@ function renderEpisodesList() {
   container.appendChild(rulesCard);
 }
 
+/**
+ * Render Episode List into the dedicated episodes view.
+ */
+function renderEpisodesList() {
+  renderEpisodesTilesInto(elements.episodesContainer, { isPostStory: false });
+}
+
 async function initApp() {
   appState.achievements = loadAchievements();
   elements.headerBrandBtn = document.getElementById('header-brand-btn');
   elements.globalHomeBtn = document.getElementById('global-home-btn');
   elements.globalBackBtn = document.getElementById('global-back-btn');
+  elements.tocContainer = document.getElementById('view-toc');
   elements.episodesContainer = document.getElementById('view-episodes');
   elements.novelContainer = document.getElementById('view-novel');
   elements.dbContainer = document.getElementById('view-db');
@@ -615,7 +736,7 @@ async function initApp() {
 
   // Wire title cover screen entry buttons
   const startFromTitle = () => {
-    navigateTo('episodes', true);
+    navigateTo('toc', true);
   };
   document.getElementById('btn-title-start')?.addEventListener('click', startFromTitle);
   document.getElementById('btn-title-start-sub')?.addEventListener('click', startFromTitle);
@@ -633,7 +754,10 @@ async function initApp() {
 
   // Initialize views
   novelEngine = new NovelEngine(elements.novelContainer, {
-    onNavigateEpisodes: () => navigateTo('episodes'),
+    onNavigateToc: () => navigateTo('toc', false),
+    onNavigateEpisodes: () => navigateTo('toc', false),
+    onMountPostStoryTiles: (container) =>
+      renderEpisodesTilesInto(container, { isPostStory: true }),
     onNavigateDb: (episodeId) => {
       if (episodeId) {
         knowledgeDbView?.filterByEpisode(episodeId);
@@ -695,6 +819,7 @@ async function initApp() {
     appState.episodes = episodes;
     appState.knowledgeRecords = knowledgeRecords;
 
+    renderTocView();
     renderEpisodesList();
     knowledgeDbView.setEpisodes(episodes);
     knowledgeDbView.setRecords(knowledgeRecords);
