@@ -1,8 +1,8 @@
 import { loadCSV } from './csvParser.js';
-import { NovelEngine } from './novelEngine.js';
+import { NovelEngine } from './novelEngine.js?v=20261209-3';
 import { KnowledgeDbView } from './knowledgeDb.js';
 import { ContactsView } from './contactsView.js';
-import { HiyariView } from './hiyariView.js?v=20261209-2';
+import { HiyariView } from './hiyariView.js?v=20261209-3';
 
 const PROGRESS_STORAGE_KEY = 'moshimo_episode_achievements_v1';
 

@@ -1,5 +1,5 @@
 import { loadCSV } from './csvParser.js';
-import { SpeechPlayer } from './speechPlayer.js';
+import { SpeechPlayer } from './speechPlayer.js?v=20261209-3';
 
 const PRAISE_PHRASES = [
   {
