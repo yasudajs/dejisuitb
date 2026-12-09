@@ -343,6 +343,7 @@ export class HiyariView {
 
     const saved = this.loadState();
     this.state = {
+      activePage: 'menu',
       selectedCategory: 'phone',
       selectedTags: ['電話を切った・閉じた'],
       currentFilter: 'all',
@@ -356,6 +357,58 @@ export class HiyariView {
     };
 
     this.render();
+  }
+
+  showPage(page, { scroll = true } = {}) {
+    const validPages = ['menu', 'growth', 'post', 'feed'];
+    const nextPage = validPages.includes(page) ? page : 'menu';
+
+    if (nextPage !== 'post' && this.state.isListening && this.state.recognition) {
+      try {
+        this.state.recognition.stop();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+
+    this.state.activePage = nextPage;
+    const isMenu = nextPage === 'menu';
+
+    const menuPage = this.container?.querySelector('#hiyari-menu-page');
+    const subpageBar = this.container?.querySelector('#hiyari-subpage-bar');
+    const subpageFooterBar = this.container?.querySelector('#hiyari-subpage-footer-bar');
+    const growthSection = this.container?.querySelector('#hiyari-growth-section');
+    const postSection = this.container?.querySelector('#hiyari-post-section');
+    const feedSection = this.container?.querySelector('#hiyari-feed-section');
+    const currentLabel = this.container?.querySelector('#hiyari-subpage-current');
+
+    if (menuPage) menuPage.hidden = !isMenu;
+    if (subpageBar) subpageBar.hidden = isMenu;
+    if (subpageFooterBar) subpageFooterBar.hidden = isMenu;
+    if (growthSection) growthSection.hidden = nextPage !== 'growth';
+    if (postSection) postSection.hidden = nextPage !== 'post';
+    if (feedSection) feedSection.hidden = nextPage !== 'feed';
+
+    const pageLabels = {
+      growth: '🌱 成長記録',
+      post: '✏️ ひやり帖に投稿',
+      feed: '🌸 体験談',
+    };
+    if (currentLabel) {
+      currentLabel.textContent = pageLabels[nextPage] || '';
+    }
+
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  handleBack() {
+    if (this.state.activePage !== 'menu') {
+      this.showPage('menu');
+      return true;
+    }
+    return false;
   }
 
   loadState() {
@@ -483,36 +536,131 @@ export class HiyariView {
         </p>
       </section>
 
-      <!-- 2. ヒーローカード -->
-      <section class="hiyari-hero-card" aria-labelledby="hiyari-page-title">
-        <div class="hiyari-hero-copy">
-          <span class="hiyari-kicker">🌸 みんなで育てる安心の広場</span>
-          <h2 id="hiyari-page-title" class="hiyari-title">みんなのひやり帖</h2>
-          <p class="hiyari-subhead">
-            あなたの「ひやり」が、アプリとみんなの「免疫」を育てます。
-          </p>
-          <p class="hiyari-lede">
-            文字をたくさん打たなくても、選ぶボタンや声でかんたんに投稿できます。
-            お名前や電話番号は自動でかくすので、どうぞ安心してお話しください。
-          </p>
-        </div>
-        <div class="hiyari-hero-art">
-          <img
-            class="hiyari-hero-img"
-            src="./images/hiyari/char_young_woman.jpg"
-            alt="耳に手を当ててやさしく話を聞く若い女性のキャラクターイラスト"
-          />
-        </div>
-      </section>
+      <!-- 2. メニューページ（ヒーロー + 3つのタイル + 大切なお約束） -->
+      <div id="hiyari-menu-page" class="hiyari-menu-page">
+        <section class="hiyari-hero-card" aria-labelledby="hiyari-page-title">
+          <div class="hiyari-hero-copy">
+            <span class="hiyari-kicker">🌸 みんなで育てる安心の広場</span>
+            <h2 id="hiyari-page-title" class="hiyari-title">みんなのひやり帖</h2>
+            <p class="hiyari-subhead">
+              あなたの「ひやり」が、アプリとみんなの「免疫」を育てます。
+            </p>
+          </div>
+          <div class="hiyari-hero-art">
+            <img
+              class="hiyari-hero-img"
+              src="./images/hiyari/char_young_woman.jpg"
+              alt="耳に手を当ててやさしく話を聞く若い女性のキャラクターイラスト"
+            />
+          </div>
+        </section>
+
+        <!-- 3つのタイル -->
+        <section class="hiyari-tile-menu" aria-label="みんなのひやり帖メニュー">
+          <div class="hiyari-tile-grid">
+            <button type="button" class="hiyari-menu-tile is-growth" data-hiyari-page="growth">
+              <img
+                class="hiyari-menu-tile-img"
+                src="./images/hiyari/tile_growth.jpg"
+                alt="すくすく育つかわいい芽と花のイラスト"
+              />
+              <span class="hiyari-menu-tile-title">成長記録</span>
+              <span class="hiyari-menu-tile-sub">免疫ランクを見る</span>
+              <span class="hiyari-menu-tile-cta" aria-hidden="true">すすむ ▶</span>
+            </button>
+
+            <button type="button" class="hiyari-menu-tile is-post" data-hiyari-page="post">
+              <img
+                class="hiyari-menu-tile-img"
+                src="./images/hiyari/tile_post.jpg"
+                alt="お手紙を送るかわいい郵便ポストのイラスト"
+              />
+              <span class="hiyari-menu-tile-title">ひやり帖に投稿</span>
+              <span class="hiyari-menu-tile-sub">匿名でかんたん投稿</span>
+              <span class="hiyari-menu-tile-cta" aria-hidden="true">すすむ ▶</span>
+            </button>
+
+            <button type="button" class="hiyari-menu-tile is-feed" data-hiyari-page="feed">
+              <img
+                class="hiyari-menu-tile-img"
+                src="./images/hiyari/tile_stories.jpg"
+                alt="みんなの体験談を象徴するかわいい絵本と吹き出しのイラスト"
+              />
+              <span class="hiyari-menu-tile-title">体験談</span>
+              <span class="hiyari-menu-tile-sub">みんなの声を読む</span>
+              <span class="hiyari-menu-tile-cta" aria-hidden="true">すすむ ▶</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 大切なお約束 -->
+        <section class="hiyari-card hiyari-promise-card" aria-labelledby="hiyari-promise-heading">
+          <div class="hiyari-section-head">
+            <div class="hiyari-head-main">
+              <img
+                class="hiyari-section-illust"
+                src="./images/hiyari/icon_omamori.jpg"
+                alt="まちのみんなを守るかわいいお守りのイラスト"
+              />
+              <div>
+                <span class="hiyari-mini-label">🛡️ 大切なお約束</span>
+                <h3 id="hiyari-promise-heading" class="hiyari-section-title">あなたの体験が「まちのお守り」になるまで</h3>
+              </div>
+            </div>
+          </div>
+          <div class="hiyari-promise-grid">
+            <div class="hiyari-promise-item">
+              <div class="hiyari-promise-icon" aria-hidden="true">🔒</div>
+              <h4>① 個人情報はすべて外します</h4>
+              <p>お名前・電話番号・住所・口座番号などは残らないよう自動で伏せ字にします。</p>
+            </div>
+            <div class="hiyari-promise-item">
+              <div class="hiyari-promise-icon" aria-hidden="true">📝</div>
+              <h4>② まちの「リアルな声」を整理</h4>
+              <p>皆さまが感じた「迷い」や「引っかかりやすい言葉」を大切な知恵として整理します。</p>
+            </div>
+            <div class="hiyari-promise-item">
+              <div class="hiyari-promise-icon" aria-hidden="true">📖</div>
+              <h4>③ 新しい練習に生まれ変わる</h4>
+              <p>集まった声をもとに「スマホのもしも帖」が育ち、次の誰かの被害を防ぎます。</p>
+            </div>
+          </div>
+
+          <div class="hiyari-otasuke-banner">
+            <div class="hiyari-otasuke-main">
+              <img
+                class="hiyari-otasuke-illust"
+                src="./images/hiyari/char_guide_headset.jpg"
+                alt="イヤホンマイクを付けたかわいくてやさしい女性のキャラクターイラスト"
+              />
+              <div>
+                <strong>🏮 今すぐ相談したいときは「お助け連絡帖」へ</strong>
+                <p>「押してしまったかも…」「電話がかかってきた」という時は #9110 や 188 へすぐ相談できます。</p>
+              </div>
+            </div>
+            <button type="button" id="hiyari-open-contacts-btn" class="hiyari-submit-btn">
+              <span>☎️ お助け連絡帖をひらく</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- サブページ用ナビゲーションバー -->
+      <div id="hiyari-subpage-bar" class="hiyari-subpage-bar" hidden>
+        <button type="button" class="hiyari-back-menu-btn" data-hiyari-back>
+          ← みんなのひやり帖メニューへ戻る
+        </button>
+        <span id="hiyari-subpage-current" class="hiyari-subpage-current"></span>
+      </div>
 
       <!-- 3. 成長＆免疫ガーデン -->
-      <section id="hiyari-growth-section" class="hiyari-card hiyari-growth-card" aria-labelledby="hiyari-growth-heading">
+      <section id="hiyari-growth-section" class="hiyari-card hiyari-growth-card" aria-labelledby="hiyari-growth-heading" hidden>
         <div class="hiyari-section-head">
           <div class="hiyari-head-main">
             <img
               class="hiyari-section-illust"
-              src="./images/hiyari/char_ikemen.jpg"
-              alt="爽やかな笑顔のイケメン男性のキャラクターイラスト"
+              src="./images/hiyari/tile_growth.jpg"
+              alt="すくすく育つかわいい芽と花のイラスト"
             />
             <div>
               <span class="hiyari-mini-label">🌱 あなたとアプリの成長きろく</span>
@@ -565,34 +713,14 @@ export class HiyariView {
         </div>
       </section>
 
-      <!-- 4. クイック移動ボタン -->
-      <section class="hiyari-quick-grid" aria-label="やりたいことを選ぶ">
-        <button type="button" class="hiyari-quick-btn is-primary" data-scroll-target="hiyari-post-section">
-          <span class="hiyari-quick-icon" aria-hidden="true">📮</span>
-          <span class="hiyari-quick-copy">
-            <strong>体験をひやり帖に送る</strong>
-            <span>えらぶだけ・声だけでも投稿できます</span>
-          </span>
-          <span class="hiyari-quick-arrow" aria-hidden="true">↓</span>
-        </button>
-        <button type="button" class="hiyari-quick-btn" data-scroll-target="hiyari-feed-section">
-          <span class="hiyari-quick-icon" aria-hidden="true">🌸</span>
-          <span class="hiyari-quick-copy">
-            <strong>みんなの体験を読む</strong>
-            <span>「私もあった！」で免疫も育ちます</span>
-          </span>
-          <span class="hiyari-quick-arrow" aria-hidden="true">↓</span>
-        </button>
-      </section>
-
       <!-- 5. かんたん3ステップ投稿フォーム -->
-      <section id="hiyari-post-section" class="hiyari-card hiyari-form-card" aria-labelledby="hiyari-post-heading">
+      <section id="hiyari-post-section" class="hiyari-card hiyari-form-card" aria-labelledby="hiyari-post-heading" hidden>
         <div class="hiyari-section-head">
           <div class="hiyari-head-main">
             <img
               class="hiyari-section-illust"
-              src="./images/hiyari/char_beautiful_woman.jpg"
-              alt="上品で美しい女性のキャラクターイラスト"
+              src="./images/hiyari/tile_post.jpg"
+              alt="お手紙を送るかわいい郵便ポストのイラスト"
             />
             <div>
               <span class="hiyari-mini-label">✏️ 匿名でかんたん投稿</span>
@@ -601,6 +729,10 @@ export class HiyariView {
           </div>
           <span class="hiyari-note-pill">※お名前・住所は書きません</span>
         </div>
+
+        <p class="hiyari-post-intro">
+          文字をたくさん打たなくても、選ぶボタンや声でかんたんに投稿できます。お名前や電話番号は自動で隠すので、どうぞ安心してお話しください。
+        </p>
 
         <form id="hiyari-form" novalidate>
           <!-- Step 1 -->
@@ -738,13 +870,13 @@ export class HiyariView {
       </section>
 
       <!-- 6. みんなのひやり帖（フィード） -->
-      <section id="hiyari-feed-section" class="hiyari-card" aria-labelledby="hiyari-feed-heading">
+      <section id="hiyari-feed-section" class="hiyari-card" aria-labelledby="hiyari-feed-heading" hidden>
         <div class="hiyari-section-head">
           <div class="hiyari-head-main">
             <img
               class="hiyari-section-illust"
-              src="./images/hiyari/char_president.jpg"
-              alt="頼りがいのある笑顔の社長のキャラクターイラスト"
+              src="./images/hiyari/tile_stories.jpg"
+              alt="みんなの体験談を象徴するかわいい絵本と吹き出しのイラスト"
             />
             <div>
               <span class="hiyari-mini-label">🤝 ひとりじゃない安心のひろば</span>
@@ -759,56 +891,12 @@ export class HiyariView {
         <div id="hiyari-feed-grid" class="hiyari-feed-grid"></div>
       </section>
 
-      <!-- 7. オープンデータと安心のお約束 -->
-      <section class="hiyari-card hiyari-promise-card" aria-labelledby="hiyari-promise-heading">
-        <div class="hiyari-section-head">
-          <div class="hiyari-head-main">
-            <img
-              class="hiyari-section-illust"
-              src="./images/hiyari/char_intellectual_woman.jpg"
-              alt="メガネをかけた知的な女性のキャラクターイラスト"
-            />
-            <div>
-              <span class="hiyari-mini-label">🛡️ 大切なお約束</span>
-              <h3 id="hiyari-promise-heading" class="hiyari-section-title">あなたの体験が「まちのお守り」になるまで</h3>
-            </div>
-          </div>
-        </div>
-        <div class="hiyari-promise-grid">
-          <div class="hiyari-promise-item">
-            <div class="hiyari-promise-icon" aria-hidden="true">🔒</div>
-            <h4>① 個人情報はすべて外します</h4>
-            <p>お名前・電話番号・住所・口座番号などは残らないよう自動で伏せ字にします。</p>
-          </div>
-          <div class="hiyari-promise-item">
-            <div class="hiyari-promise-icon" aria-hidden="true">📝</div>
-            <h4>② まちの「リアルな声」を整理</h4>
-            <p>皆さまが感じた「迷い」や「引っかかりやすい言葉」を大切な知恵として整理します。</p>
-          </div>
-          <div class="hiyari-promise-item">
-            <div class="hiyari-promise-icon" aria-hidden="true">📖</div>
-            <h4>③ 新しい練習に生まれ変わる</h4>
-            <p>集まった声をもとに「スマホのもしも帖」が育ち、次の誰かの被害を防ぎます。</p>
-          </div>
-        </div>
-
-        <div class="hiyari-otasuke-banner">
-          <div class="hiyari-otasuke-main">
-            <img
-              class="hiyari-otasuke-illust"
-              src="./images/hiyari/char_guide_headset.jpg"
-              alt="イヤホンマイクを付けたかわいくてやさしい女性のキャラクターイラスト"
-            />
-            <div>
-              <strong>🏮 今すぐ相談したいときは「お助け連絡帖」へ</strong>
-              <p>「押してしまったかも…」「電話がかかってきた」という時は #9110 や 188 へすぐ相談できます。</p>
-            </div>
-          </div>
-          <button type="button" id="hiyari-open-contacts-btn" class="hiyari-submit-btn">
-            <span>☎️ お助け連絡帖をひらく</span>
-          </button>
-        </div>
-      </section>
+      <!-- サブページ下部戻るバー -->
+      <div id="hiyari-subpage-footer-bar" class="hiyari-subpage-footer-bar" hidden>
+        <button type="button" class="hiyari-back-menu-btn" data-hiyari-back>
+          ← みんなのひやり帖メニューへ戻る
+        </button>
+      </div>
     `;
 
     this.container.appendChild(wrap);
@@ -821,6 +909,7 @@ export class HiyariView {
     this.updateKpis();
     this.renderFeed();
     this.updatePrivacyPreview();
+    this.showPage(this.state.activePage, { scroll: false });
   }
 
   renderCategoryButtons() {
@@ -925,12 +1014,15 @@ export class HiyariView {
   }
 
   bindEvents() {
-    this.container.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+    this.container.querySelectorAll('[data-hiyari-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-scroll-target');
-        const target = this.container.querySelector(`#${targetId}`);
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const targetPage = btn.getAttribute('data-hiyari-page');
+        if (targetPage) this.showPage(targetPage);
       });
+    });
+
+    this.container.querySelectorAll('[data-hiyari-back]').forEach((btn) => {
+      btn.addEventListener('click', () => this.showPage('menu'));
     });
 
     const textarea = this.container.querySelector('#hiyari-story-input');
@@ -959,7 +1051,7 @@ export class HiyariView {
     });
 
     this.container.querySelector('#hiyari-praise-feed-btn')?.addEventListener('click', () => {
-      this.container.querySelector('#hiyari-feed-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      this.showPage('feed');
     });
 
     this.container.querySelector('#hiyari-praise-another-btn')?.addEventListener('click', () => {
@@ -1270,7 +1362,7 @@ export class HiyariView {
       grid.innerHTML = `
         <div class="hiyari-empty-card">
           <strong>この種類の投稿はまだありません。</strong>
-          <p>「すべて表示」に戻すか、上のフォームから最初の体験を送ってみませんか？</p>
+          <p>「すべて表示」に戻すか、「ひやり帖に投稿」から最初の体験を送ってみませんか？</p>
         </div>
       `;
       return;
@@ -1312,16 +1404,18 @@ export class HiyariView {
 
         <div class="hiyari-post-tags">${tagsHtml}</div>
 
-        <div class="hiyari-reply-box">
-          <span class="hiyari-reply-label">
+        <div class="hiyari-reply-wrap">
+          <div class="hiyari-reply-label">
             <img
               class="hiyari-guide-avatar"
               src="./images/hiyari/char_guide_headset.jpg"
               alt="もしも帖案内人"
             />
-            <span>もしも帖案内人より</span>
-          </span>
-          <span>${escapeHtml(post.reply)}</span>
+            <span class="hiyari-reply-speaker">もしも帖案内人より</span>
+          </div>
+          <div class="hiyari-reply-bubble">
+            <p class="hiyari-reply-text">${escapeHtml(post.reply)}</p>
+          </div>
         </div>
 
         <div class="hiyari-post-actions">

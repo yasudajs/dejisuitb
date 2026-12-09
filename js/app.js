@@ -248,6 +248,9 @@ function navigateTo(nextView, pushHistory = true) {
  * Persistent "ひとつ戻る" handler.
  */
 function handleGlobalBack() {
+  if (appState.currentView === 'hiyari' && hiyariView?.handleBack()) {
+    return;
+  }
   if (appState.viewHistory.length > 0) {
     const prev = appState.viewHistory.pop();
     navigateTo(prev, false);
@@ -751,6 +754,7 @@ async function initApp() {
     navigateTo('contacts', true);
   });
   document.getElementById('btn-title-hiyari')?.addEventListener('click', () => {
+    hiyariView?.showPage('menu', { scroll: false });
     hiyariView?.refresh();
     navigateTo('hiyari', true);
   });
