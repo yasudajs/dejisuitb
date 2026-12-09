@@ -633,12 +633,12 @@ export class HiyariView {
                 src="./images/hiyari/char_guide_headset.jpg"
                 alt="イヤホンマイクを付けたかわいくてやさしい女性のキャラクターイラスト"
               />
-              <div>
+              <div class="hiyari-otasuke-bubble">
                 <strong>🏮 今すぐ相談したいときは「お助け連絡帖」へ</strong>
                 <p>「押してしまったかも…」「電話がかかってきた」という時は #9110 や 188 へすぐ相談できます。</p>
               </div>
             </div>
-            <button type="button" id="hiyari-open-contacts-btn" class="hiyari-submit-btn">
+            <button type="button" id="hiyari-open-contacts-btn" class="hiyari-submit-btn hiyari-otasuke-btn">
               <span>☎️ お助け連絡帖をひらく</span>
             </button>
           </div>
