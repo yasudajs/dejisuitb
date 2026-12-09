@@ -591,9 +591,8 @@ body {
 }
 
 .episode-achievement-bar.is-perfect {
-  background: transparent;
-  border: none;
-  padding: 0;
+  background: linear-gradient(135deg, #fffdf2 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
 }
 
 .episode-achievement-bar.is-good {
@@ -2204,25 +2203,25 @@ body.is-title-view .app-main {
 /* Two-Stage Perfect Clear Showcase (Golden Apple + Master Scroll) ---------- */
 
 .perfect-clear-showcase {
-  margin: 1rem 0 1.25rem;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  margin: 1rem 0 1.35rem;
+  padding: 1.25rem 1rem;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #fffdf3 0%, #fef3c7 52%, #fde68a 100%);
+  border: 3px solid #d97706;
+  box-shadow: 0 10px 28px rgba(180, 83, 9, 0.18);
   text-align: center;
 }
 
 .perfect-clear-header {
   display: inline-block;
-  padding: 0.4rem 1.2rem;
+  padding: 0.45rem 1.2rem;
   border-radius: 999px;
   background: linear-gradient(135deg, #b91c1c 0%, #d97706 100%);
   color: #ffffff;
   font-weight: 900;
   font-size: 1.1rem;
   letter-spacing: 0.04em;
-  margin-bottom: 0;
+  margin-bottom: 1rem;
   box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
 }
 
