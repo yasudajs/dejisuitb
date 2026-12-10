@@ -45,6 +45,19 @@ const CONTACTS = [
   },
   {
     category: 'money',
+    icon: '🌐',
+    name: '海外ショッピングトラブル・越境消費者センター（CCJ）',
+    desc: '海外のネット通販・ショッピングサイトでのトラブル（商品が届かない、偽物が届いた、解約できない等）の相談窓口です。',
+    links: [
+      { label: '相談受付フォーム（公式サイト）', href: 'https://www.ccj.kokusen.go.jp/' },
+    ],
+    phones: [
+      { label: '188（消費者ホットライン）', href: 'tel:188', sub: '電話相談の場合は消費者ホットラインへ', secondary: true },
+    ],
+    note: '※越境消費者センター（CCJ）へのご相談は、公式サイトの「相談受付フォーム」からの申し込み、およびメールでのやり取りとなります。電話で相談したい場合は「消費者ホットライン：188」をご利用ください。',
+  },
+  {
+    category: 'money',
     icon: '💴',
     name: '金融庁 金融サービス利用者相談室',
     desc: '未公開株・FX・暗号資産などの投資詐欺、無登録業者やヤミ金に関する相談・情報提供。',
@@ -233,7 +246,20 @@ export class ContactsView {
     card.appendChild(el('p', 'edo-card-desc', c.desc));
 
     const phones = el('div', 'edo-phones');
-    c.phones.forEach((p) => {
+    (c.links || []).forEach((link) => {
+      const a = document.createElement('a');
+      a.className = 'edo-link-btn';
+      a.href = link.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', `${c.name} ${link.label}（新しいタブで開く）`);
+      const icon = el('span', 'edo-tel-icon', '📝');
+      icon.setAttribute('aria-hidden', 'true');
+      a.appendChild(icon);
+      a.appendChild(el('span', 'edo-link-label', link.label));
+      phones.appendChild(a);
+    });
+    (c.phones || []).forEach((p) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `edo-tel-btn ${p.secondary ? 'is-secondary' : ''} ${c.urgent ? 'is-urgent' : ''}`;
