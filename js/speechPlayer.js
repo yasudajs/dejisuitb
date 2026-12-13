@@ -40,6 +40,7 @@ export function cleanSpeechText(rawText) {
     .replace(/URL/g, 'ユーアールエル')
     .replace(/本日中/g, 'ほんじつじゅう')
     .replace(/急かし/g, 'せかし')
+    .replace(/焦らせて/g, 'あせらせて')
     .replace(/裏面/g, 'うらめん')
     .replace(/偽サイト/g, 'にせサイト')
     .replace(/3つ/g, 'みっつ')
