@@ -536,14 +536,94 @@ body {
 
 .episodes-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
 .episode-card {
   margin-bottom: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+.episode-card .btn-large {
+  margin-top: auto;
+}
+
+@media (max-width: 679px) {
+  .episodes-intro .section-title {
+    font-size: 1.15rem;
+  }
+
+  .series-heading {
+    font-size: 1rem;
+  }
+
+  .series-desc {
+    font-size: 0.82rem;
+  }
+
+  .episodes-grid {
+    gap: 0.55rem;
+  }
+
+  .episode-card {
+    padding: 0.6rem;
+    border-radius: var(--radius-md);
+  }
+
+  .episode-card-top {
+    gap: 0.22rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .episode-num {
+    font-size: 0.78rem;
+  }
+
+  .episode-card-top .badge {
+    font-size: 0.62rem;
+    padding: 0.08rem 0.35rem;
+    line-height: 1.3;
+  }
+
+  .episode-card-title {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    margin-bottom: 0.35rem;
+  }
+
+  .episode-card-summary-figure {
+    margin: 0.1rem 0 0.5rem;
+    border-radius: 8px;
+    border-width: 1px;
+  }
+
+  .episode-card-summary {
+    font-size: 0.74rem;
+    line-height: 1.45;
+    margin-bottom: 0.5rem;
+  }
+
+  .episode-card .btn-large {
+    min-height: 44px;
+    padding: 0.45rem 0.25rem;
+    font-size: 0.67rem;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .episode-achievement-bar {
+    margin-top: 0.45rem;
+    padding: 0.3rem 0.35rem;
+    gap: 0.25rem;
+  }
+
+  .episode-card .achievement-pill {
+    font-size: 0.62rem;
+    padding: 0.1rem 0.35rem;
+  }
 }
 
 .episode-card.is-playable {

@@ -2508,7 +2508,7 @@ export class NovelEngine {
         )
       );
       errBox.appendChild(el('p', 'muted-note', err.message));
-      const backBtn = el('button', 'btn btn-primary btn-large', '📑 目次へもどる');
+      const backBtn = el('button', 'btn btn-primary btn-large', '📚 ストーリー一覧へもどる');
       backBtn.type = 'button';
       backBtn.addEventListener('click', () =>
         this.callbacks.onNavigateToc
@@ -2574,7 +2574,7 @@ export class NovelEngine {
     tryDummyBtn.type = 'button';
     tryDummyBtn.addEventListener('click', () => this.startEpisode(episode, true));
 
-    const backListBtn = el('button', 'btn btn-primary btn-large', '📑 目次へもどる');
+    const backListBtn = el('button', 'btn btn-primary btn-large', '📚 ストーリー一覧へもどる');
     backListBtn.type = 'button';
     backListBtn.addEventListener('click', () =>
       this.callbacks.onNavigateToc
@@ -6356,7 +6356,7 @@ export class NovelEngine {
       this.startEpisode(episode, episode.status === 'dummy')
     );
 
-    const listBtn = el('button', 'btn btn-primary btn-large', '📑 目次へもどる');
+    const listBtn = el('button', 'btn btn-primary btn-large', '📚 ストーリー一覧へもどる');
     listBtn.type = 'button';
     listBtn.addEventListener('click', () =>
       this.callbacks.onNavigateToc

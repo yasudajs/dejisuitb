@@ -1,5 +1,5 @@
 import { loadCSV } from './csvParser.js';
-import { NovelEngine } from './novelEngine.js?v=20261209-3';
+import { NovelEngine } from './novelEngine.js?v=20261213-1';
 import { KnowledgeDbView } from './knowledgeDb.js';
 import { ContactsView } from './contactsView.js';
 import { HiyariView } from './hiyariView.js?v=20261209-3';
@@ -742,7 +742,7 @@ async function initApp() {
 
   // Wire title cover screen entry buttons
   const startFromTitle = () => {
-    navigateTo('toc', true);
+    navigateTo('episodes', true);
   };
   document.getElementById('btn-title-start')?.addEventListener('click', startFromTitle);
   document.getElementById('btn-title-start-sub')?.addEventListener('click', startFromTitle);
@@ -761,8 +761,8 @@ async function initApp() {
 
   // Initialize views
   novelEngine = new NovelEngine(elements.novelContainer, {
-    onNavigateToc: () => navigateTo('toc', false),
-    onNavigateEpisodes: () => navigateTo('toc', false),
+    onNavigateToc: () => navigateTo('episodes', false),
+    onNavigateEpisodes: () => navigateTo('episodes', false),
     onMountPostStoryTiles: (container) =>
       renderEpisodesTilesInto(container, { isPostStory: true }),
     onNavigateDb: (episodeId) => {
