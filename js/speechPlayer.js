@@ -20,10 +20,11 @@ export function cleanSpeechText(rawText) {
   }
 
   return text
-    .replace(/#9110/g, 'シャープ、きゅういちいちまる')
+    .replace(/#9110/g, 'シャープ、きゅういちいちぜろ')
     .replace(/110番/g, 'ひゃくとおばん')
+    .replace(/在庫処分50%OFF/gi, 'ざいこしょぶん、ごじゅっぱーせんとおふ')
     .replace(/50%OFF/gi, 'ごじゅっぱーせんとおふ')
-    .replace(/188/g, 'いちはちはち')
+    .replace(/188|１８８/g, 'いちはちはち')
     .replace(/\bIPA\b/g, 'アイピーエー')
     .replace(/IP電話/g, 'アイピーでんわ')
     .replace(/AI/g, 'エーアイ')
