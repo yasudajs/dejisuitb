@@ -892,7 +892,7 @@ export class SpeechPlayer {
 
     const requestUrl = url.startsWith('data:')
       ? url
-      : `${url}${url.includes('?') ? '&' : '?'}v=20261215-10`;
+      : `${url}${url.includes('?') ? '&' : '?'}v=20261216-1`;
     const audio = new Audio(requestUrl);
     audio.preload = 'auto';
     audio.defaultPlaybackRate = safeRate;

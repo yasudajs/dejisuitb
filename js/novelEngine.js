@@ -1,5 +1,5 @@
 import { loadCSV } from './csvParser.js';
-import { SpeechPlayer } from './speechPlayer.js?v=20261215-10';
+import { SpeechPlayer } from './speechPlayer.js?v=20261216-1';
 
 const PRAISE_PHRASES = [
   {
@@ -7,7 +7,7 @@ const PRAISE_PHRASES = [
     sub: '見事な対応です！',
     speech: 'あっぱれ！',
     audio: './data/public/sounds/appare.wav',
-    audios: ['./data/public/sounds/appare.wav', './data/public/sounds/appare_saki.wav'],
+    audios: ['./data/public/sounds/appare.wav', './data/public/sounds/appare_eru.wav'],
   },
   {
     display: 'お見事！',
@@ -21,7 +21,7 @@ const PRAISE_PHRASES = [
     sub: 'よく見抜きましたね！',
     speech: 'ご名答！',
     audio: './data/public/sounds/gomeitou.wav',
-    audios: ['./data/public/sounds/gomeitou.wav', './data/public/sounds/gomeitou_saki.wav'],
+    audios: ['./data/public/sounds/gomeitou.wav', './data/public/sounds/gomeitou_eru.wav'],
   },
 ];
 
@@ -30,7 +30,7 @@ const SMS_PRAISE_PHRASES = [
     display: 'あっぱれ！',
     speech: 'あっぱれ！',
     audio: './data/public/sounds/appare.wav',
-    audios: ['./data/public/sounds/appare.wav', './data/public/sounds/appare_saki.wav'],
+    audios: ['./data/public/sounds/appare.wav', './data/public/sounds/appare_eru.wav'],
   },
   {
     display: 'お見事！',
@@ -42,7 +42,7 @@ const SMS_PRAISE_PHRASES = [
     display: 'ご名答！',
     speech: 'ご名答！',
     audio: './data/public/sounds/gomeitou.wav',
-    audios: ['./data/public/sounds/gomeitou.wav', './data/public/sounds/gomeitou_saki.wav'],
+    audios: ['./data/public/sounds/gomeitou.wav', './data/public/sounds/gomeitou_eru.wav'],
   },
 ];
 
