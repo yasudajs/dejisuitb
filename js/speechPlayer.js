@@ -891,7 +891,7 @@ export class SpeechPlayer {
 
     const requestUrl = url.startsWith('data:')
       ? url
-      : `${url}${url.includes('?') ? '&' : '?'}v=20261209-3`;
+      : `${url}${url.includes('?') ? '&' : '?'}v=20261215-6`;
     const audio = new Audio(requestUrl);
     audio.preload = 'auto';
     audio.defaultPlaybackRate = safeRate;
