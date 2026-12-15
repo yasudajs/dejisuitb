@@ -39,7 +39,7 @@ export function cleanSpeechText(rawText) {
     .replace(/SMS/g, 'エスエムエス')
     .replace(/SNS/g, 'エスエヌエス')
     .replace(/URL/g, 'ユーアールエル')
-    .replace(/本日中/g, 'ほんじつじゅう')
+    .replace(/本日中/g, 'ほんじつちゅう')
     .replace(/急かし/g, 'せかし')
     .replace(/焦らせて/g, 'あせらせて')
     .replace(/裏面/g, 'うらめん')
