@@ -2927,9 +2927,30 @@ export class NovelEngine {
     stage.appendChild(footer);
     this._appendRewardHud(stage, scene);
     this.container.appendChild(stage);
+    this._mountStoryTilesBelow(episode);
 
     if (autoSpeak) {
       this.speechPlayer.speakSceneIfEnabled(scene, { scenarioDir: this.state?.scenarioDir });
+    }
+  }
+
+  /**
+   * Mount the 15-episode story explanation tiles below the currently open story.
+   * @param {Record<string, string>} episode
+   */
+  _mountStoryTilesBelow(episode) {
+    const mountFn =
+      typeof this.callbacks.onMountStoryTiles === 'function'
+        ? this.callbacks.onMountStoryTiles
+        : typeof this.callbacks.onMountClearedStories === 'function'
+          ? this.callbacks.onMountClearedStories
+          : null;
+    if (!mountFn) return;
+
+    const tilesSection = el('div', 'post-story-tiles-section story-tiles-below');
+    const hasContent = mountFn(tilesSection, episode);
+    if (hasContent) {
+      this.container.appendChild(tilesSection);
     }
   }
 
@@ -6419,13 +6440,6 @@ export class NovelEngine {
     card.appendChild(actions);
 
     this.container.appendChild(card);
-
-    if (typeof this.callbacks.onMountClearedStories === 'function') {
-      const postTilesSection = el('div', 'post-story-tiles-section');
-      const hasContent = this.callbacks.onMountClearedStories(postTilesSection, episode);
-      if (hasContent) {
-        this.container.appendChild(postTilesSection);
-      }
-    }
+    this._mountStoryTilesBelow(episode);
   }
 }

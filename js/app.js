@@ -1,5 +1,5 @@
 import { loadCSV } from './csvParser.js';
-import { NovelEngine } from './novelEngine.js?v=20261215-1';
+import { NovelEngine } from './novelEngine.js?v=20261215-4';
 import { KnowledgeDbView } from './knowledgeDb.js';
 import { ContactsView } from './contactsView.js';
 import { HiyariView } from './hiyariView.js?v=20261209-3';
@@ -425,25 +425,36 @@ function renderTocView() {
 /**
  * Create an illustrated episode tile card.
  * @param {Record<string, string>} ep
- * @param {{ mode: 'next'|'cleared' }} options
+ * @param {{ mode?: 'next'|'cleared', currentEpisodeId?: string | null }} options
  * @returns {HTMLElement}
  */
-function createEpisodeTileCard(ep, { mode = 'next' } = {}) {
+function createEpisodeTileCard(ep, { mode = 'next', currentEpisodeId = null } = {}) {
   const isPlayable = ep.status === 'playable';
   const episodeIdStr = String(ep.episode_id || '').trim();
   const isFinalEpisode = Number.parseInt(episodeIdStr, 10) >= 15;
+  const isCurrent = Boolean(
+    currentEpisodeId && String(currentEpisodeId).trim() === episodeIdStr
+  );
+  const ach = appState.achievements[episodeIdStr];
+  const isCleared = mode === 'cleared' || isEpisodeCleared(ach);
+
   const card = el(
     'article',
     `card episode-card ${isPlayable ? 'is-playable' : 'is-dummy'}${
-      mode === 'cleared' ? ' is-cleared-card' : ''
-    }`
+      isCleared ? ' is-cleared-card' : ''
+    }${isCurrent ? ' is-current-episode' : ''}`
   );
   card.dataset.episodeId = episodeIdStr;
 
   const topRow = el('div', 'episode-card-top');
   topRow.appendChild(el('span', 'episode-num', `第${ep.episode_id}話`));
   topRow.appendChild(el('span', 'badge badge-category', ep.category));
-  if (mode === 'cleared') {
+  if (isCurrent && mode === 'cleared') {
+    topRow.appendChild(el('span', 'badge badge-cleared', '✅ クリア済み'));
+    topRow.appendChild(el('span', 'badge badge-current', '📖 いま開いています'));
+  } else if (isCurrent) {
+    topRow.appendChild(el('span', 'badge badge-current', '📖 いま開いています'));
+  } else if (mode === 'cleared') {
     topRow.appendChild(el('span', 'badge badge-cleared', '✅ クリア済み'));
   } else if (isFinalEpisode) {
     topRow.appendChild(el('span', 'badge badge-final', '最終話'));
@@ -460,6 +471,7 @@ function createEpisodeTileCard(ep, { mode = 'next' } = {}) {
     img.className = 'episode-card-summary-img';
     img.src = tileMedia.src;
     img.alt = tileMedia.alt;
+    img.loading = 'lazy';
     const fallbackSummary = el('p', 'episode-card-summary', ep.summary);
     fallbackSummary.hidden = true;
     img.addEventListener('error', () => {
@@ -475,7 +487,10 @@ function createEpisodeTileCard(ep, { mode = 'next' } = {}) {
 
   let btnLabel = `▶ 第${ep.episode_id}話を体験する`;
   let btnClass = 'btn btn-large btn-primary';
-  if (mode === 'cleared') {
+  if (isCurrent) {
+    btnLabel = '🔄 このお話を最初からやり直す';
+    btnClass = 'btn btn-large btn-secondary';
+  } else if (mode === 'cleared') {
     btnLabel = '🔄 もう一度試す';
     btnClass = 'btn btn-large btn-secondary';
   } else if (isFinalEpisode) {
@@ -485,8 +500,6 @@ function createEpisodeTileCard(ep, { mode = 'next' } = {}) {
   btn.type = 'button';
   btn.addEventListener('click', () => startEpisodeByRecord(ep));
   card.appendChild(btn);
-
-  const ach = appState.achievements[episodeIdStr];
   if (ach && ach.cleared) {
     const epIdStr = episodeIdStr;
     const isCardEp = ach.rewardMode === 'cardShield' || epIdStr === '2';
@@ -715,50 +728,17 @@ function createEpisodeTileCard(ep, { mode = 'next' } = {}) {
 }
 
 /**
- * Render cleared stories replay section at the end of a story result screen.
- * @param {HTMLElement | null} container
- * @returns {boolean} true if any cleared stories were rendered
+ * Build the story experience explanation card (ストーリー体験（全15話）+進捗).
+ * @param {{ clearedCount: number, totalCount: number, allCleared: boolean, nextEpisode: Record<string, string>|null, context?: 'novel'|'episodes' }} opts
+ * @returns {HTMLElement}
  */
-function renderPostStoryClearedSection(container) {
-  if (!container) return false;
-  container.innerHTML = '';
-
-  const { clearedEpisodes } = getProgressionState();
-  if (!clearedEpisodes.length) return false;
-
-  const card = el('section', 'card post-story-cleared-card');
-  card.appendChild(
-    el('h3', 'section-title post-story-cleared-heading', 'クリアしたストーリー（何度でも試せます）')
-  );
-  card.appendChild(
-    el(
-      'p',
-      'muted-note post-story-intro-note',
-      'クリアしたストーリーからこれまでの分を何度でも試せます。'
-    )
-  );
-
-  const grid = el('div', 'episodes-grid is-single-tile');
-  [...clearedEpisodes].reverse().forEach((ep) => {
-    grid.appendChild(createEpisodeTileCard(ep, { mode: 'cleared' }));
-  });
-
-  card.appendChild(grid);
-  container.appendChild(card);
-  return true;
-}
-
-/**
- * Render Episode List into the dedicated episodes view (game-style sequential progression).
- */
-function renderEpisodesList() {
-  const container = elements.episodesContainer;
-  if (!container) return;
-  container.innerHTML = '';
-
-  const { nextEpisode, clearedEpisodes, clearedCount, totalCount, allCleared } =
-    getProgressionState();
-
+function createStoryIntroCard({
+  clearedCount,
+  totalCount,
+  allCleared,
+  nextEpisode,
+  context = 'novel',
+}) {
   const intro = el('section', 'card episodes-intro');
   intro.appendChild(el('h2', 'section-title', 'ストーリー体験（全15話）'));
 
@@ -778,16 +758,114 @@ function renderEpisodesList() {
   progressRow.appendChild(track);
   intro.appendChild(progressRow);
 
-  let leadMsg =
-    'まずは第1話から体験してみましょう。クリアすると次のストーリーに進めます。';
+  let leadMsg = '';
   if (allCleared) {
     leadMsg =
-      '🎉 全15話のストーリーをすべてクリアしました！下のタイルから何度でも復習できます。';
-  } else if (clearedCount > 0 && nextEpisode) {
-    leadMsg = `第${nextEpisode.episode_id}話に挑戦できます。クリアしたお話は下から何度でも試せます。`;
+      '🎉 全15話のストーリーをすべてクリアしました！下のクリア済みストーリーから何度でも復習できます。';
+  } else if (context === 'novel') {
+    leadMsg =
+      clearedCount > 0 && nextEpisode
+        ? `クリアしたストーリーが下に1話ずつ表示されます。第${nextEpisode.episode_id}話をクリアすると次のストーリーに進めます。`
+        : 'まずは第1話をクリアしましょう。クリアすると第2話…第15話へと順番に進めるようになり、クリアしたお話がここに1話ずつ表示されます。';
+  } else {
+    leadMsg =
+      clearedCount > 0 && nextEpisode
+        ? `第${nextEpisode.episode_id}話に挑戦できます。クリアしたお話は下から何度でも試せます。`
+        : 'まずは第1話から体験してみましょう。クリアすると第2話…第15話へと順番に進めます。';
   }
   intro.appendChild(el('p', 'muted-note', leadMsg));
-  container.appendChild(intro);
+  return intro;
+}
+
+/**
+ * Build the cleared stories replay section (one story per row, never side-by-side).
+ * @param {Array<Record<string, string>>} clearedEpisodes
+ * @param {{ currentEpisodeId?: string | null }} [options]
+ * @returns {HTMLElement | null}
+ */
+function createClearedStoriesSection(clearedEpisodes, { currentEpisodeId = null } = {}) {
+  if (!clearedEpisodes.length) return null;
+
+  const clearedSection = el('section', 'series-section');
+  const headingBox = el('div', 'series-heading-box');
+  headingBox.appendChild(
+    el('h3', 'series-heading', 'クリアしたストーリー（何度でも試せます）')
+  );
+  headingBox.appendChild(
+    el(
+      'p',
+      'series-desc',
+      'クリアしたストーリーからこれまでの分を1話ずつ何度でも試せます。'
+    )
+  );
+  clearedSection.appendChild(headingBox);
+
+  const grid = el('div', 'episodes-grid is-single-tile');
+  [...clearedEpisodes].reverse().forEach((ep) => {
+    grid.appendChild(
+      createEpisodeTileCard(ep, { mode: 'cleared', currentEpisodeId })
+    );
+  });
+  clearedSection.appendChild(grid);
+  return clearedSection;
+}
+
+/**
+ * Render the story explanation tile and ONLY cleared stories below the currently open story.
+ * @param {HTMLElement | null} container
+ * @param {Record<string, string> | null | undefined} currentEpisode
+ * @returns {boolean}
+ */
+function renderStoryTilesBelowNovel(container, currentEpisode) {
+  if (!container) return false;
+  container.innerHTML = '';
+
+  const { nextEpisode, clearedEpisodes, clearedCount, totalCount, allCleared } =
+    getProgressionState();
+
+  container.appendChild(
+    createStoryIntroCard({
+      clearedCount,
+      totalCount,
+      allCleared,
+      nextEpisode,
+      context: 'novel',
+    })
+  );
+
+  const currentEpisodeId = String(
+    currentEpisode?.episode_id || appState.lastEpisodeId || ''
+  ).trim();
+  const clearedSection = createClearedStoriesSection(clearedEpisodes, {
+    currentEpisodeId,
+  });
+  if (clearedSection) {
+    container.appendChild(clearedSection);
+  }
+
+  return true;
+}
+
+/**
+ * Render Episode List into the dedicated episodes view (game-style sequential progression).
+ */
+function renderEpisodesList() {
+  const container = elements.episodesContainer;
+  if (!container) return;
+  container.innerHTML = '';
+
+  const { nextEpisode, clearedEpisodes, clearedCount, totalCount, allCleared } =
+    getProgressionState();
+
+  container.appendChild(
+    createStoryIntroCard({
+      clearedCount,
+      totalCount,
+      allCleared,
+      nextEpisode,
+      context: 'episodes',
+    })
+  );
 
   if (nextEpisode) {
     const nextIdNum = Number.parseInt(nextEpisode.episode_id, 10);
@@ -813,26 +891,10 @@ function renderEpisodesList() {
     container.appendChild(nextSection);
   }
 
-  if (clearedEpisodes.length > 0) {
-    const clearedSection = el('section', 'series-section');
-    const headingBox = el('div', 'series-heading-box');
-    headingBox.appendChild(
-      el('h3', 'series-heading', 'クリアしたストーリー（何度でも試せます）')
-    );
-    headingBox.appendChild(
-      el(
-        'p',
-        'series-desc',
-        'クリアしたストーリーからこれまでの分を何度でも試せます。'
-      )
-    );
-    clearedSection.appendChild(headingBox);
-
-    const grid = el('div', 'episodes-grid is-single-tile');
-    [...clearedEpisodes].reverse().forEach((ep) => {
-      grid.appendChild(createEpisodeTileCard(ep, { mode: 'cleared' }));
-    });
-    clearedSection.appendChild(grid);
+  const clearedSection = createClearedStoriesSection(clearedEpisodes, {
+    currentEpisodeId: appState.lastEpisodeId,
+  });
+  if (clearedSection) {
     container.appendChild(clearedSection);
   }
 
@@ -892,9 +954,16 @@ async function initApp() {
   elements.globalHomeBtn?.addEventListener('click', goToTitle);
   elements.globalBackBtn?.addEventListener('click', handleGlobalBack);
 
-  // Wire title cover screen entry buttons
+  // Wire title cover screen entry buttons (always start from Episode 1)
   const startFromTitle = () => {
-    navigateTo('episodes', true);
+    const sorted = getSortedEpisodes();
+    const firstEp =
+      sorted.find((e) => String(e.episode_id || '').trim() === '1') || sorted[0];
+    if (firstEp) {
+      startEpisodeByRecord(firstEp);
+    } else {
+      navigateTo('episodes', true);
+    }
   };
   document.getElementById('btn-title-start')?.addEventListener('click', startFromTitle);
   document.getElementById('btn-title-start-sub')?.addEventListener('click', startFromTitle);
@@ -917,7 +986,8 @@ async function initApp() {
     onNavigateEpisodes: () => navigateTo('episodes', false),
     getNextEpisode: (ep) => getNextEpisodeAfter(ep),
     onStartNextEpisode: (ep) => startEpisodeByRecord(ep),
-    onMountClearedStories: (container) => renderPostStoryClearedSection(container),
+    onMountStoryTiles: (container, currentEpisode) =>
+      renderStoryTilesBelowNovel(container, currentEpisode),
     onNavigateDb: (episodeId) => {
       if (episodeId) {
         knowledgeDbView?.filterByEpisode(episodeId);

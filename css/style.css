@@ -383,6 +383,13 @@ body {
   border-color: #fcd34d;
 }
 
+.badge-current {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+  font-weight: 800;
+}
+
 .badge-series {
   background: var(--blue-bg);
   color: var(--blue-main);
@@ -548,7 +555,8 @@ body {
 
 .episodes-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
   gap: 1rem;
 }
 
@@ -779,6 +787,7 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  max-height: none;
   object-fit: contain;
 }
 
@@ -3041,7 +3050,8 @@ body.is-title-view .app-main {
   display: block;
   width: 100%;
   height: auto;
-  object-fit: cover;
+  max-height: none;
+  object-fit: contain;
 }
 
 .police-certificate {
@@ -7181,7 +7191,6 @@ body.is-title-view .app-main {
 
 @media (min-width: 680px) {
   .home-pillar-grid,
-  .episodes-grid,
   .db-chart-grid,
   .filter-control-row,
   .perfect-clear-stages {
@@ -7781,7 +7790,7 @@ body.is-title-view .app-main {
     max-width: none;
     height: auto;
     max-height: none;
-    object-fit: cover;
+    object-fit: contain;
   }
 
   .title-menu {
@@ -9475,7 +9484,7 @@ body.is-title-view .app-main {
 
 /* Sequential Game Progression & Cleared Stories Replay */
 .episodes-grid.is-single-tile {
-  grid-template-columns: minmax(0, 520px);
+  grid-template-columns: minmax(0, 640px);
   justify-content: center;
 }
 
@@ -9518,6 +9527,17 @@ body.is-title-view .app-main {
 
 .episode-card.is-cleared-card {
   border-color: #6ee7b7;
+}
+
+.episode-card.is-current-episode {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.18);
+}
+
+.story-tiles-below {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
 }
 
 .result-next-hint {
