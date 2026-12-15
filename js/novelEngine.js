@@ -2927,7 +2927,6 @@ export class NovelEngine {
     stage.appendChild(footer);
     this._appendRewardHud(stage, scene);
     this.container.appendChild(stage);
-    this._mountStoryTilesBelow(episode);
 
     if (autoSpeak) {
       this.speechPlayer.speakSceneIfEnabled(scene, { scenarioDir: this.state?.scenarioDir });
@@ -2935,7 +2934,7 @@ export class NovelEngine {
   }
 
   /**
-   * Mount the 15-episode story explanation tiles below the currently open story.
+   * Mount the completed story tiles below the story completion (result) screen.
    * @param {Record<string, string>} episode
    */
   _mountStoryTilesBelow(episode) {

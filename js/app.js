@@ -1,5 +1,5 @@
 import { loadCSV } from './csvParser.js';
-import { NovelEngine } from './novelEngine.js?v=20261215-4';
+import { NovelEngine } from './novelEngine.js?v=20261215-5';
 import { KnowledgeDbView } from './knowledgeDb.js';
 import { ContactsView } from './contactsView.js';
 import { HiyariView } from './hiyariView.js?v=20261209-3';
