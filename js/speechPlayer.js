@@ -44,6 +44,7 @@ export function cleanSpeechText(rawText) {
     .replace(/焦らせて/g, 'あせらせて')
     .replace(/裏面/g, 'うらめん')
     .replace(/偽サイト/g, 'にせサイト')
+    .replace(/お茶/g, 'おちゃ')
     .replace(/3つ/g, 'みっつ')
     .replace(/[5５]つ/g, 'いつつ')
     .replace(/30万円/g, 'さんじゅうまんえん')
@@ -891,7 +892,7 @@ export class SpeechPlayer {
 
     const requestUrl = url.startsWith('data:')
       ? url
-      : `${url}${url.includes('?') ? '&' : '?'}v=20261215-6`;
+      : `${url}${url.includes('?') ? '&' : '?'}v=20261215-10`;
     const audio = new Audio(requestUrl);
     audio.preload = 'auto';
     audio.defaultPlaybackRate = safeRate;
