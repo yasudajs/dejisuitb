@@ -6349,14 +6349,57 @@ export class NovelEngine {
     card.appendChild(helpBox);
 
     // Result action buttons
+    const isClearedThisRun =
+      evalResult.level === 'good' ||
+      evalResult.level === 'caution' ||
+      isPerfectClear;
+    const nextEpisode =
+      typeof this.callbacks.getNextEpisode === 'function'
+        ? this.callbacks.getNextEpisode(episode)
+        : null;
+    const isFinalEpisode = Number.parseInt(episode.episode_id, 10) >= 15;
+
+    if (isClearedThisRun && !nextEpisode && isFinalEpisode) {
+      const allClearBanner = el('div', 'result-all-clear-banner');
+      allClearBanner.textContent =
+        '🎉 最終ストーリー（第15話）までクリアしました！おめでとうございます！';
+      card.appendChild(allClearBanner);
+    } else if (!isClearedThisRun) {
+      card.appendChild(
+        el(
+          'p',
+          'result-next-hint',
+          'もう一度挑戦して安全な行動を選ぶと、次のストーリーに進めます！'
+        )
+      );
+    }
+
     const actions = el('div', 'action-stack');
-    const retryBtn = el('button', 'btn btn-secondary btn-large', '🔄 もう一度このお話を体験する');
+
+    if (isClearedThisRun && nextEpisode) {
+      const nextBtn = el(
+        'button',
+        'btn btn-primary btn-large',
+        `▶ 次のストーリーへ進む（第${nextEpisode.episode_id}話：${nextEpisode.episode_title}）`
+      );
+      nextBtn.type = 'button';
+      nextBtn.addEventListener('click', () =>
+        this.callbacks.onStartNextEpisode?.(nextEpisode)
+      );
+      actions.appendChild(nextBtn);
+    }
+
+    const retryBtn = el(
+      'button',
+      `btn ${isClearedThisRun && nextEpisode ? 'btn-secondary' : 'btn-primary'} btn-large`,
+      '🔄 もう一度このお話を試す'
+    );
     retryBtn.type = 'button';
     retryBtn.addEventListener('click', () =>
       this.startEpisode(episode, episode.status === 'dummy')
     );
 
-    const listBtn = el('button', 'btn btn-primary btn-large', '📚 ストーリー一覧へもどる');
+    const listBtn = el('button', 'btn btn-outline btn-large', '📚 ストーリー画面へもどる');
     listBtn.type = 'button';
     listBtn.addEventListener('click', () =>
       this.callbacks.onNavigateToc
@@ -6377,10 +6420,12 @@ export class NovelEngine {
 
     this.container.appendChild(card);
 
-    if (typeof this.callbacks.onMountPostStoryTiles === 'function') {
+    if (typeof this.callbacks.onMountClearedStories === 'function') {
       const postTilesSection = el('div', 'post-story-tiles-section');
-      this.container.appendChild(postTilesSection);
-      this.callbacks.onMountPostStoryTiles(postTilesSection, episode);
+      const hasContent = this.callbacks.onMountClearedStories(postTilesSection, episode);
+      if (hasContent) {
+        this.container.appendChild(postTilesSection);
+      }
     }
   }
 }

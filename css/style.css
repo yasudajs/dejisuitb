@@ -371,6 +371,18 @@ body {
   border-color: var(--border-soft);
 }
 
+.badge-cleared {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #6ee7b7;
+}
+
+.badge-final {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fcd34d;
+}
+
 .badge-series {
   background: var(--blue-bg);
   color: var(--blue-main);
@@ -766,9 +778,8 @@ body {
 .novel-scene-img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 360px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
 }
 
 .novel-speaker-row {
@@ -9460,5 +9471,184 @@ body.is-title-view .app-main {
 
 .post-story-intro-note {
   margin: 0;
+}
+
+/* Sequential Game Progression & Cleared Stories Replay */
+.episodes-grid.is-single-tile {
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
+}
+
+@media (max-width: 679px) {
+  .episodes-grid.is-single-tile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.episodes-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.episodes-progress-label {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--teal-dark);
+}
+
+.episodes-progress-track {
+  flex: 1;
+  min-width: 160px;
+  height: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.episodes-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal-main), #10b981);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.episode-card.is-cleared-card {
+  border-color: #6ee7b7;
+}
+
+.result-next-hint {
+  margin: 1rem 0 0.5rem;
+  padding: 0.85rem 1rem;
+  background: #fffbeb;
+  border: 2px solid #fcd34d;
+  border-radius: var(--radius-md);
+  color: #92400e;
+  font-weight: 700;
+  text-align: center;
+}
+
+.result-all-clear-banner {
+  margin: 1rem 0 0.5rem;
+  padding: 1rem 1.2rem;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 2px solid #f59e0b;
+  border-radius: var(--radius-md);
+  color: #78350f;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.post-story-cleared-card {
+  padding: 1.25rem;
+}
+
+.post-story-cleared-heading {
+  margin-bottom: 0.35rem;
+}
+
+.cleared-replay-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.cleared-replay-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid var(--teal-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.cleared-replay-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--teal-main);
+  box-shadow: var(--shadow-md);
+}
+
+.cleared-replay-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+
+.cleared-replay-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cleared-replay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.2rem;
+}
+
+.cleared-replay-num {
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--teal-dark);
+}
+
+.cleared-replay-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #047857;
+}
+
+.cleared-replay-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.cleared-replay-cta {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--teal-dark);
+  background: var(--teal-bg);
+  border: 1px solid var(--teal-border);
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 679px) {
+  .cleared-replay-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cleared-replay-btn {
+    padding: 0.6rem 0.7rem;
+    gap: 0.55rem;
+  }
+
+  .cleared-replay-thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cleared-replay-cta {
+    font-size: 0.75rem;
+    padding: 0.28rem 0.45rem;
+  }
 }
 
