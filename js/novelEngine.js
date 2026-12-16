@@ -5226,26 +5226,7 @@ export class NovelEngine {
     card.appendChild(el('h2', 'result-title', `第${episode.episode_id}話「${episode.episode_title}」結果`));
 
     if (isPerfectClear) {
-      card.appendChild(
-        this._createPerfectClearShowcase({
-          episode,
-          appleCount,
-          cardCount,
-          govGuardCount,
-          carrierGuardCount,
-          familyGuardCount,
-          dialCount,
-          shopCount,
-          voiceGuardCount,
-          investGuardCount,
-          supportGuardCount,
-          romanceGuardCount,
-          pinGuardCount,
-          discoveredCount: discoveredClues.size,
-          totalClues,
-          autoSpeak,
-        })
-      );
+      /* 全問正解の演出カードは非表示 */
     } else if (this.state.isCardMode) {
       const earnedLabels = (this.state.cardParts || CARD_SHIELD_PARTS)
         .slice(0, cardCount)
