@@ -395,13 +395,9 @@ function createEpisodeTileCard(ep) {
   const topRow = el('div', 'episode-card-top');
   topRow.appendChild(el('span', 'episode-num', `第${ep.episode_id}話`));
   topRow.appendChild(el('span', 'badge badge-category', ep.category));
-  topRow.appendChild(
-    el(
-      'span',
-      `badge ${isPlayable ? 'badge-playable' : 'badge-dummy'}`,
-      isPlayable ? '公開中' : '準備中'
-    )
-  );
+  if (!isPlayable) {
+    topRow.appendChild(el('span', 'badge badge-dummy', '準備中'));
+  }
   card.appendChild(topRow);
 
   card.appendChild(el('h4', 'episode-card-title', ep.episode_title));
