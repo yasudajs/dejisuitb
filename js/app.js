@@ -1,5 +1,5 @@
 import { loadCSV } from './csvParser.js';
-import { NovelEngine } from './novelEngine.js?v=20261216-2';
+import { NovelEngine } from './novelEngine.js?v=20261216-4';
 import { KnowledgeDbView } from './knowledgeDb.js';
 import { ContactsView } from './contactsView.js';
 import { HiyariView } from './hiyariView.js?v=20261209-3';
@@ -449,83 +449,41 @@ function createEpisodeTileCard(ep) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-card', '🛡️ 黄金の防衛シールド')
         );
-        achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-card-cert', '🔎 カード裏面のまほう鏡')
-        );
       } else if (isGovGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-gov', '🏛️ 黄金の公式確認印')
-        );
-        achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-gov-cert', '🕊️ まほうの伝書バト')
         );
       } else if (isCarrierGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-carrier', '📶 黄金の安心回線シールド')
         );
-        achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-carrier-cert', '📡 虹色あんしんアンテナ')
-        );
       } else if (isFamilyGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-family', '🔑 黄金の合言葉キー')
-        );
-        achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-family-cert', '🎁 合言葉の宝箱')
         );
       } else if (isVoiceGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-voice', '🎙️ 黄金のボイスガード')
         );
-        achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-voice-cert', '🐚 黄金のききわけ貝がら')
-        );
       } else if (isInvestGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-invest', '🛡️ 黄金の資産防衛シールド')
-        );
-        achBar.appendChild(
-          el(
-            'span',
-            'achievement-pill achievement-pill-invest-cert',
-            epIdStr === '8' ? '🧮 黄金のそろばん' : '🐱 黄金のまねき猫'
-          )
         );
       } else if (isSupportGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-support', '🛡️ 黄金のサポートシールド')
         );
-        achBar.appendChild(
-          el(
-            'span',
-            'achievement-pill achievement-pill-support-cert',
-            epIdStr === '9' ? '🔘 魔法のしずかスイッチ' : '🚪 黄金のあんしん扉'
-          )
-        );
       } else if (isRomanceGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-romance', '💖 黄金のハートガード')
-        );
-        achBar.appendChild(
-          el(
-            'span',
-            'achievement-pill achievement-pill-romance-cert',
-            epIdStr === '7' ? '🍵 おしゃべり縁側の茶柱' : '🔭 黄金の望遠鏡'
-          )
         );
       } else if (isPinGuardEp) {
         achBar.appendChild(
           el('span', 'achievement-pill achievement-pill-pin', '🔐 黄金の暗証ガード')
         );
-        achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-pin-cert', '👑 黄金のあんしん金庫')
-        );
       } else if (isShopEp) {
         achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-shop', '🔍 目利き達人')
-        );
-        achBar.appendChild(
-          el('span', 'achievement-pill achievement-pill-shop-cert', '⚖️ 黄金のお買い物てんびん')
+          el('span', 'achievement-pill achievement-pill-shop', '🔍 黄金の目利きルーペ')
         );
       } else {
         achBar.appendChild(
@@ -533,13 +491,6 @@ function createEpisodeTileCard(ep) {
             'span',
             `achievement-pill ${isDialEp ? 'achievement-pill-dial' : 'achievement-pill-gold'}`,
             isDialEp ? '📞 #9110 開通！' : '✨🍎 黄金のリンゴ'
-          )
-        );
-        achBar.appendChild(
-          el(
-            'span',
-            `achievement-pill ${isDialEp ? 'achievement-pill-certificate' : 'achievement-pill-scroll'}`,
-            isDialEp ? '☎️ 黄金の糸でんわ' : '📜 免許皆伝'
           )
         );
       }

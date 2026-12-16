@@ -2273,7 +2273,8 @@ body.is-title-view .app-main {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
-  margin-bottom: 1rem;
+  max-width: 520px;
+  margin: 0 auto 1rem;
 }
 
 .perfect-stage-card {
@@ -7136,8 +7137,7 @@ body.is-title-view .app-main {
 @media (min-width: 680px) {
   .home-pillar-grid,
   .db-chart-grid,
-  .filter-control-row,
-  .perfect-clear-stages {
+  .filter-control-row {
     grid-template-columns: repeat(2, 1fr);
   }
 

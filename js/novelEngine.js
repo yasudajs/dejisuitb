@@ -1,5 +1,5 @@
 import { loadCSV } from './csvParser.js';
-import { SpeechPlayer } from './speechPlayer.js?v=20261216-1';
+import { SpeechPlayer } from './speechPlayer.js?v=20261216-4';
 
 const PRAISE_PHRASES = [
   {
@@ -56,91 +56,91 @@ const TRAP_PHRASE = {
 const PERFECT_CLEAR_AUDIO = {
   audio: './data/scenarios/01/perfect_clear.wav',
   speech:
-    'あっぱれ！全問正解です！集めたリンゴがキラキラと黄金のリンゴに変化し、免許皆伝の巻物が授与されました！',
+    'あっぱれ！全問正解です！集めたリンゴがキラキラと黄金のリンゴに変化しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP5 = {
   audio: './data/scenarios/05/perfect_clear_ep5_9110.wav',
   speech:
-    'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちぜろが開通しました！シャープ、きゅういちいちぜろつながる、黄金の糸でんわが贈られました！',
+    'あっぱれ！全問正解です！数字パーツがすべて揃い、警察相談専用電話、シャープ、きゅういちいちぜろが開通しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP6 = {
   audio: './data/scenarios/06/perfect_clear_ep6.wav',
   speech:
-    'あっぱれ！全問正解です！いつつの合言葉パーツがすべて揃い、黄金の合言葉キーと、家族の合言葉・ほっこり宝箱が贈られました！',
+    'あっぱれ！全問正解です！いつつの合言葉パーツがすべて揃い、黄金の合言葉キーが授与されました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP7 = {
   audio: './data/scenarios/07/perfect_clear_ep7.wav',
   speech:
-    'あっぱれ！全問正解です！いつつの見守りガードがすべて揃い、黄金のハートガードと、おしゃべり縁側の茶柱が贈られました！',
+    'あっぱれ！全問正解です！いつつの見守りガードがすべて揃い、黄金のハートガードが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP8 = {
   audio: './data/scenarios/08/perfect_clear_ep8.wav',
   speech:
-    'あっぱれ！全問正解です！５つの資産ガードがすべて揃い、黄金の資産防衛シールドと、まぼろしグラフ見抜きの黄金そろばんが贈られました！',
+    'あっぱれ！全問正解です！５つの資産ガードがすべて揃い、黄金の資産防衛シールドが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP2 = {
   audio: './data/scenarios/02/perfect_clear_ep2.wav',
   speech:
-    'あっぱれ！全問正解です！５つの防衛パーツがすべて揃い、黄金のカード防衛シールドと、カードうらめんのまほう鏡が贈られました！',
+    'あっぱれ！全問正解です！５つの防衛パーツがすべて揃い、黄金のカード防衛シールドが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP3 = {
   audio: './data/scenarios/03/perfect_clear_ep3.wav',
   speech:
-    'あっぱれ！全問正解です！４つの公式確認スタンプがすべて揃い、黄金の公式確認印と、ほんもの市役所のまほう伝書バトが贈られました！',
+    'あっぱれ！全問正解です！４つの公式確認スタンプがすべて揃い、黄金の公式確認印が授与されました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP4 = {
   audio: './data/scenarios/04/perfect_clear_ep4.wav',
   speech:
-    'あっぱれ！全問正解です！５つの安心回線パーツがすべて揃い、黄金の安心回線シールドと、とまらないスマホの虹色アンテナが贈られました！',
+    'あっぱれ！全問正解です！５つの安心回線パーツがすべて揃い、黄金の安心回線シールドが授与されました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP9 = {
   audio: './data/scenarios/09/perfect_clear_ep9.wav',
   speech:
-    'あっぱれ！全問正解です！５つのサポートガードがすべて揃い、黄金のサポートシールドと、しずかな森の魔法スイッチが贈られました！',
+    'あっぱれ！全問正解です！５つのサポートガードがすべて揃い、黄金のサポートシールドが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP10 = {
   audio: './data/scenarios/10/perfect_clear_ep10.wav',
   speech:
-    'あっぱれ！全問正解です！５つのお買い物チェック印がすべて揃い、黄金の目利きルーペと、半額ワナ見抜きの黄金てんびんが贈られました！',
+    'あっぱれ！全問正解です！５つのお買い物チェック印がすべて揃い、黄金の目利きルーペが誕生しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP11 = {
   audio: './data/scenarios/11/perfect_clear_ep11.wav',
   speech:
-    'あっぱれ！全問正解です！５つの声確認ガードがすべて揃い、黄金のボイスガードと、ほんものの声ききわけ・黄金の貝がらが贈られました！',
+    'あっぱれ！全問正解です！５つの声確認ガードがすべて揃い、黄金のボイスガードが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP12 = {
   audio: './data/scenarios/12/perfect_clear_ep12.wav',
   speech:
-    'あっぱれ！全問正解です！５つの資産ガードがすべて揃い、黄金の資産防衛シールドと、うまい話を見抜く・黄金のまねき猫が贈られました！',
+    'あっぱれ！全問正解です！５つの資産ガードがすべて揃い、黄金の資産防衛シールドが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP13 = {
   audio: './data/scenarios/13/perfect_clear_ep13.wav',
   speech:
-    'あっぱれ！全問正解です！５つのサポートガードがすべて揃い、黄金のサポートシールドと、遠隔ワナをシャットアウト・黄金のあんしん扉が贈られました！',
+    'あっぱれ！全問正解です！５つのサポートガードがすべて揃い、黄金のサポートシールドが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP14 = {
   audio: './data/scenarios/14/perfect_clear_ep14.wav',
   speech:
-    'あっぱれ！全問正解です！５つの見守りガードがすべて揃い、黄金のハートガードと、海のむこうを見通す・黄金の望遠鏡が贈られました！',
+    'あっぱれ！全問正解です！５つの見守りガードがすべて揃い、黄金のハートガードが完成しました！',
 };
 
 const PERFECT_CLEAR_AUDIO_EP15 = {
   audio: './data/scenarios/15/perfect_clear_ep15.wav',
   speech:
-    'あっぱれ！全問正解です！５つの防犯ガードがすべて揃い、黄金の暗証ガードと、暗証とカードを守る・黄金のあんしん金庫が贈られました！',
+    'あっぱれ！全問正解です！５つの防犯ガードがすべて揃い、黄金の暗証ガードが完成しました！',
 };
 
 const DIAL_9110_PARTS = ['#', '9', '1', '1', '0'];
@@ -3442,7 +3442,7 @@ export class NovelEngine {
       el(
         'p',
         'apple-hud-note',
-        '1つ正解するたびにリンゴを1つゲット！全問正解で黄金のリンゴ＆免許皆伝の巻物が授与されます。'
+        '1つ正解するたびにリンゴを1つゲット！全問正解で黄金のリンゴが授与されます。'
       )
     );
     return hud;
@@ -3552,7 +3552,7 @@ export class NovelEngine {
       el(
         'p',
         'shop-hud-note',
-        '1問正解するごとにチェック印【価格】【表記】【支払】【会社】【相談】を獲得！全問正解で『黄金の目利きルーペ』＆『半額ワナ見抜きの黄金てんびん』が贈られます。'
+        '1問正解するごとにチェック印【価格】【表記】【支払】【会社】【相談】を獲得！全問正解で『黄金の目利きルーペ』が贈られます。'
       )
     );
     return hud;
@@ -3604,7 +3604,7 @@ export class NovelEngine {
       el(
         'p',
         'card-hud-note',
-        '1問正解するごとに防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】を獲得！全問正解で『黄金のカード防衛シールド』＆『カードうらめんのまほう鏡』が贈られます。'
+        '1問正解するごとに防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】を獲得！全問正解で『黄金のカード防衛シールド』が贈られます。'
       )
     );
     return hud;
@@ -3656,7 +3656,7 @@ export class NovelEngine {
       el(
         'p',
         'gov-hud-note',
-        '1問正解するごとに公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】を獲得！全問正解で『黄金の公式確認印』＆『ほんもの市役所のまほう伝書バト』が贈られます。'
+        '1問正解するごとに公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】を獲得！全問正解で『黄金の公式確認印』が贈られます。'
       )
     );
     return hud;
@@ -3708,7 +3708,7 @@ export class NovelEngine {
       el(
         'p',
         'carrier-hud-note',
-        '1問正解するごとに安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】を獲得！全問正解で『黄金の安心回線シールド』＆『とまらないスマホの虹色アンテナ』が贈られます。'
+        '1問正解するごとに安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】を獲得！全問正解で『黄金の安心回線シールド』が贈られます。'
       )
     );
     return hud;
@@ -3760,7 +3760,7 @@ export class NovelEngine {
       el(
         'p',
         'family-hud-note',
-        '1問正解するごとに合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】を獲得！全問正解で『黄金の合言葉キー』＆『家族の合言葉・ほっこり宝箱』が贈られます。'
+        '1問正解するごとに合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】を獲得！全問正解で『黄金の合言葉キー』が贈られます。'
       )
     );
     return hud;
@@ -3812,7 +3812,7 @@ export class NovelEngine {
       el(
         'p',
         'voice-hud-note',
-        '1問正解するごとに声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】を獲得！全問正解で『黄金のボイスガード』＆『ほんものの声ききわけ・黄金の貝がら』が贈られます。'
+        '1問正解するごとに声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】を獲得！全問正解で『黄金のボイスガード』が贈られます。'
       )
     );
     return hud;
@@ -3860,16 +3860,11 @@ export class NovelEngine {
     hud.appendChild(slots);
 
 
-    const epIdStr = String(this.state?.episode?.episode_id || '').trim();
-    const keepsakeName =
-      epIdStr === '8'
-        ? 'まぼろしグラフ見抜きの黄金そろばん'
-        : 'うまい話を見抜く・黄金のまねき猫';
     hud.appendChild(
       el(
         'p',
         'invest-hud-note',
-        `1問正解するごとに資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】を獲得！全問正解で『黄金の資産防衛シールド』＆『${keepsakeName}』が贈られます。`
+        '1問正解するごとに資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】を獲得！全問正解で『黄金の資産防衛シールド』が贈られます。'
       )
     );
     return hud;
@@ -3917,16 +3912,11 @@ export class NovelEngine {
     hud.appendChild(slots);
 
 
-    const epIdStr = String(this.state?.episode?.episode_id || '').trim();
-    const keepsakeName =
-      epIdStr === '9'
-        ? 'しずかな森の魔法スイッチ'
-        : '遠隔ワナをシャットアウト・黄金のあんしん扉';
     hud.appendChild(
       el(
         'p',
         'support-hud-note',
-        `1問正解するごとにサポートガード【警告見破り】【遠隔拒否】【電子マネー断】【通話遮断】【窓口相談】を獲得！全問正解で『黄金のサポートシールド』＆『${keepsakeName}』が贈られます。`
+        '1問正解するごとにサポートガード【警告見破り】【遠隔拒否】【電子マネー断】【通話遮断】【窓口相談】を獲得！全問正解で『黄金のサポートシールド』が贈られます。'
       )
     );
     return hud;
@@ -3974,16 +3964,11 @@ export class NovelEngine {
     hud.appendChild(slots);
 
 
-    const epIdStr = String(this.state?.episode?.episode_id || '').trim();
-    const keepsakeName =
-      epIdStr === '7'
-        ? 'おしゃべり縁側の茶柱'
-        : '海のむこうを見通す・黄金の望遠鏡';
     hud.appendChild(
       el(
         'p',
         'romance-hud-note',
-        `1問正解するごとに見守りガード【面識確認】【税関の罠】【送金拒否】【冷静判断】【窓口相談】を獲得！全問正解で『黄金のハートガード』＆『${keepsakeName}』が贈られます。`
+        '1問正解するごとに見守りガード【面識確認】【税関の罠】【送金拒否】【冷静判断】【窓口相談】を獲得！全問正解で『黄金のハートガード』が贈られます。'
       )
     );
     return hud;
@@ -4035,7 +4020,7 @@ export class NovelEngine {
       el(
         'p',
         'pin-hud-note',
-        '1問正解するごとに防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】を獲得！全問正解で『黄金の暗証ガード』＆『暗証とカードを守る・黄金のあんしん金庫』が贈られます。'
+        '1問正解するごとに防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】を獲得！全問正解で『黄金の暗証ガード』が贈られます。'
       )
     );
     return hud;
@@ -4536,34 +4521,28 @@ export class NovelEngine {
         'div',
         'perfect-clear-header',
         isDialMode
-          ? '🎊 全問正解！#9110つながる・黄金の糸でんわをゲット！ 🎊'
+          ? '🎊 全問正解！警察相談専用電話（#9110）開通！ 🎊'
           : isShopMode
-            ? '🎊 全問正解！半額ワナ見抜きの黄金てんびんをゲット！ 🎊'
+            ? '🎊 全問正解！黄金の目利きルーペをゲット！ 🎊'
             : isCardMode
-              ? '🎊 全問正解！カードうらめんのまほう鏡をゲット！ 🎊'
+              ? '🎊 全問正解！黄金のカード防衛シールドをゲット！ 🎊'
               : isGovGuardMode
-                ? '🎊 全問正解！ほんもの市役所のまほう伝書バトをゲット！ 🎊'
+                ? '🎊 全問正解！黄金の公式確認印をゲット！ 🎊'
                 : isCarrierGuardMode
-                  ? '🎊 全問正解！とまらないスマホの虹色アンテナをゲット！ 🎊'
+                  ? '🎊 全問正解！黄金の安心回線シールドをゲット！ 🎊'
                   : isFamilyGuardMode
-                    ? '🎊 全問正解！家族の合言葉・ほっこり宝箱をゲット！ 🎊'
+                    ? '🎊 全問正解！黄金の合言葉キーをゲット！ 🎊'
                     : isVoiceGuardMode
-                      ? '🎊 全問正解！ほんものの声ききわけ・黄金の貝がらをゲット！ 🎊'
+                      ? '🎊 全問正解！黄金のボイスガードをゲット！ 🎊'
                       : isInvestGuardMode
-                        ? isEp8
-                          ? '🎊 全問正解！まぼろしグラフ見抜きの黄金そろばんをゲット！ 🎊'
-                          : '🎊 全問正解！うまい話を見抜く・黄金のまねき猫をゲット！ 🎊'
+                        ? '🎊 全問正解！黄金の資産防衛シールドをゲット！ 🎊'
                         : isSupportGuardMode
-                          ? isEp9
-                            ? '🎊 全問正解！しずかな森の魔法スイッチをゲット！ 🎊'
-                            : '🎊 全問正解！遠隔ワナをシャットアウト・黄金のあんしん扉をゲット！ 🎊'
+                          ? '🎊 全問正解！黄金のサポートシールドをゲット！ 🎊'
                           : isRomanceGuardMode
-                            ? isEp7
-                              ? '🎊 全問正解！おしゃべり縁側の茶柱をゲット！ 🎊'
-                              : '🎊 全問正解！海のむこうを見通す・黄金の望遠鏡をゲット！ 🎊'
+                            ? '🎊 全問正解！黄金のハートガードをゲット！ 🎊'
                             : isPinGuardMode
-                              ? '🎊 全問正解！暗証とカードを守る・黄金のあんしん金庫をゲット！ 🎊'
-                              : '🎊 全問正解！パーフェクトクリア！ 🎊'
+                              ? '🎊 全問正解！黄金の暗証ガードをゲット！ 🎊'
+                              : '🎊 全問正解！黄金のリンゴをゲット！ 🎊'
       )
     );
 
@@ -4574,7 +4553,7 @@ export class NovelEngine {
       // Stage 1 (Ep 5): Collected digits -> #9110 Police Consultation Line Connected
       stage1 = el('div', 'perfect-stage-card dial-connect-stage');
       stage1.id = 'stage-dial-9110';
-      stage1.appendChild(el('span', 'stage-badge', '📞 第一段：警察相談専用電話（#9110）開通 📞'));
+      stage1.appendChild(el('span', 'stage-badge', '📞 警察相談専用電話（#9110）開通 📞'));
 
       const chamber = el('div', 'dial-transform-chamber');
       const cluster = el('div', 'dial-parts-cluster');
@@ -4619,7 +4598,7 @@ export class NovelEngine {
       // Stage 1 (Ep 2): 5 Card Shield Parts -> Golden Card Shield
       stage1 = el('div', 'perfect-stage-card card-shield-stage');
       stage1.id = 'stage-golden-card-shield';
-      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金のカード防衛シールド 🛡️'));
+      stage1.appendChild(el('span', 'stage-badge', '🛡️ 黄金のカード防衛シールド 🛡️'));
 
       const chamber = el('div', 'card-transform-chamber');
       const cluster = el('div', 'card-parts-cluster');
@@ -4664,7 +4643,7 @@ export class NovelEngine {
       // Stage 1 (Ep 3): 4 Official Confirmation Stamps -> Golden Official Confirmation Seal
       stage1 = el('div', 'perfect-stage-card gov-shield-stage');
       stage1.id = 'stage-golden-gov-seal';
-      stage1.appendChild(el('span', 'stage-badge', '🏛️ 第一段：黄金の公式確認印 🏛️'));
+      stage1.appendChild(el('span', 'stage-badge', '🏛️ 黄金の公式確認印 🏛️'));
 
       const chamber = el('div', 'gov-transform-chamber');
       const cluster = el('div', 'gov-parts-cluster');
@@ -4709,7 +4688,7 @@ export class NovelEngine {
       // Stage 1 (Ep 4): 5 Carrier Guard Parts -> Golden Safe-Line Shield
       stage1 = el('div', 'perfect-stage-card carrier-shield-stage');
       stage1.id = 'stage-golden-carrier-shield';
-      stage1.appendChild(el('span', 'stage-badge', '📶 第一段：黄金の安心回線シールド 📶'));
+      stage1.appendChild(el('span', 'stage-badge', '📶 黄金の安心回線シールド 📶'));
 
       const chamber = el('div', 'carrier-transform-chamber');
       const cluster = el('div', 'carrier-parts-cluster');
@@ -4754,7 +4733,7 @@ export class NovelEngine {
       // Stage 1 (Ep 6): 5 Family Guard Parts -> Golden Family Password Key
       stage1 = el('div', 'perfect-stage-card family-shield-stage');
       stage1.id = 'stage-golden-family-shield';
-      stage1.appendChild(el('span', 'stage-badge', '🔑 第一段：黄金の合言葉キー 🔑'));
+      stage1.appendChild(el('span', 'stage-badge', '🔑 黄金の合言葉キー 🔑'));
 
       const chamber = el('div', 'family-transform-chamber');
       const cluster = el('div', 'family-parts-cluster');
@@ -4799,7 +4778,7 @@ export class NovelEngine {
       // Stage 1 (Ep 11): 5 Voice Guard Parts -> Golden Voice Guard
       stage1 = el('div', 'perfect-stage-card voice-guard-stage');
       stage1.id = 'stage-golden-voice-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🎙️ 第一段：黄金のボイスガード 🎙️'));
+      stage1.appendChild(el('span', 'stage-badge', '🎙️ 黄金のボイスガード 🎙️'));
 
       const chamber = el('div', 'voice-transform-chamber');
       const cluster = el('div', 'voice-parts-cluster');
@@ -4844,7 +4823,7 @@ export class NovelEngine {
       // Stage 1 (Ep 12): 5 Invest Guard Parts -> Golden Invest Shield
       stage1 = el('div', 'perfect-stage-card invest-guard-stage');
       stage1.id = 'stage-golden-invest-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金の資産防衛シールド 🛡️'));
+      stage1.appendChild(el('span', 'stage-badge', '🛡️ 黄金の資産防衛シールド 🛡️'));
 
       const chamber = el('div', 'invest-transform-chamber');
       const cluster = el('div', 'invest-parts-cluster');
@@ -4889,7 +4868,7 @@ export class NovelEngine {
       // Stage 1 (Ep 13): 5 Support Guard Parts -> Golden Support Shield
       stage1 = el('div', 'perfect-stage-card support-guard-stage');
       stage1.id = 'stage-golden-support-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🛡️ 第一段：黄金のサポートシールド 🛡️'));
+      stage1.appendChild(el('span', 'stage-badge', '🛡️ 黄金のサポートシールド 🛡️'));
 
       const chamber = el('div', 'support-transform-chamber');
       const cluster = el('div', 'support-parts-cluster');
@@ -4936,7 +4915,7 @@ export class NovelEngine {
       // Stage 1 (Ep 14): 5 Romance Guard Parts -> Golden Heart Guard
       stage1 = el('div', 'perfect-stage-card romance-guard-stage');
       stage1.id = 'stage-golden-romance-guard';
-      stage1.appendChild(el('span', 'stage-badge', '💖 第一段：黄金のハートガード 💖'));
+      stage1.appendChild(el('span', 'stage-badge', '💖 黄金のハートガード 💖'));
 
       const chamber = el('div', 'romance-transform-chamber');
       const cluster = el('div', 'romance-parts-cluster');
@@ -4981,7 +4960,7 @@ export class NovelEngine {
       // Stage 1 (Ep 15): 5 PIN Guard Parts -> Golden PIN Guard
       stage1 = el('div', 'perfect-stage-card pin-guard-stage');
       stage1.id = 'stage-golden-pin-guard';
-      stage1.appendChild(el('span', 'stage-badge', '🔐 第一段：黄金の暗証ガード 🔐'));
+      stage1.appendChild(el('span', 'stage-badge', '🔐 黄金の暗証ガード 🔐'));
 
       const chamber = el('div', 'pin-transform-chamber');
       const cluster = el('div', 'pin-parts-cluster');
@@ -5026,7 +5005,7 @@ export class NovelEngine {
       // Stage 1 (Ep 10): 5 Shop Check Stamps -> Golden Loupe
       stage1 = el('div', 'perfect-stage-card shop-loupe-stage');
       stage1.id = 'stage-golden-loupe';
-      stage1.appendChild(el('span', 'stage-badge', '🔍 第一段：黄金の目利きルーペ 🔍'));
+      stage1.appendChild(el('span', 'stage-badge', '🔍 黄金の目利きルーペ 🔍'));
 
       const chamber = el('div', 'shop-transform-chamber');
       const cluster = el('div', 'shop-stamps-cluster');
@@ -5071,7 +5050,7 @@ export class NovelEngine {
       // Stage 1: Red Apples -> Glittering Golden Apple
       stage1 = el('div', 'perfect-stage-card golden-apple-stage');
       stage1.id = 'stage-golden-apple';
-      stage1.appendChild(el('span', 'stage-badge', '✨ 第一段：黄金のリンゴ ✨'));
+      stage1.appendChild(el('span', 'stage-badge', '✨ 黄金のリンゴ ✨'));
 
       const chamber = el('div', 'apple-transform-chamber');
 
@@ -5116,472 +5095,11 @@ export class NovelEngine {
       );
     }
     stagesGrid.appendChild(stage1);
-
-    // Stage 2: Original Ep 1 Scroll of Mastery / Ep 2-15 Story-connected Keepsakes
-    let stage2;
-    if (isDialMode) {
-      stage2 = el('div', 'perfect-stage-card certificate-stage');
-      stage2.id = 'stage-police-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '☎️ 第二段：#9110つながる・黄金の糸でんわ'));
-
-      const cert = el('div', 'police-certificate');
-      const certBody = el('div', 'cert-body');
-      const certInner = el('div', 'cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '☎️'));
-      certInner.appendChild(el('p', 'cert-kicker', 'もしも帖 そよかぜの丘'));
-      certInner.appendChild(el('h3', 'cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'cert-ribbon', '#9110つながる・黄金の糸でんわ｜ニセ警察を切って正しい相談先へ・ほっと安心'));
-      certInner.appendChild(
-        el(
-          'p',
-          'cert-text',
-          '第5話「あなたに逮捕状が出ています」で、ニセ警察官のビデオ通話を切って、正しい相談先（#9110）へつなげられた記念に贈ります。困ったときはこの黄金の糸でんわを思い出して、ひと呼吸！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'cert-footer');
-      certFooter.appendChild(el('span', 'cert-signer', 'もしも帖 そよかぜの丘'));
-      certFooter.appendChild(el('span', 'cert-hanko', 'ほっこり'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isCardMode) {
-      stage2 = el('div', 'perfect-stage-card card-cert-stage');
-      stage2.id = 'stage-card-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🔎 第二段：カードうらめんのまほう鏡'));
-
-      const cert = el('div', 'card-certificate');
-      const certBody = el('div', 'card-cert-body');
-      const certInner = el('div', 'card-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '🔎'));
-      certInner.appendChild(el('p', 'card-cert-kicker', 'もしも帖 ほっこり応援隊'));
-      certInner.appendChild(el('h3', 'card-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'card-cert-ribbon', 'カードうらめんのまほう鏡｜うらめん確認・見抜き名人のしるし'));
-      certInner.appendChild(
-        el(
-          'p',
-          'card-cert-text',
-          '第2話「あなたのカードが使われました」で、通知のリンクを開かずに、自分のカード裏面の電話番号へ確かめられた記念に贈ります。うらめんを見ればいつでも安心！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'card-cert-footer');
-      certFooter.appendChild(el('span', 'card-cert-signer', 'もしも帖 ほっこり応援隊'));
-      certFooter.appendChild(el('span', 'card-cert-hanko', 'にっこり'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isGovGuardMode) {
-      stage2 = el('div', 'perfect-stage-card gov-cert-stage');
-      stage2.id = 'stage-gov-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🕊️ 第二段：ほんもの市役所のまほう伝書バト'));
-
-      const cert = el('div', 'gov-certificate');
-      const certBody = el('div', 'gov-cert-body');
-      const certInner = el('div', 'gov-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '🕊️'));
-      certInner.appendChild(el('p', 'gov-cert-kicker', 'もしも帖 おひさま広場'));
-      certInner.appendChild(el('h3', 'gov-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'gov-cert-ribbon', 'ほんもの市役所のまほう伝書バト｜公式へ直接たずねる・安心のつばさ'));
-      certInner.appendChild(
-        el(
-          'p',
-          'gov-cert-text',
-          '第3話「消えた給付金の案内」で、今日中という急かしに飛びつかず、市役所の公式ホームページや代表電話へ直接たずねられた記念に贈ります。安心のつばさがいつもそばに！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'gov-cert-footer');
-      certFooter.appendChild(el('span', 'gov-cert-signer', 'もしも帖 おひさま広場'));
-      certFooter.appendChild(el('span', 'gov-cert-hanko', 'はなまる'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isCarrierGuardMode) {
-      stage2 = el('div', 'perfect-stage-card carrier-cert-stage');
-      stage2.id = 'stage-carrier-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '📡 第二段：とまらないスマホの虹色アンテナ'));
-
-      const cert = el('div', 'carrier-certificate');
-      const certBody = el('div', 'carrier-cert-body');
-      const certInner = el('div', 'carrier-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '📡'));
-      certInner.appendChild(el('p', 'carrier-cert-kicker', 'もしも帖 虹色の丘'));
-      certInner.appendChild(el('h3', 'carrier-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'carrier-cert-ribbon', 'とまらないスマホの虹色アンテナ｜あせらず公式確認・つながる安心'));
-      certInner.appendChild(
-        el(
-          'p',
-          'carrier-cert-text',
-          '第4話「明日、スマホが止まる？」で、未納の急かしや偽リンクに触れず、公式のマイページや正規窓口で確かめられた記念に贈ります。虹色アンテナで今日もつながる安心！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'carrier-cert-footer');
-      certFooter.appendChild(el('span', 'carrier-cert-signer', 'もしも帖 虹色の丘'));
-      certFooter.appendChild(el('span', 'carrier-cert-hanko', 'あんしん'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isFamilyGuardMode) {
-      stage2 = el('div', 'perfect-stage-card family-cert-stage');
-      stage2.id = 'stage-family-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🎁 第二段：家族の合言葉・ほっこり宝箱'));
-
-      const cert = el('div', 'family-certificate');
-      const certBody = el('div', 'family-cert-body');
-      const certInner = el('div', 'family-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '🎁'));
-      certInner.appendChild(el('p', 'family-cert-kicker', 'もしも帖 陽だまり広場'));
-      certInner.appendChild(el('h3', 'family-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'family-cert-ribbon', '家族の合言葉・ほっこり宝箱｜合言葉でしか開かない・孫との絆'));
-      certInner.appendChild(
-        el(
-          'p',
-          'family-cert-text',
-          '第6話「孫からの緊急メッセージ」で、あわてずいつもの電話番号と家族の合言葉で確かめられた記念に贈ります。合言葉でしか開かない、家族の絆の宝箱です！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'family-cert-footer');
-      certFooter.appendChild(el('span', 'family-cert-signer', 'もしも帖 陽だまり広場'));
-      certFooter.appendChild(el('span', 'family-cert-hanko', 'ぬくもり'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isVoiceGuardMode) {
-      stage2 = el('div', 'perfect-stage-card voice-cert-stage');
-      stage2.id = 'stage-voice-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '🐚 第二段：ほんものの声ききわけ・黄金の貝がら'));
-
-      const cert = el('div', 'voice-certificate');
-      const certBody = el('div', 'voice-cert-body');
-      const certInner = el('div', 'voice-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '🐚'));
-      certInner.appendChild(el('p', 'voice-cert-kicker', 'もしも帖 しおかぜ浜辺'));
-      certInner.appendChild(el('h3', 'voice-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'voice-cert-ribbon', 'ほんものの声ききわけ・黄金の貝がら｜そっくりAI音声に惑わされない・確かめる耳'));
-      certInner.appendChild(
-        el(
-          'p',
-          'voice-cert-text',
-          '第11話「私の耳が嘘をつくはずない」で、そっくりな声の急かしに流されず、一度電話を切って別の連絡先で確かめられた記念に贈ります。ほんものの声がひびく黄金の貝がらです！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'voice-cert-footer');
-      certFooter.appendChild(el('span', 'voice-cert-signer', 'もしも帖 しおかぜ浜辺'));
-      certFooter.appendChild(el('span', 'voice-cert-hanko', 'ほっこり'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isInvestGuardMode) {
-      stage2 = el('div', 'perfect-stage-card invest-cert-stage');
-      stage2.id = 'stage-invest-certificate';
-      stage2.appendChild(
-        el(
-          'span',
-          'stage-badge',
-          isEp8
-            ? '🧮 第二段：まぼろしグラフ見抜きの黄金そろばん'
-            : '🐱 第二段：うまい話を見抜く・黄金のまねき猫'
-        )
-      );
-
-      const cert = el('div', 'invest-certificate');
-      const certBody = el('div', 'invest-cert-body');
-      const certInner = el('div', 'invest-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', isEp8 ? '🧮' : '🐱'));
-      certInner.appendChild(
-        el('p', 'invest-cert-kicker', isEp8 ? 'もしも帖 こもれび工房' : 'もしも帖 ふくふく横丁')
-      );
-      certInner.appendChild(el('h3', 'invest-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(
-        el(
-          'p',
-          'invest-cert-ribbon',
-          isEp8
-            ? 'まぼろしグラフ見抜きの黄金そろばん｜偽の資産画面に惑わされない・堅実のしるし'
-            : 'うまい話を見抜く・黄金のまねき猫｜「特別枠」の罠をひらりとかわす・福のしるし'
-        )
-      );
-      certInner.appendChild(
-        el(
-          'p',
-          'invest-cert-text',
-          isEp8
-            ? '第8話「増え続ける謎の資産」で、偽の利益画面や出金手数料の要求に惑わされず、きっぱり断って相談窓口へ確かめられた記念に贈ります。堅実な黄金そろばんが毎日を見守ります！'
-            : '第12話「選ばれた私だけの特別枠」で、「あなただけの特別枠」といううまい話や今日中の急かしをひらりとかわした記念に贈ります。黄金のまねき猫が本物の福を招きます！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'invest-cert-footer');
-      certFooter.appendChild(
-        el('span', 'invest-cert-signer', isEp8 ? 'もしも帖 こもれび工房' : 'もしも帖 ふくふく横丁')
-      );
-      certFooter.appendChild(el('span', 'invest-cert-hanko', isEp8 ? 'きらり' : 'たいせつ'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isSupportGuardMode) {
-      stage2 = el('div', 'perfect-stage-card support-cert-stage');
-      stage2.id = 'stage-support-certificate';
-      stage2.appendChild(
-        el(
-          'span',
-          'stage-badge',
-          isEp9
-            ? '🔘 第二段：しずかな森の魔法スイッチ'
-            : '🚪 第二段：遠隔ワナをシャットアウト・黄金のあんしん扉'
-        )
-      );
-
-      const cert = el('div', 'support-certificate');
-      const certBody = el('div', 'support-cert-body');
-      const certInner = el('div', 'support-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', isEp9 ? '🔘' : '🚪'));
-      certInner.appendChild(
-        el('p', 'support-cert-kicker', isEp9 ? 'もしも帖 しずかな森' : 'もしも帖 ほっと工房')
-      );
-      certInner.appendChild(el('h3', 'support-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(
-        el(
-          'p',
-          'support-cert-ribbon',
-          isEp9
-            ? 'しずかな森の魔法スイッチ｜偽の警告音を冷静オフ・あわてない達人'
-            : '遠隔ワナをシャットアウト・黄金のあんしん扉｜遠隔操作も電子マネーも通さない・鉄壁のしるし'
-        )
-      );
-      certInner.appendChild(
-        el(
-          'p',
-          'support-cert-text',
-          isEp9
-            ? '第9話「突然鳴り出した警告音」で、びっくりする音や偽警告に押されず、「×」や「OK」に触れずに画面を閉じられた記念に贈ります。あわてない心を守る魔法のスイッチです！'
-            : '第13話「画面の警告と救世主」で、遠隔操作や電子マネー購入の指示を通さず、すぐ電話を切って相談できた記念に贈ります。怪しい誘いをぴしゃりと閉じる黄金のあんしん扉です！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'support-cert-footer');
-      certFooter.appendChild(
-        el('span', 'support-cert-signer', isEp9 ? 'もしも帖 しずかな森' : 'もしも帖 ほっと工房')
-      );
-      certFooter.appendChild(el('span', 'support-cert-hanko', isEp9 ? 'ゆったり' : 'ひと息'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isRomanceGuardMode) {
-      stage2 = el('div', 'perfect-stage-card romance-cert-stage');
-      stage2.id = 'stage-romance-certificate';
-      stage2.appendChild(
-        el(
-          'span',
-          'stage-badge',
-          isEp7
-            ? '🍵 第二段：おしゃべり縁側の茶柱'
-            : '🔭 第二段：海のむこうを見通す・黄金の望遠鏡'
-        )
-      );
-
-      const cert = el('div', 'romance-certificate');
-      const certBody = el('div', 'romance-cert-body');
-      const certInner = el('div', 'romance-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', isEp7 ? '🍵' : '🔭'));
-      certInner.appendChild(
-        el('p', 'romance-cert-kicker', isEp7 ? 'もしも帖 陽だまり縁側' : 'もしも帖 星あかりの丘')
-      );
-      certInner.appendChild(el('h3', 'romance-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(
-        el(
-          'p',
-          'romance-cert-ribbon',
-          isEp7
-            ? 'おしゃべり縁側の茶柱｜身近な人に相談できた・幸運のしるし'
-            : '海のむこうを見通す・黄金の望遠鏡｜会ったことのない相手の送金ワナを見抜く・澄んだ瞳'
-        )
-      );
-      certInner.appendChild(
-        el(
-          'p',
-          'romance-cert-text',
-          isEp7
-            ? '第7話「優しいあの人の秘密」で、やさしい言葉につけ込むお願いに立ち止まり、信頼できる友人や身近な相談先と話せた記念に贈ります。縁側のおしゃべりみたいな幸運の茶柱です！'
-            : '第14話「二人の未来という罠」で、会ったことのない相手からの「税関手数料を立て替えて」という頼みを見抜き、周囲へ相談できた記念に贈ります。遠くの嘘も見通す黄金の望遠鏡です！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'romance-cert-footer');
-      certFooter.appendChild(
-        el('span', 'romance-cert-signer', isEp7 ? 'もしも帖 陽だまり縁側' : 'もしも帖 星あかりの丘')
-      );
-      certFooter.appendChild(el('span', 'romance-cert-hanko', isEp7 ? 'やさしさ' : 'あたたか'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isPinGuardMode) {
-      stage2 = el('div', 'perfect-stage-card pin-cert-stage');
-      stage2.id = 'stage-pin-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '👑 第二段：暗証とカードを守る・黄金のあんしん金庫'));
-
-      const cert = el('div', 'pin-certificate');
-      const certBody = el('div', 'pin-cert-body');
-      const certInner = el('div', 'pin-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '👑'));
-      certInner.appendChild(el('p', 'pin-cert-kicker', 'もしも帖 ほっこり応援隊'));
-      certInner.appendChild(el('h3', 'pin-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'pin-cert-ribbon', '暗証とカードを守る・黄金のあんしん金庫｜全15話のゴール・暗証番号もカードも絶対死守'));
-      certInner.appendChild(
-        el(
-          'p',
-          'pin-cert-text',
-          '第15話「偽りの正義と暗証番号」で、カードも暗証番号もしっかり守り抜き、落ち着いて110番・#9110へ確認できた記念に贈ります。全15話のゴールを祝う黄金のあんしん金庫です！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'pin-cert-footer');
-      certFooter.appendChild(el('span', 'pin-cert-signer', 'もしも帖 ほっこり応援隊'));
-      certFooter.appendChild(el('span', 'pin-cert-hanko', 'あっぱれ'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else if (isShopMode) {
-      stage2 = el('div', 'perfect-stage-card shop-cert-stage');
-      stage2.id = 'stage-shop-certificate';
-      stage2.appendChild(el('span', 'stage-badge', '⚖️ 第二段：半額ワナ見抜きの黄金てんびん'));
-
-      const cert = el('div', 'shop-certificate');
-      const certBody = el('div', 'shop-cert-body');
-      const certInner = el('div', 'shop-cert-inner');
-      certInner.appendChild(el('div', 'cert-crest', '⚖️'));
-      certInner.appendChild(el('p', 'shop-cert-kicker', 'もしも帖 お買い物びより広場'));
-      certInner.appendChild(el('h3', 'shop-cert-heading', 'ほっこりごほうび'));
-      certInner.appendChild(el('p', 'shop-cert-ribbon', '半額ワナ見抜きの黄金てんびん｜うますぎる半額を見抜く・目利きのしるし'));
-      certInner.appendChild(
-        el(
-          'p',
-          'shop-cert-text',
-          '第10話「半額セールの落とし穴」で、うますぎる50%OFFや個人名義振込の違和感を見抜き、落ち着いて確かめられた記念に贈ります。ほんものとニセモノを見抜く黄金てんびんです！'
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        certInner.appendChild(
-          el('div', 'cert-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      const certFooter = el('div', 'shop-cert-footer');
-      certFooter.appendChild(el('span', 'shop-cert-signer', 'もしも帖 お買い物びより広場'));
-      certFooter.appendChild(el('span', 'shop-cert-hanko', 'ひらめき'));
-      certInner.appendChild(certFooter);
-      certBody.appendChild(certInner);
-      cert.appendChild(certBody);
-      stage2.appendChild(cert);
-    } else {
-      stage2 = el('div', 'perfect-stage-card scroll-stage');
-      stage2.id = 'stage-master-scroll';
-      stage2.appendChild(el('span', 'stage-badge', '📜 第二段：免許皆伝の巻物（称号）'));
-
-      const scroll = el('div', 'master-scroll');
-      const createRoller = (pos) => {
-        const roller = el('div', `scroll-roller scroll-roller-${pos}`);
-        roller.appendChild(el('span', 'roller-cap'));
-        roller.appendChild(el('span', 'roller-rod'));
-        roller.appendChild(el('span', 'roller-cap'));
-        return roller;
-      };
-      scroll.appendChild(createRoller('top'));
-
-      const scrollBody = el('div', 'scroll-body');
-      const scrollInner = el('div', 'scroll-inner');
-      scrollInner.appendChild(el('div', 'scroll-hanko', '皆伝'));
-      scrollInner.appendChild(el('p', 'scroll-kicker', '称号授与'));
-      scrollInner.appendChild(el('h3', 'scroll-heading', '免許皆伝'));
-      scrollInner.appendChild(
-        el(
-          'p',
-          'scroll-title-ribbon',
-          this.state.isAppleMode
-            ? '「詐欺見抜き師・壱の巻」'
-            : isEp5
-              ? '「ニセ警官見抜き師・#9110開通」'
-              : `「スマホ見守り達人・第${episode.episode_id}巻」`
-        )
-      );
-      scrollInner.appendChild(
-        el(
-          'p',
-          'scroll-inscription',
-          `第${episode.episode_id}話「${episode.episode_title}」全問正解の証として、この巻物を授与する。`
-        )
-      );
-      if (totalClues > 0 && discoveredCount >= totalClues) {
-        scrollInner.appendChild(
-          el('div', 'scroll-clue-seal', `★ 怪しいサイン完全発見（${totalClues}/${totalClues}）`)
-        );
-      }
-      scrollBody.appendChild(scrollInner);
-      scroll.appendChild(scrollBody);
-      scroll.appendChild(createRoller('bottom'));
-      stage2.appendChild(scroll);
-    }
-
-    stagesGrid.appendChild(stage2);
     showcase.appendChild(stagesGrid);
 
     const runPerfectSequence = (playAudio) => {
       this.clearEffectTimers();
       stage1.classList.remove('is-transformed');
-      stage2.classList.remove('is-unfurled');
       void showcase.offsetWidth;
 
       if (playAudio && this.speechPlayer.enabled) {
@@ -5594,44 +5112,35 @@ export class NovelEngine {
       const t1 = setTimeout(() => {
         stage1.classList.add('is-transformed');
       }, 850);
-      const t2 = setTimeout(() => {
-        stage2.classList.add('is-unfurled');
-      }, 1050);
-      this._effectTimers.push(t1, t2);
+      this._effectTimers.push(t1);
     };
 
     const replayBtn = el(
       'button',
       'btn btn-secondary btn-medium perfect-replay-btn',
       isDialMode
-        ? '🔁 #9110開通＆黄金の糸でんわの演出をもういちど見る'
+        ? '🔁 #9110開通の演出をもういちど見る'
         : isShopMode
-          ? '🔁 黄金のルーペ＆黄金てんびんの演出をもういちど見る'
+          ? '🔁 黄金の目利きルーペの演出をもういちど見る'
           : isCardMode
-            ? '🔁 黄金のシールド＆まほう鏡の演出をもういちど見る'
+            ? '🔁 黄金のカード防衛シールドの演出をもういちど見る'
             : isGovGuardMode
-              ? '🔁 黄金の確認印＆まほう伝書バトの演出をもういちど見る'
+              ? '🔁 黄金の公式確認印の演出をもういちど見る'
               : isCarrierGuardMode
-                ? '🔁 黄金の安心回線シールド＆虹色アンテナの演出をもういちど見る'
+                ? '🔁 黄金の安心回線シールドの演出をもういちど見る'
                 : isFamilyGuardMode
-                  ? '🔁 黄金の合言葉キー＆ほっこり宝箱の演出をもういちど見る'
+                  ? '🔁 黄金の合言葉キーの演出をもういちど見る'
                   : isVoiceGuardMode
-                    ? '🔁 黄金のボイスガード＆黄金の貝がらの演出をもういちど見る'
+                    ? '🔁 黄金のボイスガードの演出をもういちど見る'
                     : isInvestGuardMode
-                      ? isEp8
-                        ? '🔁 黄金の資産防衛シールド＆黄金そろばんの演出をもういちど見る'
-                        : '🔁 黄金の資産防衛シールド＆黄金のまねき猫の演出をもういちど見る'
+                      ? '🔁 黄金の資産防衛シールドの演出をもういちど見る'
                       : isSupportGuardMode
-                        ? isEp9
-                          ? '🔁 黄金のサポートシールド＆魔法スイッチの演出をもういちど見る'
-                          : '🔁 黄金のサポートシールド＆黄金のあんしん扉の演出をもういちど見る'
+                        ? '🔁 黄金のサポートシールドの演出をもういちど見る'
                         : isRomanceGuardMode
-                          ? isEp7
-                            ? '🔁 黄金のハートガード＆縁側の茶柱の演出をもういちど見る'
-                            : '🔁 黄金のハートガード＆黄金の望遠鏡の演出をもういちど見る'
+                          ? '🔁 黄金のハートガードの演出をもういちど見る'
                           : isPinGuardMode
-                            ? '🔁 黄金の暗証ガード＆黄金のあんしん金庫の演出をもういちど見る'
-                            : '🔁 黄金のリンゴ＆巻物の演出をもういちど見る'
+                            ? '🔁 黄金の暗証ガードの演出をもういちど見る'
+                            : '🔁 黄金のリンゴの演出をもういちど見る'
     );
     replayBtn.id = 'btn-replay-perfect-fx';
     replayBtn.type = 'button';
@@ -5717,7 +5226,26 @@ export class NovelEngine {
     card.appendChild(el('h2', 'result-title', `第${episode.episode_id}話「${episode.episode_title}」結果`));
 
     if (isPerfectClear) {
-      // 全問正解時のパーフェクトクリア枠は非表示
+      card.appendChild(
+        this._createPerfectClearShowcase({
+          episode,
+          appleCount,
+          cardCount,
+          govGuardCount,
+          carrierGuardCount,
+          familyGuardCount,
+          dialCount,
+          shopCount,
+          voiceGuardCount,
+          investGuardCount,
+          supportGuardCount,
+          romanceGuardCount,
+          pinGuardCount,
+          discoveredCount: discoveredClues.size,
+          totalClues,
+          autoSpeak,
+        })
+      );
     } else if (this.state.isCardMode) {
       const earnedLabels = (this.state.cardParts || CARD_SHIELD_PARTS)
         .slice(0, cardCount)
@@ -5737,7 +5265,7 @@ export class NovelEngine {
         el(
           'p',
           'card-result-hint',
-          '防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】の5つをすべて集めて全問正解すると、『黄金のカード防衛シールド』と『カードうらめんのまほう鏡』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '防衛パーツ【発信元】【急かし】【URL】【裏面確認】【窓口電話】の5つをすべて集めて全問正解すると、『黄金のカード防衛シールド』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(cardBox);
@@ -5760,7 +5288,7 @@ export class NovelEngine {
         el(
           'p',
           'gov-result-hint',
-          '公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】の4つをすべて集めて全問正解すると、『黄金の公式確認印』と『ほんもの市役所のまほう伝書バト』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '公式確認スタンプ【海外番号】【急かし罠】【偽URL】【公式確認】の4つをすべて集めて全問正解すると、『黄金の公式確認印』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(govBox);
@@ -5783,7 +5311,7 @@ export class NovelEngine {
         el(
           'p',
           'carrier-result-hint',
-          '安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】の5つをすべて集めて全問正解すると、『黄金の安心回線シールド』と『とまらないスマホの虹色アンテナ』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '安心回線パーツ【海外番号】【停止急かし】【偽URL】【リンク拒否】【公式確認】の5つをすべて集めて全問正解すると、『黄金の安心回線シールド』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(carrierBox);
@@ -5806,7 +5334,7 @@ export class NovelEngine {
         el(
           'p',
           'family-result-hint',
-          '合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】の5つをすべて集めて全問正解すると、『黄金の合言葉キー』と『家族の合言葉・ほっこり宝箱』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '合言葉パーツ【新アカウント】【親への口止め】【他人名義口座】【返信ストップ】【合言葉確認】の5つをすべて集めて全問正解すると、『黄金の合言葉キー』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(familyBox);
@@ -5829,7 +5357,7 @@ export class NovelEngine {
         el(
           'p',
           'voice-result-hint',
-          '声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のボイスガード』と『ほんものの声ききわけ・黄金の貝がら』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '声確認ガード【番号確認】【急かし見破り】【口止め拒否】【別経路確認】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のボイスガード』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(voiceBox);
@@ -5852,9 +5380,7 @@ export class NovelEngine {
         el(
           'p',
           'invest-result-hint',
-          String(episode.episode_id || '').trim() === '8'
-            ? '資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】の5つをすべて集めて全問正解すると、『黄金の資産防衛シールド』と『まぼろしグラフ見抜きの黄金そろばん』が贈られます！ぜひもう一度挑戦してみましょう。'
-            : '資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】の5つをすべて集めて全問正解すると、『黄金の資産防衛シールド』と『うまい話を見抜く・黄金のまねき猫』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '資産ガード【広告見破り】【特別枠拒否】【個人口座断】【送金中止】【窓口相談】の5つをすべて集めて全問正解すると、『黄金の資産防衛シールド』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(investBox);
@@ -5877,9 +5403,7 @@ export class NovelEngine {
         el(
           'p',
           'support-result-hint',
-          String(episode.episode_id || '').trim() === '9'
-            ? 'サポートガード【警告見破り】【遠隔拒否】【電子マネー断】【通話遮断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のサポートシールド』と『しずかな森の魔法スイッチ』が贈られます！ぜひもう一度挑戦してみましょう。'
-            : 'サポートガード【警告見破り】【遠隔拒否】【電子マネー断】【通話遮断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のサポートシールド』と『遠隔ワナをシャットアウト・黄金のあんしん扉』が贈られます！ぜひもう一度挑戦してみましょう。'
+          'サポートガード【警告見破り】【遠隔拒否】【電子マネー断】【通話遮断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のサポートシールド』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(supportBox);
@@ -5902,9 +5426,7 @@ export class NovelEngine {
         el(
           'p',
           'romance-result-hint',
-          String(episode.episode_id || '').trim() === '7'
-            ? '見守りガード【面識確認】【税関の罠】【送金拒否】【冷静判断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のハートガード』と『おしゃべり縁側の茶柱』が贈られます！ぜひもう一度挑戦してみましょう。'
-            : '見守りガード【面識確認】【税関の罠】【送金拒否】【冷静判断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のハートガード』と『海のむこうを見通す・黄金の望遠鏡』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '見守りガード【面識確認】【税関の罠】【送金拒否】【冷静判断】【窓口相談】の5つをすべて集めて全問正解すると、『黄金のハートガード』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(romanceBox);
@@ -5927,7 +5449,7 @@ export class NovelEngine {
         el(
           'p',
           'pin-result-hint',
-          '防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】の5つをすべて集めて全問正解すると、『黄金の暗証ガード』と『暗証とカードを守る・黄金のあんしん金庫』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '防犯ガード【発信元】【カード死守】【暗証厳守】【通話遮断】【110確認】の5つをすべて集めて全問正解すると、『黄金の暗証ガード』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(pinBox);
@@ -5944,7 +5466,7 @@ export class NovelEngine {
         el(
           'p',
           'apple-result-hint',
-          'リンゴを全部集めて全問正解すると、集めたリンゴがキラキラと『黄金のリンゴ』に変化して『免許皆伝の巻物（称号）』が授与されます！ぜひもう一度挑戦してみましょう。'
+          'リンゴを全部集めて全問正解すると、集めたリンゴがキラキラと『黄金のリンゴ』に変化します！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(appleBox);
@@ -5966,7 +5488,7 @@ export class NovelEngine {
         el(
           'p',
           'dial-result-hint',
-          '数字パーツ「#」「9」「1」「1」「0」の5つをすべて集めて全問正解すると、『警察相談専用電話（#9110）』が開通して『#9110つながる・黄金の糸でんわ』が贈られます！ぜひもう一度挑戦してみましょう。'
+          '数字パーツ「#」「9」「1」「1」「0」の5つをすべて集めて全問正解すると、『警察相談専用電話（#9110）』が開通します！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(dialBox);
@@ -5989,7 +5511,7 @@ export class NovelEngine {
         el(
           'p',
           'shop-result-hint',
-          'チェック印【価格】【表記】【支払】【会社】【相談】の5つをすべて集めて全問正解すると、『黄金の目利きルーペ』と『半額ワナ見抜きの黄金てんびん』が贈られます！ぜひもう一度挑戦してみましょう。'
+          'チェック印【価格】【表記】【支払】【会社】【相談】の5つをすべて集めて全問正解すると、『黄金の目利きルーペ』が贈られます！ぜひもう一度挑戦してみましょう。'
         )
       );
       card.appendChild(shopBox);
@@ -6052,7 +5574,7 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? `${Math.max(1, appleCount)}個が黄金に昇華・免許皆伝！`
+            ? `${Math.max(1, appleCount)}個が黄金に昇華！`
             : '全問正解で黄金のリンゴに変化'
         )
       );
@@ -6082,8 +5604,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? '#9110つながる・黄金の糸でんわを贈呈！'
-            : '全問正解で #9110 開通＆黄金の糸でんわ'
+            ? '警察相談専用電話が開通しました！'
+            : '全問正解で #9110 が開通'
         )
       );
       scoreGrid.appendChild(dialMetric);
@@ -6112,8 +5634,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? '半額ワナ見抜きの黄金てんびんを贈呈！'
-            : '全問正解で黄金のルーペ＆黄金てんびん'
+            ? '黄金の目利きルーペを贈呈！'
+            : '全問正解で黄金の目利きルーペ'
         )
       );
       scoreGrid.appendChild(shopMetric);
@@ -6142,8 +5664,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? 'カードうらめんのまほう鏡を贈呈！'
-            : '全問正解で黄金のシールド＆まほう鏡'
+            ? '黄金のカード防衛シールドを贈呈！'
+            : '全問正解で黄金のカード防衛シールド'
         )
       );
       scoreGrid.appendChild(cardMetric);
@@ -6172,8 +5694,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? 'ほんもの市役所のまほう伝書バトを贈呈！'
-            : '全問正解で黄金の確認印＆まほう伝書バト'
+            ? '黄金の公式確認印を贈呈！'
+            : '全問正解で黄金の公式確認印'
         )
       );
       scoreGrid.appendChild(govMetric);
@@ -6202,8 +5724,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? 'とまらないスマホの虹色アンテナを贈呈！'
-            : '全問正解で黄金のシールド＆虹色アンテナ'
+            ? '黄金の安心回線シールドを贈呈！'
+            : '全問正解で黄金の安心回線シールド'
         )
       );
       scoreGrid.appendChild(carrierMetric);
@@ -6232,8 +5754,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? '家族の合言葉・ほっこり宝箱を贈呈！'
-            : '全問正解で黄金のキー＆ほっこり宝箱'
+            ? '黄金の合言葉キーを贈呈！'
+            : '全問正解で黄金の合言葉キー'
         )
       );
       scoreGrid.appendChild(familyMetric);
@@ -6262,8 +5784,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? 'ほんものの声ききわけ・黄金の貝がらを贈呈！'
-            : '全問正解で黄金のボイスガード＆黄金の貝がら'
+            ? '黄金のボイスガードを贈呈！'
+            : '全問正解で黄金のボイスガード'
         )
       );
       scoreGrid.appendChild(voiceMetric);
@@ -6287,18 +5809,13 @@ export class NovelEngine {
               : `0 / ${investGuardGoal} ガード`
         )
       );
-      const isEp8 = String(episode.episode_id || '').trim() === '8';
       investMetric.appendChild(
         el(
           'span',
           'metric-note',
           isPerfectClear
-            ? isEp8
-              ? 'まぼろしグラフ見抜きの黄金そろばんを贈呈！'
-              : 'うまい話を見抜く・黄金のまねき猫を贈呈！'
-            : isEp8
-              ? '全問正解で黄金のシールド＆黄金そろばん'
-              : '全問正解で黄金のシールド＆黄金のまねき猫'
+            ? '黄金の資産防衛シールドを贈呈！'
+            : '全問正解で黄金の資産防衛シールド'
         )
       );
       scoreGrid.appendChild(investMetric);
@@ -6322,18 +5839,13 @@ export class NovelEngine {
               : `0 / ${supportGuardGoal} ガード`
         )
       );
-      const isEp9 = String(episode.episode_id || '').trim() === '9';
       supportMetric.appendChild(
         el(
           'span',
           'metric-note',
           isPerfectClear
-            ? isEp9
-              ? 'しずかな森の魔法スイッチを贈呈！'
-              : '遠隔ワナをシャットアウト・黄金のあんしん扉を贈呈！'
-            : isEp9
-              ? '全問正解で黄金のシールド＆魔法スイッチ'
-              : '全問正解で黄金のシールド＆黄金のあんしん扉'
+            ? '黄金のサポートシールドを贈呈！'
+            : '全問正解で黄金のサポートシールド'
         )
       );
       scoreGrid.appendChild(supportMetric);
@@ -6357,18 +5869,13 @@ export class NovelEngine {
               : `0 / ${romanceGuardGoal} ガード`
         )
       );
-      const isEp7 = String(episode.episode_id || '').trim() === '7';
       romanceMetric.appendChild(
         el(
           'span',
           'metric-note',
           isPerfectClear
-            ? isEp7
-              ? 'おしゃべり縁側の茶柱を贈呈！'
-              : '海のむこうを見通す・黄金の望遠鏡を贈呈！'
-            : isEp7
-              ? '全問正解で黄金のハートガード＆縁側の茶柱'
-              : '全問正解で黄金のハートガード＆黄金の望遠鏡'
+            ? '黄金のハートガードを贈呈！'
+            : '全問正解で黄金のハートガード'
         )
       );
       scoreGrid.appendChild(romanceMetric);
@@ -6397,8 +5904,8 @@ export class NovelEngine {
           'span',
           'metric-note',
           isPerfectClear
-            ? '暗証とカードを守る・黄金のあんしん金庫を贈呈！'
-            : '全問正解で黄金の暗証ガード＆黄金のあんしん金庫'
+            ? '黄金の暗証ガードを贈呈！'
+            : '全問正解で黄金の暗証ガード'
         )
       );
       scoreGrid.appendChild(pinMetric);
