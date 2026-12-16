@@ -2934,26 +2934,6 @@ export class NovelEngine {
   }
 
   /**
-   * Mount the completed story tiles below the story completion (result) screen.
-   * @param {Record<string, string>} episode
-   */
-  _mountStoryTilesBelow(episode) {
-    const mountFn =
-      typeof this.callbacks.onMountStoryTiles === 'function'
-        ? this.callbacks.onMountStoryTiles
-        : typeof this.callbacks.onMountClearedStories === 'function'
-          ? this.callbacks.onMountClearedStories
-          : null;
-    if (!mountFn) return;
-
-    const tilesSection = el('div', 'post-story-tiles-section story-tiles-below');
-    const hasContent = mountFn(tilesSection, episode);
-    if (hasContent) {
-      this.container.appendChild(tilesSection);
-    }
-  }
-
-  /**
    * Append the episode's reward progress HUD tile at the bottom of the stage.
    * @param {HTMLElement} stage
    * @param {Record<string, string>} scene
@@ -6473,57 +6453,14 @@ export class NovelEngine {
     card.appendChild(helpBox);
 
     // Result action buttons
-    const isClearedThisRun =
-      evalResult.level === 'good' ||
-      evalResult.level === 'caution' ||
-      isPerfectClear;
-    const nextEpisode =
-      typeof this.callbacks.getNextEpisode === 'function'
-        ? this.callbacks.getNextEpisode(episode)
-        : null;
-    const isFinalEpisode = Number.parseInt(episode.episode_id, 10) >= 15;
-
-    if (isClearedThisRun && !nextEpisode && isFinalEpisode) {
-      const allClearBanner = el('div', 'result-all-clear-banner');
-      allClearBanner.textContent =
-        '🎉 最終ストーリー（第15話）までクリアしました！おめでとうございます！';
-      card.appendChild(allClearBanner);
-    } else if (!isClearedThisRun) {
-      card.appendChild(
-        el(
-          'p',
-          'result-next-hint',
-          'もう一度挑戦して安全な行動を選ぶと、次のストーリーに進めます！'
-        )
-      );
-    }
-
     const actions = el('div', 'action-stack');
-
-    if (isClearedThisRun && nextEpisode) {
-      const nextBtn = el(
-        'button',
-        'btn btn-primary btn-large',
-        `▶ 次のストーリーへ進む（第${nextEpisode.episode_id}話：${nextEpisode.episode_title}）`
-      );
-      nextBtn.type = 'button';
-      nextBtn.addEventListener('click', () =>
-        this.callbacks.onStartNextEpisode?.(nextEpisode)
-      );
-      actions.appendChild(nextBtn);
-    }
-
-    const retryBtn = el(
-      'button',
-      `btn ${isClearedThisRun && nextEpisode ? 'btn-secondary' : 'btn-primary'} btn-large`,
-      '🔄 もう一度このお話を試す'
-    );
+    const retryBtn = el('button', 'btn btn-secondary btn-large', '🔄 もう一度このお話を体験する');
     retryBtn.type = 'button';
     retryBtn.addEventListener('click', () =>
       this.startEpisode(episode, episode.status === 'dummy')
     );
 
-    const listBtn = el('button', 'btn btn-outline btn-large', '📚 ストーリー画面へもどる');
+    const listBtn = el('button', 'btn btn-primary btn-large', '📚 ストーリー一覧へもどる');
     listBtn.type = 'button';
     listBtn.addEventListener('click', () =>
       this.callbacks.onNavigateToc
@@ -6543,6 +6480,11 @@ export class NovelEngine {
     card.appendChild(actions);
 
     this.container.appendChild(card);
-    this._mountStoryTilesBelow(episode);
+
+    if (typeof this.callbacks.onMountPostStoryTiles === 'function') {
+      const postTilesSection = el('div', 'post-story-tiles-section');
+      this.container.appendChild(postTilesSection);
+      this.callbacks.onMountPostStoryTiles(postTilesSection, episode);
+    }
   }
 }
