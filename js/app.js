@@ -201,6 +201,90 @@ function saveEpisodeAchievement(summary) {
   hiyariView?.refresh();
 }
 
+let activeResetModal = null;
+let resetModalTriggerEl = null;
+
+function handleResetModalKeyDown(event) {
+  if (event.key === 'Escape') {
+    closeResetConfirmModal(true);
+  }
+}
+
+function clearAllAchievements() {
+  appState.achievements = {};
+  try {
+    window.localStorage.removeItem(PROGRESS_STORAGE_KEY);
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+  renderTocView();
+  renderEpisodesList({ resetNotice: 'クリア実績を消去しました。' });
+  hiyariView?.refresh();
+}
+
+function closeResetConfirmModal(restoreFocus = true) {
+  document.removeEventListener('keydown', handleResetModalKeyDown);
+  if (activeResetModal) {
+    activeResetModal.remove();
+    activeResetModal = null;
+  }
+  if (restoreFocus && resetModalTriggerEl?.isConnected) {
+    resetModalTriggerEl.focus();
+  }
+  resetModalTriggerEl = null;
+}
+
+function openResetConfirmModal(triggerEl) {
+  closeResetConfirmModal(false);
+  resetModalTriggerEl = triggerEl || null;
+
+  const backdrop = el('div', 'reset-confirm-backdrop');
+  const modal = el('div', 'reset-confirm-modal');
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'reset-confirm-title');
+  modal.setAttribute('aria-describedby', 'reset-confirm-desc');
+
+  const title = el('h3', 'reset-confirm-title', 'クリア実績を消去しますか？');
+  title.id = 'reset-confirm-title';
+  modal.appendChild(title);
+
+  const desc = el(
+    'p',
+    'reset-confirm-desc',
+    'これまでに記録された全話のクリア実績や獲得バッジがすべて消去されます。この操作は元に戻せません。'
+  );
+  desc.id = 'reset-confirm-desc';
+  modal.appendChild(desc);
+
+  const actions = el('div', 'reset-confirm-actions');
+
+  const confirmBtn = el('button', 'btn btn-medium btn-danger', '消去する');
+  confirmBtn.type = 'button';
+  confirmBtn.addEventListener('click', () => {
+    closeResetConfirmModal(false);
+    clearAllAchievements();
+  });
+
+  const cancelBtn = el('button', 'btn btn-medium btn-outline', 'キャンセル');
+  cancelBtn.type = 'button';
+  cancelBtn.addEventListener('click', () => closeResetConfirmModal(true));
+
+  actions.appendChild(confirmBtn);
+  actions.appendChild(cancelBtn);
+  modal.appendChild(actions);
+
+  backdrop.appendChild(modal);
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) closeResetConfirmModal(true);
+  });
+
+  document.body.appendChild(backdrop);
+  activeResetModal = backdrop;
+  document.addEventListener('keydown', handleResetModalKeyDown);
+  cancelBtn.focus();
+}
+
 const elements = {};
 let novelEngine = null;
 let knowledgeDbView = null;
@@ -228,6 +312,7 @@ function startEpisodeByRecord(ep) {
  * @param {boolean} pushHistory
  */
 function navigateTo(nextView, pushHistory = true) {
+  closeResetConfirmModal(false);
   if (nextView !== 'novel') {
     novelEngine?.stopSpeech();
   }
@@ -623,9 +708,12 @@ function createEpisodeTileCard(ep) {
 /**
  * Render Episode List grouped by Series A and Series B into a target container.
  * @param {HTMLElement | null} container
- * @param {{ isPostStory?: boolean }} [options]
+ * @param {{ isPostStory?: boolean, resetNotice?: string }} [options]
  */
-function renderEpisodesTilesInto(container, { isPostStory = false } = {}) {
+function renderEpisodesTilesInto(
+  container,
+  { isPostStory = false, resetNotice = '' } = {}
+) {
   if (!container) return;
   container.innerHTML = '';
 
@@ -711,13 +799,46 @@ function renderEpisodesTilesInto(container, { isPostStory = false } = {}) {
   });
   rulesCard.appendChild(rulesGrid);
   container.appendChild(rulesCard);
+
+  if (!isPostStory) {
+    const resetArea = el('div', 'episodes-reset-area');
+    const resetBtn = el(
+      'button',
+      'btn btn-medium btn-danger-outline episodes-reset-btn',
+      'クリア実績を消去'
+    );
+    resetBtn.type = 'button';
+    resetBtn.id = 'btn-reset-achievements';
+
+    const resetStatus = el('p', 'episodes-reset-status', resetNotice);
+    resetStatus.setAttribute('role', 'status');
+    resetStatus.setAttribute('aria-live', 'polite');
+    resetStatus.hidden = !resetNotice;
+
+    resetBtn.addEventListener('click', () => {
+      if (Object.keys(appState.achievements).length === 0) {
+        resetStatus.textContent = '現在、消去するクリア実績はありません。';
+        resetStatus.hidden = false;
+        return;
+      }
+      openResetConfirmModal(resetBtn);
+    });
+
+    resetArea.appendChild(resetBtn);
+    resetArea.appendChild(resetStatus);
+    container.appendChild(resetArea);
+  }
 }
 
 /**
  * Render Episode List into the dedicated episodes view.
+ * @param {{ resetNotice?: string }} [options]
  */
-function renderEpisodesList() {
-  renderEpisodesTilesInto(elements.episodesContainer, { isPostStory: false });
+function renderEpisodesList(options = {}) {
+  renderEpisodesTilesInto(elements.episodesContainer, {
+    isPostStory: false,
+    ...options,
+  });
 }
 
 async function initApp() {
